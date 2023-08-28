@@ -1,0 +1,8 @@
+[Desktop Entry]
+Name=gnome-boxes
+Exec=gnome-boxes
+Icon=org.gnome.Boxes
+Terminal=false
+Type=Application
+Categories=GTK;
+StartupNotify=true
