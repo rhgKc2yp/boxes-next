@@ -12,4 +12,5 @@ sources += gnome.compile_resources('gnome-boxes-resources',
 executable('gnome-boxes', sources,
   dependencies: dependencies,
        install: true,
+  include_directories: config_h_dir,
 )

@@ -18,9 +18,11 @@
  * SPDX-License-Identifier: GPL-3.0-or-later
  */
 
+using Config;
+
 public class Boxes.Application : Adw.Application {
     public Application () {
-        Object (application_id: "org.gnome.Boxes", flags: ApplicationFlags.DEFAULT_FLAGS);
+        Object (application_id: Config.APPLICATION_ID, flags: ApplicationFlags.DEFAULT_FLAGS);
     }
 
     construct {

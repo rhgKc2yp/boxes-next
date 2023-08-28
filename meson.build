@@ -6,12 +6,36 @@ project('gnome-boxes', ['c', 'vala'],
 
 i18n = import('i18n')
 gnome = import('gnome')
+valac = meson.get_compiler('vala')
+
+src_dir = join_paths(meson.source_root(), 'src')
 
 # Dependencies
 dependencies = [
+  valac.find_library('config', dirs: src_dir),
   dependency('gtk4'),
   dependency('libadwaita-1', version: '>= 1.2'),
 ]
+
+application_id = 'org.gnome.Boxes'
+if get_option('profile') == 'devel'
+  application_id += '.Devel'
+endif
+
+config = configuration_data()
+config.set_quoted('APPLICATION_ID', application_id)
+config_h_dir = include_directories('.')
+config_h = declare_dependency(
+  sources: vcs_tag(
+    command: ['git', 'rev-parse', '--short', 'HEAD'],
+    fallback: get_option('profile') != 'default'? 'devel' : 'stable',
+    input: configure_file (
+      output: 'config.h.in',
+      configuration: config,
+    ),
+    output: 'config.h'
+  )
+)
 
 subdir('data')
 subdir('src')

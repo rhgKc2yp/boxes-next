@@ -22,5 +22,9 @@
 public class Boxes.Window : Adw.ApplicationWindow {
     public Window (Gtk.Application app) {
         Object (application: app);
+
+        if (app.application_id == "org.gnome.Boxes.Devel") {
+            add_css_class ("devel");
+        }
     }
 }
