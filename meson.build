@@ -13,6 +13,8 @@ src_dir = join_paths(meson.source_root(), 'src')
 # Dependencies
 dependencies = [
   valac.find_library('config', dirs: src_dir),
+  dependency ('libvirt-gconfig-1.0', version: '>= 4.0.0'),
+  dependency ('libvirt-gobject-1.0', version: '>= 4.0.0'),
   dependency('gtk4'),
   dependency('libadwaita-1', version: '>= 1.2'),
 ]
