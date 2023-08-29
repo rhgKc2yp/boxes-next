@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<interface>
+  <requires lib="gtk" version="4.0"/>
+  <requires lib="Adw" version="1.0"/>
+  <template class="BoxesErrorPage" parent="AdwNavigationPage">
+    <child>
+      <object class="AdwToolbarView">
+        <child type="top">
+          <object class="AdwHeaderBar" id="headerbar"/>
+        </child>
+
+        <property name="content">
+          <object class="AdwStatusPage" id="status_page">
+            <property name="icon-name">computer-fail-symbolic</property>
+          </object>
+        </property>
+      </object>
+    </child>
+  </template>
+</interface>

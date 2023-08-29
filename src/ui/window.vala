@@ -30,4 +30,12 @@ public class Boxes.Window : Adw.ApplicationWindow {
             add_css_class ("devel");
         }
     }
+
+    public void show_error (string title, string description, bool fatal = false) {
+        navigation.push (new Boxes.ErrorPage () {
+            title = title,
+            description = description,
+            fatal = fatal,
+        });
+    }
 }

@@ -1,4 +1,5 @@
 sources += files( 
+  'error-page.vala',
   'window.vala',
 )
 
