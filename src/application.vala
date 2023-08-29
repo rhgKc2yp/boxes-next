@@ -24,6 +24,8 @@ using GVir;
 public class Boxes.Application : Adw.Application {
     public GVir.Connection connection = new GVir.Connection ("qemu:///session");
 
+    private GLib.Cancellable cancellable = new GLib.Cancellable ();
+
     public Application () {
         Object (application_id: Config.APPLICATION_ID, flags: ApplicationFlags.DEFAULT_FLAGS);
     }
@@ -51,7 +53,7 @@ public class Boxes.Application : Adw.Application {
 
     private async void activate_async () {
         try {
-            yield connection.open_async (null);
+            yield connection.open_async (cancellable);
         } catch (GLib.Error error) {
             var window = this.active_window as Boxes.Window;
 
@@ -59,6 +61,12 @@ public class Boxes.Application : Adw.Application {
                                error.message,
                                true);
         }
+    }
+
+    public override void shutdown () {
+        cancellable.cancel ();
+
+        base.shutdown ();
     }
 
     private void on_about_action () {
