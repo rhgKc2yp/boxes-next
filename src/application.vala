@@ -19,8 +19,11 @@
  */
 
 using Config;
+using GVir;
 
 public class Boxes.Application : Adw.Application {
+    public GVir.Connection connection = new GVir.Connection ("qemu:///session");
+
     public Application () {
         Object (application_id: Config.APPLICATION_ID, flags: ApplicationFlags.DEFAULT_FLAGS);
     }
@@ -42,6 +45,20 @@ public class Boxes.Application : Adw.Application {
             win = new Boxes.Window (this);
         }
         win.present ();
+
+        activate_async.begin ();
+    }
+
+    private async void activate_async () {
+        try {
+            yield connection.open_async (null);
+        } catch (GLib.Error error) {
+            var window = this.active_window as Boxes.Window;
+
+            window.show_error ("Failed to initialize virtualization service",
+                               error.message,
+                               true);
+        }
     }
 
     private void on_about_action () {
