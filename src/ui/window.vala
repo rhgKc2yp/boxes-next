@@ -20,6 +20,9 @@
 
 [GtkTemplate (ui = "/org/gnome/Boxes/window.ui")]
 public class Boxes.Window : Adw.ApplicationWindow {
+    [GtkChild]
+    private unowned Adw.NavigationView navigation;
+
     public Window (Gtk.Application app) {
         Object (application: app);
 
