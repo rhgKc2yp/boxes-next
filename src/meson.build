@@ -2,6 +2,7 @@ sources = files()
 subdir('ui')
 
 sources += [
+  'machine.vala',
   'main.vala',
   'application.vala',
 ]
