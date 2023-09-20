@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<interface>
+  <template class="GtkListItem">
+    <property name="child">
+      <object class="GtkBox">
+        <property name="width-request">180</property>
+        <property name="height-request">134</property>
+        <property name="orientation">vertical</property>
+        <property name="margin-start">12</property>
+        <property name="margin-end">12</property>
+        <property name="margin-top">12</property>
+        <property name="margin-bottom">12</property>
+        <child>
+          <object class="GtkImage" id="thumbnail">
+            <property name="hexpand">True</property>
+            <property name="vexpand">True</property>
+            <property name="icon-size">large</property>
+            <property name="icon-name">computer-symbolic</property>
+            <style>
+              <class name="frame"/>
+            </style>
+          </object>
+        </child>
+
+        <child>
+          <object class="GtkLabel">
+            <binding name="label">
+              <lookup name="title" type="BoxesMachine">
+                <lookup name="item">GtkListItem</lookup>
+              </lookup>
+            </binding>
+          </object>
+        </child>
+      </object>
+    </property>
+  </template>
+</interface>

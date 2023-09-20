@@ -19,9 +19,10 @@
  */
 
 [GtkTemplate (ui = "/org/gnome/Boxes/window.ui")]
-public class Boxes.Window : Adw.ApplicationWindow {
+private class Boxes.Window : Adw.ApplicationWindow {
     [GtkChild]
     private unowned Adw.NavigationView navigation;
+    public Boxes.Collection collection;
 
     public Window (Gtk.Application app) {
         Object (application: app);
@@ -29,6 +30,18 @@ public class Boxes.Window : Adw.ApplicationWindow {
         if (app.application_id == "org.gnome.Boxes.Devel") {
             add_css_class ("devel");
         }
+    }
+
+    public void show_collection_view (GLib.ListStore model) {
+        if (this.collection == null) {
+            this.collection = new Boxes.Collection ();
+
+            this.navigation.push (this.collection);
+            this.navigation.add (this.collection);
+        }
+
+        this.collection.set_model (model);
+        this.navigation.pop_to_page (this.collection);
     }
 
     public void show_error (string title, string description, bool fatal = false) {

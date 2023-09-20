@@ -1,4 +1,5 @@
-sources += files( 
+sources += files(
+  'collection.vala',
   'error-page.vala',
   'window.vala',
 )

@@ -25,6 +25,7 @@ public class Boxes.Application : Adw.Application {
     public GVir.Connection connection = new GVir.Connection ("qemu:///session");
 
     private GLib.Cancellable cancellable = new GLib.Cancellable ();
+    public GLib.ListStore collection = new GLib.ListStore (typeof (Boxes.Machine));
 
     public Application () {
         Object (application_id: Config.APPLICATION_ID, flags: ApplicationFlags.DEFAULT_FLAGS);
@@ -52,15 +53,25 @@ public class Boxes.Application : Adw.Application {
     }
 
     private async void activate_async () {
+        var window = this.active_window as Boxes.Window;
+
         try {
             yield connection.open_async (cancellable);
+            yield connection.fetch_domains_async (cancellable);
         } catch (GLib.Error error) {
-            var window = this.active_window as Boxes.Window;
-
             window.show_error ("Failed to initialize virtualization service",
                                error.message,
                                true);
+            return;
         }
+
+        GLib.List? domains = connection.get_domains ();
+        domains.foreach ((domain) => {
+            var machine = new Boxes.Machine (domain as GVir.Domain);
+            collection.append (machine);
+        });
+
+        window.show_collection_view (collection);
     }
 
     public override void shutdown () {
