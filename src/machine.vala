@@ -44,13 +44,39 @@ private class Boxes.Machine: GLib.Object {
         this.domain = domain;
     }
 
-    public async void open_display () {
+    public delegate void OpenDisplayCallback (bool result, string? reason = null);
+    public async void open_display (owned OpenDisplayCallback callback) {
+        if (this.get_supported_display () == null) {
+            callback (false, "This machine is not configured to use the DBus Display");
+
+            return;
+        }
         // Start the VM if it is shut off
         if (this.domain_state == GVir.DomainState.SHUTOFF) {
             yield this.start ();
         }
 
-        this.acquire_dbus_connection ();
+        string? sock_address = this.get_sock_address ();
+        this.acquire_dbus_connection (sock_address, callback);
+    }
+
+    private void acquire_dbus_connection (string address, owned OpenDisplayCallback callback) {
+        if (this.connection != null && !this.connection.closed) {
+            callback (true);
+
+            return;
+        }
+
+        GLib.DBusConnectionFlags flags = GLib.DBusConnectionFlags.AUTHENTICATION_CLIENT |
+                                         GLib.DBusConnectionFlags.MESSAGE_BUS_CONNECTION;
+        string? reason = null;
+        try {
+            this.connection = new GLib.DBusConnection.for_address_sync (address, flags);
+        } catch (GLib.Error error) {
+            reason = "Failed to start DBus connection: " + error.message;
+        }
+
+        callback (this.connection != null, reason);
     }
 
     private async void start () {
@@ -59,25 +85,6 @@ private class Boxes.Machine: GLib.Object {
             yield this.domain.start_async (flags, null);
         } catch (GLib.Error error) {
             critical ("Failed to start domain: %s", error.message);
-        }
-    }
-
-    private void acquire_dbus_connection () {
-        if (this.connection != null && !this.connection.closed)
-            return;
-
-        string? sock_address = this.get_sock_address ();
-        if (sock_address == null) {
-            critical ("This machine is not configured to use the DBus Display:");
-            return;
-        }
-
-        GLib.DBusConnectionFlags flags = GLib.DBusConnectionFlags.AUTHENTICATION_CLIENT |
-                                         GLib.DBusConnectionFlags.MESSAGE_BUS_CONNECTION;
-        try {
-            this.connection = new GLib.DBusConnection.for_address_sync (sock_address, flags);
-        } catch (GLib.Error error) {
-            critical ("Failed to start DBus connection: %s", error.message);
         }
     }
 
