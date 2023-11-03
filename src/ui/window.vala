@@ -35,6 +35,7 @@ private class Boxes.Window : Adw.ApplicationWindow {
     public void show_collection_view (GLib.ListStore model) {
         if (this.collection == null) {
             this.collection = new Boxes.Collection ();
+            this.collection.notify["selected-item"].connect (this.connect_to_display);
 
             this.navigation.push (this.collection);
             this.navigation.add (this.collection);
@@ -49,6 +50,23 @@ private class Boxes.Window : Adw.ApplicationWindow {
             title = title,
             description = description,
             fatal = fatal,
+        });
+    }
+
+    private async void connect_to_display () {
+        var machine = this.collection.selected_item as Boxes.Machine;
+
+        yield machine.open_display ((opened, reason) => {
+            if (opened) {
+                this.navigation.push (new Boxes.Display (machine));
+
+                return;
+            }
+
+            this.navigation.push (new Boxes.ErrorPage () {
+                title = "Failed to open display",
+                description = reason,
+            });
         });
     }
 }

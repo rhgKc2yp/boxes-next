@@ -12,7 +12,10 @@
         "--share=ipc",
         "--socket=fallback-x11",
         "--device=dri",
-        "--socket=wayland"
+        "--device=kvm",
+        "--socket=wayland",
+        "--socket=session-bus",
+        "--own-name=org.qemu"
     ],
     "build-options" : {
         "append-path" : "/usr/lib/sdk/vala/bin",
@@ -54,9 +57,9 @@
             ],
             "sources": [
                 {
-                    "type": "archive",
-                    "url": "https://libvirt.org/sources/glib/libvirt-glib-4.0.0.tar.xz",
-                    "sha256": "8423f7069daa476307321d1c11e2ecc285340cd32ca9fc05207762843edeacbd"
+                    "type": "git",
+                    "url": "https://gitlab.com/libvirt/libvirt-glib",
+                    "branch": "master"
                 }
             ],
             "modules": [
@@ -189,14 +192,17 @@
                 "--enable-opengl",
                 "--enable-virglrenderer",
                 "--enable-slirp",
+                "--disable-gtk",
+                "--disable-sdl",
+                "--disable-vnc",
                 "--python=/bin/python3",
-                "--target-list=x86_64-softmmu,i386-softmmu"
+                "--target-list=x86_64-softmmu,i386-softmmu,aarch64-softmmu"
             ],
             "sources": [
                 {
                     "type": "archive",
-                    "url": "https://download.qemu.org/qemu-7.2.0.tar.xz",
-                    "sha256": "5b49ce2687744dad494ae90a898c52204a3406e84d072482a1e1be854eeb2157"
+                    "url": "https://download.qemu.org/qemu-8.1.1.tar.xz",
+                    "sha256": "37ce2ef5e500fb752f681117c68b45118303ea49a7e26bd54080ced54fab7def"
                 }
             ],
             "modules": [
@@ -217,10 +223,53 @@
                     "sources": [
                         {
                             "type": "archive",
-                            "url": "https://gitlab.freedesktop.org/virgl/virglrenderer/-/archive/0.10.4/virglrenderer-0.10.4.tar.gz",
-                            "sha256": "da3fdc59821f645632d986482594410614a95c0c7c703b25bfb3473bd6674214"
+                            "url": "https://gitlab.freedesktop.org/virgl/virglrenderer/-/archive/1.0.0/virglrenderer-1.0.0.tar.gz",
+                            "sha256": "130c417bfcc8d35063245322609fd310e981a33e2a6c73beac7fb98c4beed8e6"
                         }
                     ]
+                },
+                                {
+                    "name": "libusb",
+                    "config-opts": [
+                        "--disable-udev"
+                    ],
+                    "sources": [
+                        {
+                            "type": "archive",
+                            "url": "https://github.com/libusb/libusb/releases/download/v1.0.24/libusb-1.0.24.tar.bz2",
+                            "sha256": "7efd2685f7b327326dcfb85cee426d9b871fd70e22caa15bb68d595ce2a2b12a"
+                        }
+                    ]
+                },
+                {
+                    "name": "usbredir",
+                    "buildsystem" : "meson",
+                    "config-opts": [
+                        "-Dtools=disabled"
+                    ],
+                    "sources": [
+                        {
+                            "type": "archive",
+                            "url": "https://spice-space.org/download/usbredir/usbredir-0.13.0.tar.xz",
+                            "sha256": "4ba6faa02c0ae6deeb4c53883d66ab54b3a5899bead42ce4ded9568b9a7dc46e"
+                        }
+                    ]
+                }
+            ]
+        },
+        {
+            "name": "libmks",
+            "buildsystem": "meson",
+            "config-opts": [
+                "-Dintrospection=enabled",
+                "-Dvapi=true",
+                "-Dtracing=true"
+            ],
+            "sources": [
+                {
+                    "type": "git",
+                    "url": "https://gitlab.gnome.org/gnome/libmks",
+                    "branch": "main"
                 }
             ]
         },

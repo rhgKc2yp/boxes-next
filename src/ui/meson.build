@@ -1,5 +1,6 @@
 sources += files(
   'collection.vala',
+  'display.vala',
   'error-page.vala',
   'window.vala',
 )

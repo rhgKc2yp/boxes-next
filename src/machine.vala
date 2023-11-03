@@ -20,14 +20,83 @@
 
 private class Boxes.Machine: GLib.Object {
     private GVir.Domain domain;
+    private GVir.DomainState domain_state {
+        get {
+            var state = GVir.DomainState.NONE;
+            try {
+                state = this.domain.get_info ().state;
+            } catch (GLib.Error error) {
+                warning ("Failed to get domain information: '%s'", this.title);
+            }
+
+            return state;
+        }
+    }
+    public GLib.DBusConnection connection { private set; get; }
 
     public string title {
         get {
-            return domain.get_name ();
+            return this.domain.get_name ();
         }
     }
 
     public Machine (GVir.Domain domain) {
         this.domain = domain;
+    }
+
+    public async void open_display () {
+        // Start the VM if it is shut off
+        if (this.domain_state == GVir.DomainState.SHUTOFF) {
+            yield this.start ();
+        }
+
+        this.acquire_dbus_connection ();
+    }
+
+    private async void start () {
+        var flags = GVir.DomainStartFlags.FORCE_BOOT | GVir.DomainStartFlags.AUTODESTROY;
+        try {
+            yield this.domain.start_async (flags, null);
+        } catch (GLib.Error error) {
+            critical ("Failed to start domain: %s", error.message);
+        }
+    }
+
+    private void acquire_dbus_connection () {
+        if (this.connection != null && !this.connection.closed)
+            return;
+
+        string? sock_address = this.get_sock_address ();
+        if (sock_address == null) {
+            critical ("This machine is not configured to use the DBus Display:");
+            return;
+        }
+
+        GLib.DBusConnectionFlags flags = GLib.DBusConnectionFlags.AUTHENTICATION_CLIENT |
+                                         GLib.DBusConnectionFlags.MESSAGE_BUS_CONNECTION;
+        try {
+            this.connection = new GLib.DBusConnection.for_address_sync (sock_address, flags);
+        } catch (GLib.Error error) {
+            critical ("Failed to start DBus connection: %s", error.message);
+        }
+    }
+
+    private GVirConfig.DomainGraphicsDBus? get_supported_display () {
+        var devices = this.domain.get_config (0).get_devices ();
+        foreach (var device in devices) {
+            if (device is GVirConfig.DomainGraphicsDBus) {
+                return device as GVirConfig.DomainGraphicsDBus;
+            }
+        }
+
+        return null;
+    }
+
+    private string? get_sock_address () {
+        var device = this.get_supported_display ();
+        if (device == null)
+            return null;
+
+        return device.get_address ();
     }
 }

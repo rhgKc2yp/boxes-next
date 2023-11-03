@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<interface>
+  <template class="BoxesDisplay" parent="AdwNavigationPage">
+    <property name="tag">display</property>
+    <property name="title" translatable="yes">Connecting…</property>
+    <child>
+      <object class="AdwToolbarView">
+        <child type="top">
+          <object class="AdwHeaderBar"/>
+        </child>
+        <property name="content">
+          <object class="AdwToastOverlay" id="overlay">
+            <child>
+              <object class="MksDisplay" id="mks_display"/>
+            </child>
+          </object>
+        </property>
+      </object>
+    </child>
+  </template>
+</interface>
