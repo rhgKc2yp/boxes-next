@@ -47,9 +47,10 @@ private class Boxes.Machine: GLib.Object {
     public delegate void OpenDisplayCallback (bool result, string? reason = null);
     public async void open_display (owned OpenDisplayCallback callback) {
         if (this.get_supported_display () == null) {
-            callback (false, "This machine is not configured to use the DBus Display");
-
-            return;
+            if (!this.migrate_from_spice ()) {
+                callback (false, "Failed to migrate machine from SPICE");
+                return;
+            }
         }
         // Start the VM if it is shut off
         if (this.domain_state == GVir.DomainState.SHUTOFF) {
@@ -57,7 +58,7 @@ private class Boxes.Machine: GLib.Object {
         }
 
         string? sock_address = this.get_sock_address ();
-        this.acquire_dbus_connection (sock_address, callback);
+        this.acquire_dbus_connection (sock_address, (owned)callback);
     }
 
     private void acquire_dbus_connection (string address, owned OpenDisplayCallback callback) {
@@ -105,5 +106,48 @@ private class Boxes.Machine: GLib.Object {
             return null;
 
         return device.get_address ();
+    }
+
+    private bool migrate_from_spice () {
+        GLib.List<GVirConfig.DomainDevice> new_devices = null;
+        var config = this.domain.get_config (0);
+        var devices = config.get_devices ();
+        foreach (var device in devices) {
+            if (device is GVirConfig.DomainGraphicsSpice ||
+                device is GVirConfig.DomainChannel ||
+                device is GVirConfig.DomainChardevSourceSpiceVmc ||
+                device is GVirConfig.DomainRedirdev ||
+                device is GVirConfig.DomainControllerUsb ||
+                device is GVirConfig.DomainSound) {
+                continue;
+            }
+
+            if (device is GVirConfig.DomainVideo) {
+                var video = device as GVirConfig.DomainVideo;
+                video.set_model (GVirConfig.DomainVideoModel.VIRTIO);
+            }
+
+            var device_xml = device.to_xml ();
+            if (device_xml.has_prefix ("<audio"))
+                continue;
+
+            new_devices.prepend (device);
+        }
+
+        var dbus_display = new GVirConfig.DomainGraphicsDBus ();
+        new_devices.prepend (dbus_display);
+
+        new_devices.reverse ();
+        config.set_devices (new_devices);
+
+        try {
+            this.domain.set_config (config);
+        } catch (GLib.Error error) {
+            critical ("Failed to move away from SPICE: %s", error.message);
+
+            return false;
+        }
+
+        return true;
     }
 }
