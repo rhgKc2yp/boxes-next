@@ -1,7 +1,7 @@
 [Desktop Entry]
 Name=gnome-boxes
 Exec=gnome-boxes
-Icon=org.gnome.Boxes
+Icon=@icon@
 Terminal=false
 Type=Application
 Categories=GTK;

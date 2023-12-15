@@ -1,9 +1,15 @@
+desktop_conf = configuration_data()
+desktop_conf.set('icon', application_id)
 desktop_file = i18n.merge_file(
-        input: 'org.gnome.Boxes.desktop.in',
-       output: 'org.gnome.Boxes.desktop',
-         type: 'desktop',
-       po_dir: '../po',
-      install: true,
+  input: configure_file(
+    input: files('org.gnome.Boxes.desktop.in'),
+    output: 'org.gnome.Boxes.desktop.desktop.in',
+    configuration: desktop_conf
+  ),
+  output: '@0@'.format(application_id),
+  type: 'desktop',
+  po_dir: '../po',
+  install: true,
   install_dir: join_paths(get_option('datadir'), 'applications')
 )
 
@@ -14,7 +20,7 @@ endif
 
 appstream_file = i18n.merge_file(
         input: 'org.gnome.Boxes.appdata.xml.in',
-       output: 'org.gnome.Boxes.appdata.xml',
+       output: '@0@.appdata.xml'.format(application_id),
        po_dir: '../po',
       install: true,
   install_dir: join_paths(get_option('datadir'), 'appdata')
