@@ -40,8 +40,12 @@ private class Boxes.Machine: GLib.Object {
         }
     }
 
+    public signal void stopped ();
+
     public Machine (GVir.Domain domain) {
         this.domain = domain;
+
+        this.domain.stopped.connect (() => { this.stopped (); });
     }
 
     public delegate void OpenDisplayCallback (bool result, string? reason = null);

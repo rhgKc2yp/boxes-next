@@ -56,6 +56,10 @@ private class Boxes.Window : Adw.ApplicationWindow {
     private async void connect_to_display () {
         var machine = this.collection.selected_item as Boxes.Machine;
 
+        machine.stopped.connect (() => {
+            navigation.pop_to_page (this.collection);
+        });
+
         yield machine.open_display ((opened, reason) => {
             if (opened) {
                 this.navigation.push (new Boxes.Display (machine));
