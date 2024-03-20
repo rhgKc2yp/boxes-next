@@ -154,4 +154,14 @@ private class Boxes.Machine: GLib.Object {
 
         return true;
     }
+
+    public void force_shutdown () {
+        debug ("Force shutdown '%s'", this.title);
+
+        try {
+            this.domain.stop (0);
+        } catch (GLib.Error error) {
+            warning ("Failed to shutdown '%s': %s", this.title, error.message );
+        }
+    }
 }

@@ -30,7 +30,13 @@ private class Boxes.Display : Adw.NavigationPage {
     private Mks.Screen screen;
     private Mks.Session session;
 
+    private Machine machine;
+
     public Display (Boxes.Machine machine) {
+        this.install_action ("display.force-shutdown", null,
+                             (Gtk.WidgetActionActivateFunc)force_shutdown);
+
+        this.machine = machine;
         this.title = machine.title;
 
         try {
@@ -44,6 +50,10 @@ private class Boxes.Display : Adw.NavigationPage {
         } catch (GLib.Error error) {
             critical ("Failed to setup display: %s", error.message);
         }
+    }
+
+    private void force_shutdown () {
+        this.machine.force_shutdown ();
     }
 
     public override bool grab_focus () {

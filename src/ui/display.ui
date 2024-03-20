@@ -6,7 +6,14 @@
     <child>
       <object class="AdwToolbarView">
         <child type="top">
-          <object class="AdwHeaderBar"/>
+          <object class="AdwHeaderBar">
+            <child type="end">
+              <object class="GtkMenuButton">
+                <property name="icon-name">view-more-symbolic</property>
+                <property name="menu-model">display-menu</property>
+              </object>
+            </child>
+          </object>
         </child>
         <property name="content">
           <object class="AdwToastOverlay" id="overlay">
@@ -18,4 +25,11 @@
       </object>
     </child>
   </template>
+
+  <menu id="display-menu">
+    <item>
+      <attribute name="action">display.force-shutdown</attribute>
+      <attribute name="label" translatable="yes">Force Shutdown</attribute>
+    </item>
+  </menu>
 </interface>
