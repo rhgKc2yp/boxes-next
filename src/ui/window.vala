@@ -38,7 +38,6 @@ private class Boxes.Window : Adw.ApplicationWindow {
             this.collection.notify["selected-item"].connect (this.connect_to_display);
 
             this.navigation.push (this.collection);
-            this.navigation.add (this.collection);
         }
 
         this.collection.set_model (model);
