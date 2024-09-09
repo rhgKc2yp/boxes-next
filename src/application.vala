@@ -85,7 +85,7 @@ public class Boxes.Application : Adw.Application {
         var about = new Adw.AboutWindow () {
             transient_for = this.active_window,
             application_name = "gnome-boxes",
-            application_icon = "org.gnome.Boxes",
+            application_icon = Config.APPLICATION_ID,
             developer_name = "Felipe Borges",
             version = "46.alpha",
             developers = developers,
