@@ -82,8 +82,7 @@ public class Boxes.Application : Adw.Application {
 
     private void on_about_action () {
         string[] developers = { "Felipe Borges" };
-        var about = new Adw.AboutWindow () {
-            transient_for = this.active_window,
+        var about = new Adw.AboutDialog () {
             application_name = "gnome-boxes",
             application_icon = Config.APPLICATION_ID,
             developer_name = "Felipe Borges",
@@ -92,7 +91,7 @@ public class Boxes.Application : Adw.Application {
             copyright = "© 2023 Red Hat, Inc",
         };
 
-        about.present ();
+        about.present (this.active_window);
     }
 
     private void on_preferences_action () {
