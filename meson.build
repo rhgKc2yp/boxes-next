@@ -27,6 +27,7 @@ endif
 
 config = configuration_data()
 config.set_quoted('APPLICATION_ID', application_id)
+config.set_quoted('VERSION', meson.project_version())
 config_h_dir = include_directories('.')
 config_h = declare_dependency(
   sources: vcs_tag(

@@ -87,7 +87,7 @@ public class Boxes.Application : Adw.Application {
             application_name = "gnome-boxes",
             application_icon = Config.APPLICATION_ID,
             developer_name = "Felipe Borges",
-            version = "46.alpha",
+            version = Config.VERSION,
             developers = developers,
             copyright = "© 2023 Red Hat, Inc",
         };
