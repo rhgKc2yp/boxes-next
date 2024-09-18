@@ -34,9 +34,10 @@ private class Boxes.Machine: GLib.Object {
     }
     public GLib.DBusConnection connection { private set; get; }
 
+    private GVirConfig.Domain config;
     public string title {
         get {
-            return this.domain.get_name ();
+            return this.config.get_title () ?? this.domain.get_name ();
         }
     }
 
@@ -46,6 +47,12 @@ private class Boxes.Machine: GLib.Object {
         this.domain = domain;
 
         this.domain.stopped.connect (() => { this.stopped (); });
+
+        try {
+            this.config = this.domain.get_config (GVir.DomainXMLFlags.INACTIVE);
+        } catch (GLib.Error error) {
+            warning ("Failed to get domain config: %s", error.message);
+        }
     }
 
     public delegate void OpenDisplayCallback (bool result, string? reason = null);
