@@ -22,6 +22,8 @@ using Config;
 using GVir;
 
 public class Boxes.Application : Adw.Application {
+    public static Boxes.Application controller;
+
     public GVir.Connection connection = new GVir.Connection ("qemu:///session");
 
     private GLib.Cancellable cancellable = new GLib.Cancellable ();
@@ -29,6 +31,8 @@ public class Boxes.Application : Adw.Application {
 
     public Application () {
         Object (application_id: Config.APPLICATION_ID, flags: ApplicationFlags.DEFAULT_FLAGS);
+
+        this.controller = this;
     }
 
     construct {
