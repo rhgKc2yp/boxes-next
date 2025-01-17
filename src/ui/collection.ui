@@ -7,6 +7,12 @@
         <child type="top">
           <object class="AdwHeaderBar">
             <property name="show-back-button">False</property>
+            <child type="start">
+              <object class="GtkButton">
+                <property name="icon-name">list-add-symbolic</property>
+                <signal name="clicked" handler="on_add_button_clicked"/>
+              </object>
+            </child>
             <child type="end">
               <object class="GtkMenuButton">
                 <property name="icon-name">open-menu-symbolic</property>

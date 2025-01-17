@@ -44,6 +44,29 @@ public class Boxes.Application : Adw.Application {
         this.set_accels_for_action ("app.quit", {"<primary>q"});
     }
 
+    public async void create_vm () {
+        var chooser = new Gtk.FileDialog () {
+            title = "Create Virtual Machine", // FIXME: make translatable
+            modal = true,
+        };
+
+        GLib.File? file = null;
+        try {
+            file = yield chooser.open (active_window, cancellable);
+
+            var vm_creator = new Boxes.VMCreator () {
+                source_file = file,
+            };
+            yield vm_creator.create ();
+        } catch (GLib.Error error) {
+            /* User dismissed the file dialog */
+            return;
+        } catch (GLib.FileError error) {
+            show_error ("Failed to create virtual machine", error.message);
+            return;
+        }
+    }
+
     public override void activate () {
         base.activate ();
         var win = this.active_window;
@@ -62,13 +85,17 @@ public class Boxes.Application : Adw.Application {
         try {
             yield libvirt_broker.open_connection (cancellable);
         } catch (GLib.Error error) {
-            window.show_error ("Failed to initialize virtualization service",
-                               error.message,
-                               true);
+            show_error ("Failed to initialize virtualization service", error.message, true);
             return;
         }
 
         window.show_collection_view (libvirt_broker.model);
+    }
+
+    private void show_error (string message, string description, bool fatal = false) {
+        var window = this.active_window as Boxes.Window;
+
+        window.show_error (message, description, fatal);
     }
 
     public override void shutdown () {

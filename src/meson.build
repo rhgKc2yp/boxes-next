@@ -5,6 +5,7 @@ sources += [
   'libvirt-broker.vala',
   'machine.vala',
   'main.vala',
+  'vm-creator.vala',
   'application.vala',
 ]
 

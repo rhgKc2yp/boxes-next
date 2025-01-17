@@ -31,6 +31,11 @@ private class Boxes.Collection : Adw.NavigationPage {
     public Boxes.Machine selected_item { get; set; }
 
     [GtkCallback]
+    private async void on_add_button_clicked () {
+        Application.controller.create_vm ();
+    }
+
+    [GtkCallback]
     private void on_item_activated (uint position) {
         var new_selection = this.selection.get_model ().get_item (position) as Boxes.Machine;
         if (this.selected_item == new_selection)
