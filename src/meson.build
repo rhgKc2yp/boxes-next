@@ -2,6 +2,7 @@ sources = files()
 subdir('ui')
 
 sources += [
+  'libvirt-broker.vala',
   'machine.vala',
   'main.vala',
   'application.vala',

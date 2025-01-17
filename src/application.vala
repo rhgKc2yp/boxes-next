@@ -24,10 +24,9 @@ using GVir;
 public class Boxes.Application : Adw.Application {
     public static Boxes.Application controller;
 
-    public GVir.Connection connection = new GVir.Connection ("qemu:///session");
+    private LibvirtBroker libvirt_broker;
 
     private GLib.Cancellable cancellable = new GLib.Cancellable ();
-    public GLib.ListStore collection = new GLib.ListStore (typeof (Boxes.Machine));
 
     public Application () {
         Object (application_id: Config.APPLICATION_ID, flags: ApplicationFlags.DEFAULT_FLAGS);
@@ -57,11 +56,11 @@ public class Boxes.Application : Adw.Application {
     }
 
     private async void activate_async () {
+        libvirt_broker = new LibvirtBroker ();
         var window = this.active_window as Boxes.Window;
 
         try {
-            yield connection.open_async (cancellable);
-            yield connection.fetch_domains_async (cancellable);
+            yield libvirt_broker.open_connection (cancellable);
         } catch (GLib.Error error) {
             window.show_error ("Failed to initialize virtualization service",
                                error.message,
@@ -69,13 +68,7 @@ public class Boxes.Application : Adw.Application {
             return;
         }
 
-        GLib.List? domains = connection.get_domains ();
-        domains.foreach ((domain) => {
-            var machine = new Boxes.Machine (domain as GVir.Domain);
-            collection.append (machine);
-        });
-
-        window.show_collection_view (collection);
+        window.show_collection_view (libvirt_broker.model);
     }
 
     public override void shutdown () {
