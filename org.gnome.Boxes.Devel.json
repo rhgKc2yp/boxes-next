@@ -15,7 +15,8 @@
         "--device=kvm",
         "--socket=wayland",
         "--socket=session-bus",
-        "--own-name=org.qemu"
+        "--own-name=org.qemu",
+        "--filesystem=xdg-run/gvfsd"
     ],
     "build-options" : {
         "append-path" : "/usr/lib/sdk/vala/bin",
