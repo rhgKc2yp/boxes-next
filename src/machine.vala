@@ -41,6 +41,12 @@ private class Boxes.Machine: GLib.Object {
         }
     }
 
+    public int id {
+        get {
+            return this.domain.get_id ();
+        }
+    }
+
     public signal void stopped ();
 
     public Machine (GVir.Domain domain) {

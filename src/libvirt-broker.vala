@@ -35,8 +35,27 @@ private class Boxes.LibvirtBroker: GLib.Object {
 
         model = new GLib.ListStore (typeof (Boxes.Machine));
         GLib.List? domains = connection.get_domains ();
-        domains.foreach ((domain) => {
-            model.append (new Boxes.Machine (domain as GVir.Domain));
-        });
+
+        domains.foreach (add_machine);
+        connection.domain_added.connect (add_machine);
+    }
+
+    private void add_machine (GVir.Domain domain) {
+        var machine = new Boxes.Machine (domain as GVir.Domain);
+
+        bool is_duplicate = model.find_with_equal_func (machine, (a, b) => {
+            var machine_a = a as Boxes.Machine;
+            var machine_b = b as Boxes.Machine;
+
+            return machine_a.id == machine_b.id;
+        }, null);
+
+        if (is_duplicate) {
+            debug ("Duplicate. Machine with id '%d' already exists", machine.id);
+
+            return;
+        }
+
+        model.append (machine);
     }
 }
