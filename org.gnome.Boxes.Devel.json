@@ -146,8 +146,8 @@
                     "sources": [
                         {
                             "type": "archive",
-                            "url": "https://libvirt.org/sources/libvirt-9.0.0.tar.xz",
-                            "sha256": "deca5cff1b7baac297bca9663907c61f71a47183371dc7ac019c107806d5435a"
+                            "url": "https://libvirt.org/sources/libvirt-10.10.0.tar.xz",
+                            "sha256": "e1bd7bd31b7c0d0ae073dec050bb5b0232b3e4adebdc58ea82fe8b366c765796"
                         },
                         {
                             "type": "patch",
