@@ -31,7 +31,7 @@ public class Boxes.Application : Adw.Application {
     public Application () {
         Object (application_id: Config.APPLICATION_ID, flags: ApplicationFlags.DEFAULT_FLAGS);
 
-        this.controller = this;
+        controller = this;
     }
 
     construct {
