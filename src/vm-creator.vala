@@ -42,7 +42,7 @@ private class Boxes.VMCreator: GLib.Object {
         yield run_virt_install (args);
     }
 
-    private async void run_virt_install (string[] args) {
+    private async void run_virt_install (string[] args) throws GLib.Error {
         if (!Process.spawn_async (null, args, null, SpawnFlags.SEARCH_PATH, null, null)) {
             //throw new GLib.Error
             warning ("Failed to launch virt-install with: %s", string.join (" ", args));
