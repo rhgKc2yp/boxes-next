@@ -107,7 +107,7 @@ private class Boxes.Machine: GLib.Object {
     }
 
     private GVirConfig.DomainGraphicsDBus? get_supported_display () {
-        var devices = this.domain.get_config (0).get_devices ();
+        var devices = config.get_devices ();
         foreach (var device in devices) {
             if (device is GVirConfig.DomainGraphicsDBus) {
                 return device as GVirConfig.DomainGraphicsDBus;
@@ -127,7 +127,6 @@ private class Boxes.Machine: GLib.Object {
 
     private bool migrate_from_spice () {
         GLib.List<GVirConfig.DomainDevice> new_devices = null;
-        var config = this.domain.get_config (0);
         var devices = config.get_devices ();
         foreach (var device in devices) {
             if (device is GVirConfig.DomainGraphicsSpice ||
