@@ -34,7 +34,7 @@ private class Boxes.Collection : Adw.NavigationPage {
 
     [GtkCallback]
     private void on_item_activated (uint position) {
-        var new_selection = this.selection.get_model ().get_item (position) as Boxes.Machine;
+        var new_selection = get_machine (position);
         if (this.selected_item == new_selection)
             this.notify_property ("selected-item");
         else
@@ -43,5 +43,17 @@ private class Boxes.Collection : Adw.NavigationPage {
 
     public void set_model (GLib.ListModel? model) {
         this.selection.set_model (model);
+    }
+
+    [GtkCallback]
+    private void on_items_changed (uint position, uint removed, uint added) {
+        if (added > 0 && removed == 0) {
+            selected_item  = get_machine (position);
+        }
+    }
+
+    private Boxes.Machine get_machine (uint position) {
+        var model = selection.get_model ();
+        return model.get_item (position) as Boxes.Machine;
     }
 }

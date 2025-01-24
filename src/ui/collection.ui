@@ -33,6 +33,7 @@
                 <signal name="activate" handler="on_item_activated" />
                 <property name="model">
                   <object class="GtkNoSelection" id="selection">
+                    <signal name="items-changed" handler="on_items_changed"/>
                   </object>
                 </property>
                 <property name="factory">
