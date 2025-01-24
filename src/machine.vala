@@ -41,15 +41,9 @@ private class Boxes.Machine: GLib.Object {
         }
     }
 
-    public int id {
+    public string name {
         get {
-            try {
-                return domain.get_id ();
-            } catch (GLib.Error error) {
-                critical ("Failed to obtain libvirt domain id: %s", error.message);
-            }
-
-            return 0;
+            return domain.get_name ();
         }
     }
 

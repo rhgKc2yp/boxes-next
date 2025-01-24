@@ -47,11 +47,11 @@ private class Boxes.LibvirtBroker: GLib.Object {
             var machine_a = a as Boxes.Machine;
             var machine_b = b as Boxes.Machine;
 
-            return machine_a.id == machine_b.id;
+            return machine_a.name == machine_b.name;
         }, null);
 
         if (is_duplicate) {
-            debug ("Duplicate. Machine with id '%d' already exists", machine.id);
+            debug ("Duplicate. Machine with name '%s' already exists", machine.name);
 
             return;
         }
