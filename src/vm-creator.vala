@@ -23,42 +23,20 @@
  *
  */
 private class Boxes.VMCreator: GLib.Object {
-    public GLib.File? source_file { get; set; }
-
-    private bool source_file_is_installer_media {
-        get {
-            const string[] installer_media_content_types = {
-                "application/x-cd-image",
-            };
-
-            if (source_file == null)
-                return false;
-
-            try {
-                FileInfo info = source_file.query_info ("standard::content-type,standard::fast-content-type", 0);
-
-                return ContentType.is_a (info.get_content_type (), installer_media_content_types[0]) ||
-                       ContentType.is_a (info.get_attribute_string ("standard::fast-content-type"), installer_media_content_types[0]);
-            } catch (GLib.Error error) {
-                warning ("Unable to query content type for '%s': %s", source_file.get_path (), error.message);
-            }
-
-            return false;
-        }
-    }
+    public Boxes.SourceMedia? source_media { get; set; }
 
     public async void create () throws GLib.Error {
         string[] args = build_args ();
 
-        if (source_file_is_installer_media) {
+        if (source_media.is_installer_media) {
             debug ("Source media is an installer media. Booting from installation cdroom...");
 
-            args += "--cdrom=" + source_file.get_path ();
+            args += "--cdrom=" + source_media.get_path ();
         } else {
             debug ("Source media is a VM. Starting import...");
 
             args += "--import";
-            args += ("--disk=%s,bus=sata").printf (source_file.get_path ());
+            args += ("--disk=%s,bus=sata").printf (source_media.get_path ());
         }
 
         yield run_virt_install (args);

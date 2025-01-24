@@ -54,8 +54,14 @@ public class Boxes.Application : Adw.Application {
         try {
             file = yield chooser.open (active_window, cancellable);
 
+            var source_media = new Boxes.SourceMedia (file);
+            if (!source_media.is_supported) {
+                show_error ("File type is not supported", file.get_basename ());
+                return;
+            }
+
             var vm_creator = new Boxes.VMCreator () {
-                source_file = file,
+                source_media = source_media,
             };
             yield vm_creator.create ();
         } catch (GLib.Error error) {
