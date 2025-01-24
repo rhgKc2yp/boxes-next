@@ -32,7 +32,7 @@ private class Boxes.Collection : Adw.NavigationPage {
 
     [GtkCallback]
     private async void on_add_button_clicked () {
-        Application.controller.create_vm ();
+        yield Application.controller.create_vm ();
     }
 
     [GtkCallback]
