@@ -25,9 +25,6 @@ private class Boxes.Collection : Adw.NavigationPage {
     [GtkChild]
     private unowned Gtk.NoSelection selection;
 
-    [GtkChild]
-    private unowned Gtk.GridView grid_view;
-
     public Boxes.Machine selected_item { get; set; }
 
     [GtkCallback]
