@@ -54,7 +54,6 @@ private class Boxes.VMCreator: GLib.Object {
 
         args += "virt-install";
         args += "--connect=qemu:///session";
-        args += "--name=test-guest2";
         args += "--memory=2048";
         args += "--vcpus=2";
         args += "--os-variant=fedora40";
