@@ -64,11 +64,11 @@ public class Boxes.Application : Adw.Application {
                 source_media = source_media,
             };
             yield vm_creator.create ();
-        } catch (GLib.Error error) {
-            /* User dismissed the file dialog */
-            return;
         } catch (GLib.FileError error) {
             show_error ("Failed to create virtual machine", error.message);
+            return;
+        } catch (GLib.Error error) {
+            /* User dismissed the file dialog */
             return;
         }
     }
