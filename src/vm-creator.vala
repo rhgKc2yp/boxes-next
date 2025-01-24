@@ -56,8 +56,11 @@ private class Boxes.VMCreator: GLib.Object {
         args += "--connect=qemu:///session";
         args += "--memory=2048";
         args += "--vcpus=2";
-        args += "--os-variant=fedora40";
         args += "--graphics=dbus";
+
+        /* Let virt-install do the Osinfo Os detection and fallback to linux2022. */
+        args += "--osinfo";
+        args += "detect=on,name=linux2022";
 
         return args;
     }
