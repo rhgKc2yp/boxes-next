@@ -44,13 +44,13 @@ private class Boxes.SourceMedia: GLib.Object {
 
     public bool is_installer_media {
         get {
-            return media_matches_content_type (installer_media_content_types);
+            return media_matches_content_type (true);
         }
     }
 
     public bool is_disk_media {
         get {
-            return media_matches_content_type (disk_media_content_types);
+            return media_matches_content_type (false);
         }
     }
 
@@ -62,8 +62,9 @@ private class Boxes.SourceMedia: GLib.Object {
         return file.get_path ();
     }
 
-    private bool media_matches_content_type (string[] supported_content_types) {
-        foreach (var content_type in supported_content_types) {
+    private bool media_matches_content_type (bool installed) {
+        var content_types = installed ? installer_media_content_types : disk_media_content_types;
+        foreach (var content_type in content_types) {
             try {
                 FileInfo info = file.query_info ("standard::content-type,standard::fast-content-type", 0);
 
