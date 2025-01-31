@@ -7,6 +7,13 @@
       <object class="AdwToolbarView">
         <child type="top">
           <object class="AdwHeaderBar">
+            <property name="show-back-button">False</property>
+            <child type="start">
+              <object class="GtkButton">
+                <property name="icon-name">view-grid-symbolic</property>
+                <signal name="clicked" handler="goto_grid_clicked_cb"/>
+              </object>
+            </child>
             <child type="end">
               <object class="GtkMenuButton">
                 <property name="icon-name">view-more-symbolic</property>

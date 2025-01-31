@@ -61,7 +61,10 @@ private class Boxes.Window : Adw.ApplicationWindow {
 
         yield machine.open_display ((opened, reason) => {
             if (opened) {
-                this.navigation.push (new Boxes.Display (machine));
+                var display = new Boxes.Display (machine);
+                display.close.connect (() => { navigation.pop (); });
+
+                this.navigation.push (display);
 
                 return;
             }
