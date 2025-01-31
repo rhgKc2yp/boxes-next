@@ -107,7 +107,14 @@ private class Boxes.Machine: GLib.Object {
     }
 
     private GVirConfig.DomainGraphicsDBus? get_supported_display () {
-        var devices = config.get_devices ();
+        GLib.List<GVirConfig.DomainDevice>? devices = null;
+        try {
+            GVirConfig.Domain runtime_config = domain.get_config (GVir.DomainXMLFlags.NONE);
+            devices = runtime_config.get_devices ();
+        } catch (GLib.Error error) {
+            critical ("Failed to load display config: %s", error.message);
+        }
+
         foreach (var device in devices) {
             if (device is GVirConfig.DomainGraphicsDBus) {
                 return device as GVirConfig.DomainGraphicsDBus;
