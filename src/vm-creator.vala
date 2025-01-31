@@ -57,6 +57,7 @@ private class Boxes.VMCreator: GLib.Object {
         args += "--memory=2048";
         args += "--vcpus=2";
         args += "--graphics=dbus";
+        args += "--boot=cdrom,hd";
 
         /* Let virt-install do the Osinfo Os detection and fallback to linux2022. */
         args += "--osinfo";
