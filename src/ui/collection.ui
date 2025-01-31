@@ -32,9 +32,7 @@
                 <property name="single-click-activate">True</property>
                 <signal name="activate" handler="on_item_activated" />
                 <property name="model">
-                  <object class="GtkNoSelection" id="selection">
-                    <signal name="items-changed" handler="on_items_changed"/>
-                  </object>
+                  <object class="GtkNoSelection" id="selection"/>
                 </property>
                 <property name="factory">
                   <object class="GtkBuilderListItemFactory">

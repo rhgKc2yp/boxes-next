@@ -43,9 +43,9 @@ private class Boxes.Collection : Adw.NavigationPage {
 
     public void set_model (GLib.ListModel? model) {
         this.selection.set_model (model);
+        selection.items_changed.connect (on_items_changed);
     }
 
-    [GtkCallback]
     private void on_items_changed (uint position, uint removed, uint added) {
         if (added > 0 && removed == 0) {
             selected_item  = get_machine (position);
