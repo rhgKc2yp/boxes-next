@@ -1,6 +1,6 @@
 project('gnome-boxes', ['c', 'vala'],
           version: '48.alpha',
-    meson_version: '>= 0.62.0',
+    meson_version: '>= 1.4.0',
   default_options: [ 'warning_level=2', 'werror=false', ],
 )
 
@@ -42,6 +42,7 @@ config_h = declare_dependency(
 
 subdir('data')
 subdir('src')
+subdir('docs')
 subdir('po')
 
 gnome.post_install(
