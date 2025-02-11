@@ -1,14 +1,14 @@
 sources = files() 
 subdir('ui')
 
-sources += [
+sources += files(
   'libvirt-broker.vala',
   'machine.vala',
   'main.vala',
   'source-media.vala',
   'vm-creator.vala',
   'application.vala',
-]
+)
 
 # Hide compiler warnings for valac generated C code
 add_global_arguments(['-Wall',
