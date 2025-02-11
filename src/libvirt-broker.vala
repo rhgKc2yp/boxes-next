@@ -36,8 +36,8 @@ private class Boxes.LibvirtBroker: GLib.Object {
         model = new GLib.ListStore (typeof (Boxes.Machine));
         GLib.List? domains = connection.get_domains ();
 
-        domains.foreach (add_machine);
-        connection.domain_added.connect (add_machine);
+        domains.foreach ((domain) => { add_machine (domain as GVir.Domain); });
+        connection.domain_added.connect ((domain) => { add_machine (domain as GVir.Domain); });
     }
 
     private void add_machine (GVir.Domain domain) {
