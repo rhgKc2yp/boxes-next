@@ -42,7 +42,9 @@ config_h = declare_dependency(
 
 subdir('data')
 subdir('src')
-subdir('docs')
+if get_option('docs').enabled()
+  subdir('docs')
+endif
 subdir('po')
 
 gnome.post_install(
