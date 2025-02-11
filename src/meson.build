@@ -19,8 +19,10 @@ add_global_arguments(['-Wall',
                       '-Wno-discarded-qualifiers'],
                      language: 'c')
 
-executable('gnome-boxes', sources,
-  dependencies: dependencies,
-       install: true,
+config_vapi = valac.find_library('config', dirs: src_dir)
+executable('gnome-boxes',
+  sources + gresource,
+  dependencies: dependencies + config_vapi,
+  install: true,
   include_directories: config_h_dir,
 )
