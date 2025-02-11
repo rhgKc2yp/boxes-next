@@ -8,7 +8,7 @@ i18n = import('i18n')
 gnome = import('gnome')
 valac = meson.get_compiler('vala')
 
-src_dir = join_paths(meson.source_root(), 'src')
+src_dir = join_paths(meson.project_source_root(), 'src')
 
 # Dependencies
 dependencies = [
