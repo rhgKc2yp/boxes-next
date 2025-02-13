@@ -20,12 +20,17 @@
  *
  * SPDX-License-Identifier: GPL-3.0-or-later
  */
+
+/**
+ * Is the grid page where the list of available virtual machines is displayed
+ *
+ */
 [GtkTemplate (ui = "/org/gnome/Boxes/collection.ui")]
-private class Boxes.Collection : Adw.NavigationPage {
+public class Boxes.Collection : Adw.NavigationPage {
     [GtkChild]
     private unowned Gtk.NoSelection selection;
 
-    public Boxes.Machine selected_item { get; set; }
+    public Libvirt.Machine selected_item { get; set; }
 
     [GtkCallback]
     private async void on_add_button_clicked () {
@@ -52,8 +57,8 @@ private class Boxes.Collection : Adw.NavigationPage {
         }
     }
 
-    private Boxes.Machine get_machine (uint position) {
+    private Libvirt.Machine get_machine (uint position) {
         var model = selection.get_model ();
-        return model.get_item (position) as Boxes.Machine;
+        return model.get_item (position) as Libvirt.Machine;
     }
 }

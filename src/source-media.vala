@@ -18,14 +18,18 @@
  * SPDX-License-Identifier: GPL-3.0-or-later
  */
 
-/*
- * SourceFile represents a file in the disk that can be used to create a VM.
+/**
+ * Represents a {@link GLib.File} file in the disk that can be used to create a virtual machine
  *
- * A SourceFile can be an installation source (such as a bootable iso file)
- * or an existing VM disk file (qcow2, raw, etc...)
+ * A //Libvirt.SourceFile// object represents an virtual machine creation source,
+ * such as a bootable ISO file or a virtual machine disk file (qcow2, raw, etc...)
  *
+ * It is responsible for parsing the source file metadata to detect its content-type
+ * and operating system.
+ *
+ * See also [[https://libvirt.org/storage.html]]
  */
-private class Boxes.SourceMedia: GLib.Object {
+public class Libvirt.SourceMedia: GLib.Object {
     private GLib.File file;
 
     private const string[] installer_media_content_types = {
@@ -42,12 +46,14 @@ private class Boxes.SourceMedia: GLib.Object {
         }
     }
 
+    /** Whether this is an operating system installation source (for example, .iso) */
     public bool is_installer_media {
         get {
             return media_matches_content_type (true);
         }
     }
 
+    /** Whether this is an existing virtual machine disk with an installed operating system (for example, .qcow2) */
     public bool is_disk_media {
         get {
             return media_matches_content_type (false);

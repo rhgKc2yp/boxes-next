@@ -24,7 +24,7 @@ using GVir;
 public class Boxes.Application : Adw.Application {
     public static Boxes.Application controller;
 
-    private LibvirtBroker libvirt_broker;
+    private Libvirt.Broker libvirt_broker;
 
     private GLib.Cancellable cancellable = new GLib.Cancellable ();
 
@@ -54,13 +54,13 @@ public class Boxes.Application : Adw.Application {
         try {
             file = yield chooser.open (active_window, cancellable);
 
-            var source_media = new Boxes.SourceMedia (file);
+            var source_media = new Libvirt.SourceMedia (file);
             if (!source_media.is_supported) {
                 show_error ("File type is not supported", file.get_basename ());
                 return;
             }
 
-            var vm_creator = new Boxes.VMCreator () {
+            var vm_creator = new Libvirt.VMCreator () {
                 source_media = source_media,
             };
             yield vm_creator.create ();
@@ -85,7 +85,7 @@ public class Boxes.Application : Adw.Application {
     }
 
     private async void activate_async () {
-        libvirt_broker = new LibvirtBroker ();
+        libvirt_broker = new Libvirt.Broker ();
         var window = this.active_window as Boxes.Window;
 
         try {

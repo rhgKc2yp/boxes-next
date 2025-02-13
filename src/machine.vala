@@ -18,7 +18,34 @@
  * SPDX-License-Identifier: GPL-3.0-or-later
  */
 
-private class Boxes.Machine: GLib.Object {
+/**
+ * Represents a virtual machine. Manages lifecycle, libvirt configuration, and display connection
+ *
+ * //Libvirt.Machine// is the most important class in Boxes. It holds a reference
+ * to the respective Libvirt domain ({@link GVir.Domain}) of this virtual machine and
+ * to its QEMU DBus display connection ({@link GLib.DBusConnection}). It handles the
+ * most important VM operations, such as start/stop/delete.
+ *
+ * A Libvirt.Machine object is created from a Libvirt virtual machine domain
+ * configuration (GVir.Domain).
+ *
+ * The Boxes Libvirt.Machine objects collection (see {@link Boxes.Collection}) is
+ * populated with existing Libvirt virtual machines by {@link Libvirt.Broker.open_connection}.
+ *
+ * New Libvirt.Machine objects are also created by {@link Libvirt.VMCreator},
+ * which creates a brand-new {@link GVir.Domain} from a {@link Libvirt.SourceMedia}
+ * and adds it to the Libvirt broker.
+ *
+ * See also [[https://libvirt.org/formatdomain.html]]
+ *
+ * @see GVir.Domain
+ * @see GLib.DBusConnection
+ * @see Boxes.Collection
+ * @see Libvirt.Broker
+ * @see Libvirt.VMCreator
+ * @see Libvirt.SourceMedia
+ */
+public class Libvirt.Machine: GLib.Object {
     private GVir.Domain domain;
     private GVir.DomainState domain_state {
         get {
@@ -32,6 +59,8 @@ private class Boxes.Machine: GLib.Object {
             return state;
         }
     }
+
+    /** The [[https://www.qemu.org/docs/master/interop/dbus-display.html|QEMU DBus Display]] display connection for this VM. */
     public GLib.DBusConnection connection { private set; get; }
 
     private GVirConfig.Domain config;

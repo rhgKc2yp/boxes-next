@@ -19,8 +19,6 @@
  */
 
 int main (string[] args) {
-    typeof (Boxes.Machine).ensure ();
-
     var app = new Boxes.Application ();
     return app.run (args);
 }

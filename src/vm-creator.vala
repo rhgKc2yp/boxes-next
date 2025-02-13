@@ -18,14 +18,38 @@
  * SPDX-License-Identifier: GPL-3.0-or-later
  */
 
-/*
- * LibvirtBroker manages our connection with libvirt.
+/**
+ * Creates a {@link Libvirt.Machine} from a {@link Libvirt.SourceMedia} file
+ *
+ * //Libvirt.VMCreator// is a [[https://en.wikipedia.org/wiki/Builder_pattern|builder object]]
+ * for constructing virtual machines from a source file, handling user preferences.
+ *
+ * //Libvirt.VMCreator// is initialized with a {@link Libvirt.SourceMedia} file,
+ * and its object properties reflect the recommended/desired configuration for the
+ * virtual machine being created.
+ *
+ * Once the source media file has been detected and user preferences have been gathered,
+ * {@link Libvirt.VMCreator.create} uses [[https://linux.die.net/man/1/virt-install|virt-install]]
+ * to create a Libvirt virtual machine.
+ *
+ * @see Libvirt.Machine
+ * @see Libvirt.SourceMedia
+ * @see Libvirt.Broker
  *
  */
-private class Boxes.VMCreator: GLib.Object {
-    public Boxes.SourceMedia? source_media { get; set; }
+public class Libvirt.VMCreator: GLib.Object {
+    public Libvirt.SourceMedia? source_media { get; set; }
+
+    /** The amount of ''memory'' available to the VM being created. */
+    public uint ram_memory { get; set; }
+
+    private async void load_recommended_resources () throws GLib.Error {
+        ram_memory = 6144;
+    }
 
     public async void create () throws GLib.Error {
+        yield load_recommended_resources ();
+
         string[] args = build_args ();
 
         if (source_media.is_installer_media) {
@@ -54,7 +78,7 @@ private class Boxes.VMCreator: GLib.Object {
 
         args += "virt-install";
         args += "--connect=qemu:///session";
-        args += "--memory=2048";
+        args += "--memory=" + ram_memory.to_string ();
         args += "--vcpus=2";
         args += "--graphics=dbus";
         args += "--boot=cdrom,hd,menu=on";

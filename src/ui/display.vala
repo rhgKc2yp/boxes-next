@@ -22,17 +22,21 @@
  */
 using Mks;
 
+/**
+ * Manages the {@link Mks.Display} widget and the virtual machine display page interface
+ */
+
 [GtkTemplate (ui = "/org/gnome/Boxes/display.ui")]
-private class Boxes.Display : Adw.NavigationPage {
+public class Boxes.Display : Adw.NavigationPage {
     [GtkChild]
     private unowned Mks.Display mks_display;
 
     private Mks.Screen screen;
     private Mks.Session session;
 
-    private Machine machine;
+    private Libvirt.Machine machine;
 
-    public Display (Boxes.Machine machine) {
+    public Display (Libvirt.Machine machine) {
         this.install_action ("display.force-shutdown", null,
                              (Gtk.WidgetActionActivateFunc)force_shutdown);
 

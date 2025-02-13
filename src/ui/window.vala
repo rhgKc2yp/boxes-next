@@ -19,7 +19,7 @@
  */
 
 [GtkTemplate (ui = "/org/gnome/Boxes/window.ui")]
-private class Boxes.Window : Adw.ApplicationWindow {
+public class Boxes.Window : Adw.ApplicationWindow {
     [GtkChild]
     private unowned Adw.NavigationView navigation;
     public Boxes.Collection collection;
@@ -53,7 +53,7 @@ private class Boxes.Window : Adw.ApplicationWindow {
     }
 
     private async void connect_to_display () {
-        var machine = this.collection.selected_item as Boxes.Machine;
+        var machine = this.collection.selected_item as Libvirt.Machine;
 
         machine.stopped.connect (() => {
             navigation.pop_to_page (this.collection);

@@ -18,11 +18,25 @@
  * SPDX-License-Identifier: GPL-3.0-or-later
  */
 
-/*
- * LibvirtBroker manages our connection with libvirt.
+/**
+ * Manages our connection with the Libvirt daemon
+ *
+ * //Libvirt.Broker// establishes a connection with the
+ * [[https://libvirt.org/uri.html|Libvirt user-session mode daemon]] using
+ * {@link GVir.Connection}.
+ *
+ * It manages the {@link GLib.ListStore} list store which tracks the available
+ * GNOME Boxes virtual machines.
+ *
+ * It uses {@link GVir.Connection.fetch_domains_async} to obtain the correspondent
+ * {@link GVir.Domain} objects to each virtual machine.
+ *
+ * @see GVir.Connection
+ * @see GLib.ListStore
  *
  */
-private class Boxes.LibvirtBroker: GLib.Object {
+public class Libvirt.Broker: GLib.Object {
+    /** A list store of {@link Libvirt.Machine} objects. */
     public GLib.ListStore model;
 
     private GVir.Connection connection;
@@ -33,7 +47,7 @@ private class Boxes.LibvirtBroker: GLib.Object {
         yield connection.open_async (cancellable);
         yield connection.fetch_domains_async (cancellable);
 
-        model = new GLib.ListStore (typeof (Boxes.Machine));
+        model = new GLib.ListStore (typeof (Libvirt.Machine));
         GLib.List? domains = connection.get_domains ();
 
         domains.foreach ((domain) => { add_machine (domain as GVir.Domain); });
@@ -41,11 +55,11 @@ private class Boxes.LibvirtBroker: GLib.Object {
     }
 
     private void add_machine (GVir.Domain domain) {
-        var machine = new Boxes.Machine (domain as GVir.Domain);
+        var machine = new Libvirt.Machine (domain as GVir.Domain);
 
         bool is_duplicate = model.find_with_equal_func (machine, (a, b) => {
-            var machine_a = a as Boxes.Machine;
-            var machine_b = b as Boxes.Machine;
+            var machine_a = a as Libvirt.Machine;
+            var machine_b = b as Libvirt.Machine;
 
             return machine_a.name == machine_b.name;
         }, null);
