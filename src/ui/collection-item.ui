@@ -4,26 +4,34 @@
     <property name="child">
       <object class="GtkBox">
         <property name="width-request">180</property>
-        <property name="height-request">134</property>
+        <property name="height-request">164</property>
         <property name="orientation">vertical</property>
         <property name="margin-start">12</property>
         <property name="margin-end">12</property>
         <property name="margin-top">12</property>
         <property name="margin-bottom">12</property>
+        <style>
+          <class name="machine"/>
+        </style>
         <child>
           <object class="GtkImage" id="thumbnail">
-            <property name="hexpand">True</property>
             <property name="vexpand">True</property>
             <property name="icon-size">large</property>
             <property name="icon-name">computer-symbolic</property>
             <style>
               <class name="frame"/>
+              <class name="card"/>
+              <class name="icon-dropshadow"/>
             </style>
           </object>
         </child>
 
         <child>
           <object class="GtkLabel">
+            <style>
+              <class name="heading"/>
+              <class name="machine-title"/>
+            </style>
             <binding name="label">
               <lookup name="title" type="LibvirtMachine">
                 <lookup name="item">GtkListItem</lookup>

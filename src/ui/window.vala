@@ -33,6 +33,12 @@ public class Boxes.Window : Adw.ApplicationWindow {
 
         /* We don't want to animate the first page transition */
         navigation.set_animate_transitions (false);
+
+        var css_provider = new Gtk.CssProvider ();
+        css_provider.load_from_resource ("/org/gnome/Boxes/style.css");
+        Gtk.StyleContext.add_provider_for_display (get_display (),
+                                                   css_provider,
+                                                   Gtk.STYLE_PROVIDER_PRIORITY_APPLICATION);
     }
 
     public void show_collection_view (GLib.ListStore model) {
