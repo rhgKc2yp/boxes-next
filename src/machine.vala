@@ -46,7 +46,7 @@
  * @see Libvirt.SourceMedia
  */
 public class Libvirt.Machine: GLib.Object {
-    private GVir.Domain domain;
+    public GVir.Domain domain;
     private GVir.DomainState domain_state {
         get {
             var state = GVir.DomainState.NONE;
@@ -63,7 +63,7 @@ public class Libvirt.Machine: GLib.Object {
     /** The [[https://www.qemu.org/docs/master/interop/dbus-display.html|QEMU DBus Display]] display connection for this VM. */
     public GLib.DBusConnection connection { private set; get; }
 
-    private GVirConfig.Domain config;
+    public GVirConfig.Domain config;
     public string title {
         get {
             return this.config.get_title () ?? this.domain.get_name ();
@@ -80,7 +80,6 @@ public class Libvirt.Machine: GLib.Object {
 
     public Machine (GVir.Domain domain) {
         this.domain = domain;
-
         this.domain.stopped.connect (() => { this.stopped (); });
 
         try {
@@ -93,7 +92,7 @@ public class Libvirt.Machine: GLib.Object {
     public delegate void OpenDisplayCallback (bool result, string? reason = null);
     public async void open_display (owned OpenDisplayCallback callback) {
         if (this.get_supported_display () == null) {
-            if (!this.migrate_from_spice ()) {
+            if (!VMConfigurator.migrate_from_spice (this)) {
                 callback (false, "Failed to migrate machine from SPICE");
                 return;
             }
@@ -159,48 +158,6 @@ public class Libvirt.Machine: GLib.Object {
             return null;
 
         return device.get_address ();
-    }
-
-    private bool migrate_from_spice () {
-        GLib.List<GVirConfig.DomainDevice> new_devices = null;
-        var devices = config.get_devices ();
-        foreach (var device in devices) {
-            if (device is GVirConfig.DomainGraphicsSpice ||
-                device is GVirConfig.DomainChannel ||
-                device is GVirConfig.DomainChardevSourceSpiceVmc ||
-                device is GVirConfig.DomainRedirdev ||
-                device is GVirConfig.DomainControllerUsb ||
-                device is GVirConfig.DomainSound) {
-                continue;
-            }
-
-            if (device is GVirConfig.DomainVideo) {
-                var video = device as GVirConfig.DomainVideo;
-                video.set_model (GVirConfig.DomainVideoModel.VIRTIO);
-            }
-
-            var device_xml = device.to_xml ();
-            if (device_xml.has_prefix ("<audio"))
-                continue;
-
-            new_devices.prepend (device);
-        }
-
-        var dbus_display = new GVirConfig.DomainGraphicsDBus ();
-        new_devices.prepend (dbus_display);
-
-        new_devices.reverse ();
-        config.set_devices (new_devices);
-
-        try {
-            this.domain.set_config (config);
-        } catch (GLib.Error error) {
-            critical ("Failed to move away from SPICE: %s", error.message);
-
-            return false;
-        }
-
-        return true;
     }
 
     public void force_shutdown () {
