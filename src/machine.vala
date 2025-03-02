@@ -59,6 +59,14 @@ public class Libvirt.Machine: GLib.Object {
             return state;
         }
     }
+    public string state {
+        get {
+            if (domain_state == GVir.DomainState.SHUTOFF)
+                return "Powered Off";
+
+            return "Running";
+        }
+    }
 
     /** The [[https://www.qemu.org/docs/master/interop/dbus-display.html|QEMU DBus Display]] display connection for this VM. */
     public GLib.DBusConnection connection { private set; get; }
@@ -66,7 +74,7 @@ public class Libvirt.Machine: GLib.Object {
     public GVirConfig.Domain config;
     public string title {
         get {
-            return this.config.get_title () ?? this.domain.get_name ();
+            return this.config.get_title () ?? name;
         }
     }
 
