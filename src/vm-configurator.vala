@@ -26,6 +26,14 @@
  *
  */
 public class Libvirt.VMConfigurator: GLib.Object {
+    public static string? get_sock_address (Libvirt.Machine machine) {
+        var device = get_supported_display (machine);
+        if (device == null)
+            return null;
+
+        return device.get_address ();
+    }
+
     public static GVirConfig.DomainGraphicsDBus? get_supported_display (Libvirt.Machine machine) {
         GLib.List<GVirConfig.DomainDevice>? devices = null;
         try {

@@ -102,7 +102,7 @@ public class Libvirt.Machine: GLib.Object {
             yield this.start ();
         }
 
-        string? sock_address = this.get_sock_address ();
+        string? sock_address = VMConfigurator.get_sock_address (this);
         this.acquire_dbus_connection (sock_address, (owned)callback);
     }
 
@@ -132,14 +132,6 @@ public class Libvirt.Machine: GLib.Object {
         } catch (GLib.Error error) {
             critical ("Failed to start domain: %s", error.message);
         }
-    }
-
-    private string? get_sock_address () {
-        var device = VMConfigurator.get_supported_display (this);
-        if (device == null)
-            return null;
-
-        return device.get_address ();
     }
 
     public void force_shutdown () {
