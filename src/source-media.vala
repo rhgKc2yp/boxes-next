@@ -70,8 +70,11 @@ public class Libvirt.SourceMedia: GLib.Object {
                                                                GLib.FileQueryInfoFlags.NONE,
                                                                0,
                                                                null); // FIXME: cancellable
-        string host_path = file_info.get_attribute_string (ATTRIBUTE_HOST_PATH);
-        return host_path.substring (0, host_path.length - 4);
+        string? host_path = file_info.get_attribute_string (ATTRIBUTE_HOST_PATH);
+        if (host_path != null)
+            return host_path;
+
+        return file.get_path ();
     }
 
     private bool media_matches_content_type (bool installed) {
