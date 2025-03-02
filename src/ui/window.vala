@@ -30,6 +30,9 @@ public class Boxes.Window : Adw.ApplicationWindow {
         if (app.application_id == "org.gnome.BoxesDevel") {
             add_css_class ("devel");
         }
+
+        /* We don't want to animate the first page transition */
+        navigation.set_animate_transitions (false);
     }
 
     public void show_collection_view (GLib.ListStore model) {
@@ -42,6 +45,9 @@ public class Boxes.Window : Adw.ApplicationWindow {
 
         this.collection.set_model (model);
         this.navigation.pop_to_page (this.collection);
+
+        /* After the first page has been pushed, we can animate transitions. */
+        navigation.set_animate_transitions (true);
     }
 
     public void show_error (string title, string description, bool fatal = false) {
