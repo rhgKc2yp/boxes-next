@@ -64,8 +64,14 @@ public class Libvirt.SourceMedia: GLib.Object {
         this.file = file;
     }
 
-    public string get_path () {
-        return file.get_path ();
+    private const string ATTRIBUTE_HOST_PATH = "xattr::document-portal.host-path";
+    public async string get_path () throws GLib.Error {
+        GLib.FileInfo file_info = yield file.query_info_async (ATTRIBUTE_HOST_PATH,
+                                                               GLib.FileQueryInfoFlags.NONE,
+                                                               0,
+                                                               null); // FIXME: cancellable
+        string host_path = file_info.get_attribute_string (ATTRIBUTE_HOST_PATH);
+        return host_path.substring (0, host_path.length - 4);
     }
 
     private bool media_matches_content_type (bool installed) {

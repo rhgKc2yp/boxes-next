@@ -52,15 +52,16 @@ public class Libvirt.VMCreator: GLib.Object {
 
         string[] args = build_args ();
 
+        string path = yield source_media.get_path ();
         if (source_media.is_installer_media) {
             debug ("Source media is an installer media. Booting from installation cdroom...");
 
-            args += "--cdrom=" + source_media.get_path ();
+            args += "--cdrom=" + path;
         } else {
             debug ("Source media is a VM. Starting import...");
 
             args += "--import";
-            args += ("--disk=%s,bus=sata").printf (source_media.get_path ());
+            args += ("--disk=%s,bus=sata").printf (path);
         }
 
         yield run_virt_install (args);
