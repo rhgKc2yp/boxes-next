@@ -29,6 +29,8 @@
 public class Boxes.Collection : Adw.NavigationPage {
     [GtkChild]
     private unowned Gtk.NoSelection selection;
+    [GtkChild]
+    private unowned Gtk.Stack stack;
 
     public Libvirt.Machine selected_item { get; set; }
 
@@ -49,12 +51,21 @@ public class Boxes.Collection : Adw.NavigationPage {
     public void set_model (GLib.ListModel? model) {
         this.selection.set_model (model);
         selection.items_changed.connect (on_items_changed);
+
+        set_visible_page ();
     }
 
     private void on_items_changed (uint position, uint removed, uint added) {
         if (added > 0 && removed == 0) {
             selected_item  = get_machine (position);
         }
+
+        set_visible_page ();
+    }
+
+    private void set_visible_page () {
+        bool is_empty = selection.model.get_n_items () == 0;
+        stack.set_visible_child_name (is_empty ? "empty-state" : "collection-view");
     }
 
     private Libvirt.Machine get_machine (uint position) {

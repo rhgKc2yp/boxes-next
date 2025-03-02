@@ -28,17 +28,38 @@
         <property name="content">
           <object class="GtkScrolledWindow">
             <child>
-              <object class="GtkGridView" id="grid_view">
-                <property name="single-click-activate">True</property>
-                <signal name="activate" handler="on_item_activated" />
-                <property name="model">
-                  <object class="GtkNoSelection" id="selection"/>
-                </property>
-                <property name="factory">
-                  <object class="GtkBuilderListItemFactory">
-                    <property name="resource">/org/gnome/Boxes/collection-item.ui</property>
+              <object class="GtkStack" id="stack">
+                <child>
+                  <object class="GtkStackPage">
+                    <property name="name">empty-state</property>
+                    <property name="child">
+                      <object class="AdwStatusPage">
+                        <property name="icon-name">org.gnome.BoxesDevel</property>
+                        <property name="title" translatable="yes">Welcome to Boxes</property>
+                        <property name="description" translatable="yes">Use the + button to create your first virtual machine </property>
+                      </object>
+                    </property>
                   </object>
-                </property>
+                </child>
+                <child>
+                  <object class="GtkStackPage">
+                    <property name="name">collection-view</property>
+                    <property name="child">
+                      <object class="GtkGridView" id="grid_view">
+                        <property name="single-click-activate">True</property>
+                        <signal name="activate" handler="on_item_activated" />
+                        <property name="model">
+                          <object class="GtkNoSelection" id="selection"/>
+                        </property>
+                        <property name="factory">
+                          <object class="GtkBuilderListItemFactory">
+                            <property name="resource">/org/gnome/Boxes/collection-item.ui</property>
+                          </object>
+                        </property>
+                      </object>
+                    </property>
+                  </object>
+                </child>
               </object>
             </child>
           </object>
