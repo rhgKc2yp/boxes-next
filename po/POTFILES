@@ -1,6 +1,10 @@
 data/org.gnome.Boxes.desktop.in
 data/org.gnome.Boxes.appdata.xml.in
 data/org.gnome.Boxes.gschema.xml
+src/ui/collection.ui
+src/ui/collection.vala
+src/ui/display.ui
+src/ui/display.vala
 src/main.vala
-src/window.vala
-src/window.ui
+src/ui/window.ui
+src/ui/window.vala
