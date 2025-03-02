@@ -19,13 +19,31 @@
  */
 
 /**
- * Configures the GVirConfig.Domain of a {@link Libvirt.Machine}
+ * Configures the {@link GVirConfig.Domain} of a {@link Libvirt.Machine}
  *
  * @see Libvirt.Machine
  * @see GVirConfig.Domain
  *
  */
 public class Libvirt.VMConfigurator: GLib.Object {
+    public static GVirConfig.DomainGraphicsDBus? get_supported_display (Libvirt.Machine machine) {
+        GLib.List<GVirConfig.DomainDevice>? devices = null;
+        try {
+            GVirConfig.Domain runtime_config = machine.domain.get_config (GVir.DomainXMLFlags.NONE);
+            devices = runtime_config.get_devices ();
+        } catch (GLib.Error error) {
+            critical ("Failed to load display config: %s", error.message);
+        }
+
+        foreach (var device in devices) {
+            if (device is GVirConfig.DomainGraphicsDBus) {
+                return device as GVirConfig.DomainGraphicsDBus;
+            }
+        }
+
+        return null;
+    }
+
     public static bool migrate_from_spice (Libvirt.Machine machine) {
         GLib.List<GVirConfig.DomainDevice> new_devices = null;
         var devices = machine.config.get_devices ();

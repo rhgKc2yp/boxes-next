@@ -91,7 +91,7 @@ public class Libvirt.Machine: GLib.Object {
 
     public delegate void OpenDisplayCallback (bool result, string? reason = null);
     public async void open_display (owned OpenDisplayCallback callback) {
-        if (this.get_supported_display () == null) {
+        if (VMConfigurator.get_supported_display (this) == null) {
             if (!VMConfigurator.migrate_from_spice (this)) {
                 callback (false, "Failed to migrate machine from SPICE");
                 return;
@@ -134,26 +134,8 @@ public class Libvirt.Machine: GLib.Object {
         }
     }
 
-    private GVirConfig.DomainGraphicsDBus? get_supported_display () {
-        GLib.List<GVirConfig.DomainDevice>? devices = null;
-        try {
-            GVirConfig.Domain runtime_config = domain.get_config (GVir.DomainXMLFlags.NONE);
-            devices = runtime_config.get_devices ();
-        } catch (GLib.Error error) {
-            critical ("Failed to load display config: %s", error.message);
-        }
-
-        foreach (var device in devices) {
-            if (device is GVirConfig.DomainGraphicsDBus) {
-                return device as GVirConfig.DomainGraphicsDBus;
-            }
-        }
-
-        return null;
-    }
-
     private string? get_sock_address () {
-        var device = this.get_supported_display ();
+        var device = VMConfigurator.get_supported_display (this);
         if (device == null)
             return null;
 
