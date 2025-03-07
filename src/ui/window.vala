@@ -96,5 +96,7 @@ public class Boxes.Window : Adw.ApplicationWindow {
         Libvirt.Machine machine = Application.controller.get_machine_by_name (domain_name);
         Adw.NavigationPage preferences_page = new Boxes.Preferences (machine);
         navigation.push (preferences_page);
+
+        machine.deleted.connect (() => navigation.pop_to_page (collection));
     }
 }

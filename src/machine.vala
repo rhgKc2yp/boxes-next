@@ -151,6 +151,14 @@ public class Libvirt.Machine: GLib.Object {
         }
     }
 
+    public signal void deleted ();
+    public async void delete () throws GLib.Error {
+        domain.delete (GVir.DomainDeleteFlags.SAVED_STATE |
+                       GVir.DomainDeleteFlags.SNAPSHOTS_METADATA |
+                       GVir.DomainDeleteFlags.REMOVE_NVRAM);
+        deleted ();
+    }
+
     public void force_shutdown () {
         debug ("Force shutdown '%s'", this.title);
 

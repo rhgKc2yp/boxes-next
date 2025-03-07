@@ -52,6 +52,7 @@ public class Libvirt.Broker: GLib.Object {
 
         domains.foreach ((domain) => { add_machine (domain as GVir.Domain); });
         connection.domain_added.connect ((domain) => { add_machine (domain as GVir.Domain); });
+        connection.domain_removed.connect ((domain) => { remove_machine (domain as GVir.Domain); });
     }
 
     private void add_machine (GVir.Domain domain) {
@@ -71,6 +72,15 @@ public class Libvirt.Broker: GLib.Object {
         }
 
         model.append (machine);
+    }
+
+    private void remove_machine (GVir.Domain domain) {
+        for (int position = 0; position < model.get_n_items (); position++) {
+            var machine = model.get_item (position) as Libvirt.Machine;
+
+            if (machine.name == domain.get_name ())
+                model.remove (position);
+        }
     }
 
     public Libvirt.Machine? get_machine_by_name (string name) {

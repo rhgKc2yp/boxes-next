@@ -27,7 +27,24 @@
  */
 [GtkTemplate (ui = "/org/gnome/Boxes/preferences.ui")]
 public class Boxes.Preferences : Adw.NavigationPage {
+    private Libvirt.Machine machine;
+
+    [GtkChild]
+    private unowned Adw.AlertDialog delete_machine_dialog;
+
     public Preferences (Libvirt.Machine machine) {
+        this.machine = machine;
+
         title = machine.title;
+    }
+
+    [GtkCallback]
+    private async void on_delete_virtual_machine_response_cb () {
+        try {
+            yield machine.delete ();
+        } catch (GLib.Error error) {
+            warning (error.message);
+            // TODO: show_error page
+        }
     }
 }
