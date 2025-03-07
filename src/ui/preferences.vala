@@ -30,10 +30,15 @@ public class Boxes.Preferences : Adw.NavigationPage {
     private Libvirt.Machine machine;
 
     [GtkChild]
+    private unowned Adw.EntryRow name_row;
+
+    [GtkChild]
     private unowned Adw.AlertDialog delete_machine_dialog;
 
     public Preferences (Libvirt.Machine machine) {
         this.machine = machine;
+
+        machine.bind_property ("title", name_row, "text", GLib.BindingFlags.BIDIRECTIONAL | GLib.BindingFlags.SYNC_CREATE);
 
         title = machine.title;
     }

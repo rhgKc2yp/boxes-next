@@ -26,6 +26,16 @@
                     <child>
                       <object class="AdwPreferencesGroup">
                         <child>
+                          <object class="AdwEntryRow" id="name_row">
+                            <property name="title" translatable="yes">_Name</property>
+                            <property name="use-underline">True</property>
+                          </object>
+                        </child>
+                      </object>
+                    </child>
+                    <child>
+                      <object class="AdwPreferencesGroup">
+                        <child>
                           <object class="AdwButtonRow">
                             <property name="title" translatable="yes">_Delete Virtual Machine…</property>
                             <property name="use-underline">True</property>

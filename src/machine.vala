@@ -76,6 +76,11 @@ public class Libvirt.Machine: GLib.Object {
         get {
             return this.config.get_title () ?? name;
         }
+
+        set {
+            VMConfigurator.update_machine_title (this, value);
+            notify_property ("title");
+        }
     }
 
     public string name {

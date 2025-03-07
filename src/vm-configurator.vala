@@ -26,6 +26,16 @@
  *
  */
 public class Libvirt.VMConfigurator: GLib.Object {
+
+    public static void update_machine_title (Libvirt.Machine machine, string title) {
+        try {
+            machine.config.set_title (title);
+            machine.domain.set_config (machine.config);
+        } catch (GLib.Error error) {
+            critical ("Failed to update machine title: %s", error.message);
+        }
+    }
+
     public static string? get_sock_address (Libvirt.Machine machine) {
         var device = get_supported_display (machine);
         if (device == null)
