@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<interface>
+  <template class="BoxesPreferences" parent="AdwNavigationPage">
+    <property name="title" translatable="yes">Preferences</property>
+    <child>
+      <object class="AdwToolbarView">
+        <child type="top">
+          <object class="AdwHeaderBar"/>
+        </child>
+        <property name="content">
+          <object class="AdwStatusPage">
+            <property name="title">Preferences Page</property>
+          </object>
+        </property>
+      </object>
+    </child>
+  </template>
+</interface>

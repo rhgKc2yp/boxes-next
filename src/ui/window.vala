@@ -39,6 +39,9 @@ public class Boxes.Window : Adw.ApplicationWindow {
         Gtk.StyleContext.add_provider_for_display (get_display (),
                                                    css_provider,
                                                    Gtk.STYLE_PROVIDER_PRIORITY_APPLICATION);
+
+        install_action ("window.open-machine-preferences", "s",
+                        (Gtk.WidgetActionActivateFunc) open_machine_preferences);
     }
 
     public void show_collection_view (GLib.ListStore model) {
@@ -86,5 +89,12 @@ public class Boxes.Window : Adw.ApplicationWindow {
                 description = reason,
             });
         });
+    }
+
+    private void open_machine_preferences (Gtk.Widget widget, GLib.Variant parameter) {
+        var domain_name = parameter.get_string ();
+        Libvirt.Machine machine = Application.controller.get_machine_by_name (domain_name);
+        Adw.NavigationPage preferences_page = new Boxes.Preferences (machine);
+        navigation.push (preferences_page);
     }
 }

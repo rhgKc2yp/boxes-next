@@ -73,6 +73,10 @@ public class Boxes.Application : Adw.Application {
         }
     }
 
+    public Libvirt.Machine? get_machine_by_name (string name) {
+        return libvirt_broker.get_machine_by_name (name);
+    }
+
     public override void activate () {
         base.activate ();
         var win = this.active_window;

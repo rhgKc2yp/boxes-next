@@ -72,4 +72,13 @@ public class Libvirt.Broker: GLib.Object {
 
         model.append (machine);
     }
+
+    public Libvirt.Machine? get_machine_by_name (string name) {
+        GVir.Domain? domain = connection.find_domain_by_name (name);
+
+        if (domain == null)
+            return null;
+
+        return new Libvirt.Machine (domain);
+    }
 }

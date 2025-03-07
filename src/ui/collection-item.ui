@@ -63,10 +63,15 @@
 
         <child>
           <object class="GtkButton">
-            <property name="icon-name">view-more-symbolic</property>
-            <style>
-              <class name="flat"/>
-            </style>
+            <property name="icon-name">emblem-system-symbolic</property>
+            <property name="valign">center</property>
+            <property name="action-name">window.open-machine-preferences</property>
+            <property name="tooltip-text" translatable="yes">Machine Preferences</property>
+            <binding name="action-target">
+              <lookup name="variant-name" type="LibvirtMachine">
+                <lookup name="item">GtkListItem</lookup>
+              </lookup>
+            </binding>
           </object>
         </child>
       </object>

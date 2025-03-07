@@ -84,6 +84,15 @@ public class Libvirt.Machine: GLib.Object {
         }
     }
 
+    private GLib.Variant _variant_name;
+    public GLib.Variant variant_name {
+        get {
+            _variant_name = new GLib.Variant ("s", name);
+
+            return _variant_name;
+        }
+    }
+
     public signal void stopped ();
 
     public Machine (GVir.Domain domain) {
