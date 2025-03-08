@@ -92,8 +92,10 @@ public class Boxes.Window : Adw.ApplicationWindow {
     }
 
     public void show_assistant (GLib.File file) {
-        Adw.NavigationPage assistant_page = new Boxes.Assistant (file);
+        var assistant_page = new Boxes.Assistant (file);
         navigation.push (assistant_page);
+
+        assistant_page.machine_created.connect (() => { navigation.pop (); });
     }
 
     private void open_machine_preferences (Gtk.Widget widget, GLib.Variant parameter) {

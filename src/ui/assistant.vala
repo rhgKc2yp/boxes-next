@@ -29,6 +29,9 @@
 public class Boxes.Assistant : Adw.NavigationPage {
     private Libvirt.VMCreator vm_creator;
 
+    [GtkChild]
+    private unowned Adw.EntryRow name_row;
+
     public Assistant (GLib.File file) {
         var source_media = new Libvirt.SourceMedia (file);
         if (!source_media.is_supported) {
@@ -39,10 +42,14 @@ public class Boxes.Assistant : Adw.NavigationPage {
         vm_creator = new Libvirt.VMCreator () {
             source_media = source_media,
         };
+
+        name_row.bind_property ("text", vm_creator, "title", GLib.BindingFlags.DEFAULT);
     }
 
+    public signal void machine_created ();
     [GtkCallback]
     private async void create () {
-        yield vm_creator.create ();
+        yield Application.controller.create_vm (vm_creator);
+        machine_created ();
     }
 }

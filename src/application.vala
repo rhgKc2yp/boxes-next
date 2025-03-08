@@ -44,9 +44,12 @@ public class Boxes.Application : Adw.Application {
         this.set_accels_for_action ("app.quit", {"<primary>q"});
     }
 
-    public async void create_vm (GLib.File file) {
-        var window = active_window as Boxes.Window;
-        window.show_assistant (file);
+    public async void create_vm (Libvirt.VMCreator vm_creator) {
+        try {
+            yield libvirt_broker.create_vm (vm_creator);
+        } catch (GLib.Error error) {
+            show_error ("Failed to create VM", error.message);
+        }
     }
 
     public Libvirt.Machine? get_machine_by_name (string name) {

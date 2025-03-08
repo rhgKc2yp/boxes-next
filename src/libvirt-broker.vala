@@ -41,6 +41,8 @@ public class Libvirt.Broker: GLib.Object {
 
     private GVir.Connection connection;
 
+    private Libvirt.VMCreator? current_vm_creation;
+
     public async void open_connection (GLib.Cancellable? cancellable) throws GLib.Error {
         connection = new GVir.Connection ("qemu:///session");
 
@@ -51,7 +53,7 @@ public class Libvirt.Broker: GLib.Object {
         GLib.List? domains = connection.get_domains ();
 
         domains.foreach ((domain) => { add_machine (domain as GVir.Domain); });
-        connection.domain_added.connect ((domain) => { add_machine (domain as GVir.Domain); });
+        connection.domain_added.connect (domain_added);
         connection.domain_removed.connect ((domain) => { remove_machine (domain as GVir.Domain); });
     }
 
@@ -74,6 +76,20 @@ public class Libvirt.Broker: GLib.Object {
         model.append (machine);
     }
 
+    private void domain_added (GVir.Domain domain) {
+        add_machine (domain);
+
+        Libvirt.Machine? machine = get_machine_by_name (domain.get_name ());
+        if (machine == null)
+            return;
+
+        post_install_setup (machine);
+    }
+
+    private void post_install_setup (Libvirt.Machine machine) {
+        VMConfigurator.update_machine_title (machine, current_vm_creation.title);
+    }
+
     private void remove_machine (GVir.Domain domain) {
         foreach_machine ((machine, position) => {
             if (machine.name == domain.get_name ())
@@ -91,6 +107,12 @@ public class Libvirt.Broker: GLib.Object {
         });
 
         return found_machine;
+    }
+
+    public async void create_vm (Libvirt.VMCreator vm_creator) throws GLib.Error {
+        this.current_vm_creation = vm_creator;
+
+        yield vm_creator.create ();
     }
 
     private delegate void MachineForeachFunc (Libvirt.Machine machine, uint position);

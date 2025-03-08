@@ -53,7 +53,8 @@ public class Boxes.Collection : Adw.NavigationPage {
             return;
         }
 
-        yield Application.controller.create_vm (file);
+        var window = Application.controller.active_window as Boxes.Window;
+        window.show_assistant (file);
     }
 
     [GtkCallback]

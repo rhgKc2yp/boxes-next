@@ -31,6 +31,7 @@ public class Libvirt.VMConfigurator: GLib.Object {
         try {
             machine.config.set_title (title);
             machine.domain.set_config (machine.config);
+            machine.notify_property ("title");
         } catch (GLib.Error error) {
             critical ("Failed to update machine title: %s", error.message);
         }

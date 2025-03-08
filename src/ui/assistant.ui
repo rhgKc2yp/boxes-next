@@ -12,6 +12,15 @@
             <child>
               <object class="AdwPreferencesGroup">
                 <child>
+                  <object class="AdwEntryRow" id="name_row">
+                    <property name="title" translatable="yes">Name</property>
+                  </object>
+                </child>
+              </object>
+            </child>
+            <child>
+              <object class="AdwPreferencesGroup">
+                <child>
                   <object class="AdwButtonRow">
                     <property name="title" translatable="yes">Create Virtual Machine</property>
                     <signal name="activated" handler="create"/>

@@ -43,6 +43,8 @@ public class Libvirt.VMCreator: GLib.Object {
     /** The amount of ''memory'' available to the VM being created. */
     public uint ram_memory { get; set; }
 
+    public string title { get; set; }
+
     private async void load_recommended_resources () throws GLib.Error {
         ram_memory = 6144;
     }
