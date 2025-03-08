@@ -41,7 +41,8 @@ public class Boxes.Display : Adw.NavigationPage {
                              (Gtk.WidgetActionActivateFunc)force_shutdown);
 
         this.machine = machine;
-        this.title = machine.title;
+        machine.bind_property ("title", this, "title", GLib.BindingFlags.DEFAULT);
+        title = machine.title ?? title;
 
         try {
             this.session = new Mks.Session.for_connection_sync (machine.connection, null);

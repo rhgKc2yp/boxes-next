@@ -57,7 +57,7 @@ public class Libvirt.Broker: GLib.Object {
         connection.domain_removed.connect ((domain) => { remove_machine (domain as GVir.Domain); });
     }
 
-    private void add_machine (GVir.Domain domain) {
+    private Libvirt.Machine? add_machine (GVir.Domain domain) {
         var machine = new Libvirt.Machine (domain as GVir.Domain);
 
         bool is_duplicate = model.find_with_equal_func (machine, (a, b) => {
@@ -70,16 +70,15 @@ public class Libvirt.Broker: GLib.Object {
         if (is_duplicate) {
             debug ("Duplicate. Machine with name '%s' already exists", machine.name);
 
-            return;
+            return null;
         }
 
         model.append (machine);
+        return machine;
     }
 
     private void domain_added (GVir.Domain domain) {
-        add_machine (domain);
-
-        Libvirt.Machine? machine = get_machine_by_name (domain.get_name ());
+        Libvirt.Machine? machine = add_machine (domain);
         if (machine == null)
             return;
 
@@ -87,7 +86,7 @@ public class Libvirt.Broker: GLib.Object {
     }
 
     private void post_install_setup (Libvirt.Machine machine) {
-        VMConfigurator.update_machine_title (machine, current_vm_creation.title);
+        machine.title = current_vm_creation.title;
     }
 
     private void remove_machine (GVir.Domain domain) {

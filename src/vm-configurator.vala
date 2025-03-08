@@ -27,11 +27,22 @@
  */
 public class Libvirt.VMConfigurator: GLib.Object {
 
+    public static string get_machine_title (Libvirt.Machine machine) {
+        try {
+            GVirConfig.Domain config = machine.domain.get_config (GVir.DomainXMLFlags.INACTIVE);
+            return config.get_title ();
+        } catch (GLib.Error error) {
+            warning ("Failed to fetch machine title, fallback to domain name: %s", error.message);
+        }
+
+        return machine.name;
+    }
+
     public static void update_machine_title (Libvirt.Machine machine, string title) {
         try {
-            machine.config.set_title (title);
-            machine.domain.set_config (machine.config);
-            machine.notify_property ("title");
+            GVirConfig.Domain config = machine.domain.get_config (GVir.DomainXMLFlags.INACTIVE);
+            config.set_title (title);
+            machine.domain.set_config (config);
         } catch (GLib.Error error) {
             critical ("Failed to update machine title: %s", error.message);
         }

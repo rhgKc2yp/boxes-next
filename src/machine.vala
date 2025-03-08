@@ -72,9 +72,11 @@ public class Libvirt.Machine: GLib.Object {
     public GLib.DBusConnection connection { private set; get; }
 
     public GVirConfig.Domain config;
+    private string _title;
     public string title {
         get {
-            return this.config.get_title () ?? name;
+            _title = VMConfigurator.get_machine_title (this);
+            return _title;
         }
 
         set {
