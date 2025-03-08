@@ -91,6 +91,11 @@ public class Boxes.Window : Adw.ApplicationWindow {
         });
     }
 
+    public void show_assistant (GLib.File file) {
+        Adw.NavigationPage assistant_page = new Boxes.Assistant (file);
+        navigation.push (assistant_page);
+    }
+
     private void open_machine_preferences (Gtk.Widget widget, GLib.Variant parameter) {
         var domain_name = parameter.get_string ();
         Libvirt.Machine machine = Application.controller.get_machine_by_name (domain_name);

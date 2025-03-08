@@ -26,7 +26,7 @@ public class Boxes.Application : Adw.Application {
 
     private Libvirt.Broker libvirt_broker;
 
-    private GLib.Cancellable cancellable = new GLib.Cancellable ();
+    public GLib.Cancellable cancellable = new GLib.Cancellable ();
 
     public Application () {
         Object (application_id: Config.APPLICATION_ID, flags: ApplicationFlags.DEFAULT_FLAGS);
@@ -44,33 +44,9 @@ public class Boxes.Application : Adw.Application {
         this.set_accels_for_action ("app.quit", {"<primary>q"});
     }
 
-    public async void create_vm () {
-        var chooser = new Gtk.FileDialog () {
-            title = "Create Virtual Machine", // FIXME: make translatable
-            modal = true,
-        };
-
-        GLib.File? file = null;
-        try {
-            file = yield chooser.open (active_window, cancellable);
-
-            var source_media = new Libvirt.SourceMedia (file);
-            if (!source_media.is_supported) {
-                show_error ("File type is not supported", file.get_basename ());
-                return;
-            }
-
-            var vm_creator = new Libvirt.VMCreator () {
-                source_media = source_media,
-            };
-            yield vm_creator.create ();
-        } catch (GLib.FileError error) {
-            show_error ("Failed to create virtual machine", error.message);
-            return;
-        } catch (GLib.Error error) {
-            /* User dismissed the file dialog */
-            return;
-        }
+    public async void create_vm (GLib.File file) {
+        var window = active_window as Boxes.Window;
+        window.show_assistant (file);
     }
 
     public Libvirt.Machine? get_machine_by_name (string name) {

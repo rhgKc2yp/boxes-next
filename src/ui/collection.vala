@@ -36,7 +36,24 @@ public class Boxes.Collection : Adw.NavigationPage {
 
     [GtkCallback]
     private async void on_add_button_clicked () {
-        yield Application.controller.create_vm ();
+        var chooser = new Gtk.FileDialog () {
+            title = "Create Virtual Machine", // FIXME: make translatable
+            modal = true,
+        };
+
+        GLib.File? file = null;
+        try {
+            file = yield chooser.open (Application.controller.active_window,
+                                       Application.controller.cancellable);
+        } catch (GLib.FileError error) {
+            critical ("Failed to create virtual machine: %s", error.message);
+            return;
+        } catch (GLib.Error error) {
+            /* User dismissed the file dialog */
+            return;
+        }
+
+        yield Application.controller.create_vm (file);
     }
 
     [GtkCallback]

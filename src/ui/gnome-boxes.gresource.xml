@@ -1,6 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <gresources>
   <gresource prefix="/org/gnome/Boxes">
+    <file preprocess="xml-stripblanks">assistant.ui</file>
     <file preprocess="xml-stripblanks">collection-item.ui</file>
     <file preprocess="xml-stripblanks">collection.ui</file>
     <file preprocess="xml-stripblanks">display.ui</file>
