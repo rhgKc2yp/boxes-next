@@ -75,20 +75,30 @@ public class Libvirt.Broker: GLib.Object {
     }
 
     private void remove_machine (GVir.Domain domain) {
-        for (int position = 0; position < model.get_n_items (); position++) {
-            var machine = model.get_item (position) as Libvirt.Machine;
-
+        foreach_machine ((machine, position) => {
             if (machine.name == domain.get_name ())
                 model.remove (position);
-        }
+        });
     }
 
     public Libvirt.Machine? get_machine_by_name (string name) {
-        GVir.Domain? domain = connection.find_domain_by_name (name);
+        Libvirt.Machine? found_machine = null;
+        foreach_machine ((machine) => {
+            if (machine.name == name) {
+                found_machine = machine;
+                return;
+            }
+        });
 
-        if (domain == null)
-            return null;
+        return found_machine;
+    }
 
-        return new Libvirt.Machine (domain);
+    private delegate void MachineForeachFunc (Libvirt.Machine machine, uint position);
+    private void foreach_machine (MachineForeachFunc foreach_func) {
+        for (int idx = 0; idx < model.get_n_items (); idx++) {
+            Libvirt.Machine machine = model.get_item (idx) as Libvirt.Machine;
+
+            foreach_func (machine, idx);
+        }
     }
 }
