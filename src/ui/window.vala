@@ -74,24 +74,28 @@ public class Boxes.Window : Adw.ApplicationWindow {
     public async void connect_to_display (Libvirt.Machine machine, bool is_main_window = true) {
         machine.stopped.connect (() => { pop_display (is_main_window); });
 
-        yield machine.open_display ((opened, reason) => {
-            if (!opened) {
-                this.navigation.push (new Boxes.ErrorPage () {
-                    title = "Failed to open display",
-                    description = reason,
-                });
+        try {
+            yield machine.open_display ((opened, reason) => {
+                if (!opened) {
+                    this.navigation.push (new Boxes.ErrorPage () {
+                        title = "Failed to open display",
+                        description = reason,
+                    });
 
-                return;
-            }
+                    return;
+                }
 
-            var display = new Boxes.Display (machine) {
-                can_pop = is_main_window,
-            };
+                var display = new Boxes.Display (machine) {
+                    can_pop = is_main_window,
+                };
 
-            display.close.connect (() => { pop_display (is_main_window); });
+                display.close.connect (() => { pop_display (is_main_window); });
 
-            this.navigation.push (display);
-        });
+                this.navigation.push (display);
+            });
+        } catch (GLib.Error error) {
+            show_error ("Failed to start virtual machine", error.message);
+        }
     }
 
     private void pop_display (bool is_main_window) {

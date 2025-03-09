@@ -114,7 +114,7 @@ public class Libvirt.Machine: GLib.Object {
     }
 
     public delegate void OpenDisplayCallback (bool result, string? reason = null);
-    public async void open_display (owned OpenDisplayCallback callback) {
+    public async void open_display (owned OpenDisplayCallback callback) throws GLib.Error {
         if (VMConfigurator.get_supported_display (this) == null) {
             if (!VMConfigurator.migrate_from_spice (this)) {
                 callback (false, "Failed to migrate machine from SPICE");
@@ -149,13 +149,9 @@ public class Libvirt.Machine: GLib.Object {
         callback (this.connection != null, reason);
     }
 
-    private async void start () {
+    private async void start () throws GLib.Error {
         var flags = GVir.DomainStartFlags.FORCE_BOOT | GVir.DomainStartFlags.AUTODESTROY;
-        try {
             yield this.domain.start_async (flags, null);
-        } catch (GLib.Error error) {
-            critical ("Failed to start domain: %s", error.message);
-        }
     }
 
     public signal void deleted ();
