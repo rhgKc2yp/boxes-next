@@ -15,6 +15,7 @@ dependencies = [
   dependency ('libmks-1'),
   dependency ('libvirt-gconfig-1.0', version: '>= 4.0.0'),
   dependency ('libvirt-gobject-1.0', version: '>= 4.0.0'),
+  dependency ('libosinfo-1.0', version: '>= 1.11.0'),
   dependency('gtk4'),
   dependency('libadwaita-1', version: '>= 1.4.alpha'),
 ]

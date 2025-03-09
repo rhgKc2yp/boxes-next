@@ -39,11 +39,9 @@ public class Boxes.Assistant : Adw.NavigationPage {
             return;
         }
 
-        vm_creator = new Libvirt.VMCreator () {
-            source_media = source_media,
-        };
-
+        vm_creator = new Libvirt.VMCreator (source_media);;
         name_row.bind_property ("text", vm_creator, "title", GLib.BindingFlags.DEFAULT);
+        name_row.text = vm_creator.title;
     }
 
     public signal void machine_created ();

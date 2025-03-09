@@ -38,12 +38,25 @@
  *
  */
 public class Libvirt.VMCreator: GLib.Object {
-    public Libvirt.SourceMedia? source_media { get; set; }
+    private Libvirt.SourceMedia? source_media { get; set; }
+
+    private Osinfo.Os? _os;
+    public Osinfo.Os? os {
+        get {
+            _os = source_media.get_os ();
+            return _os;
+        }
+    }
 
     /** The amount of ''memory'' available to the VM being created. */
     public uint ram_memory { get; set; }
 
     public string title { get; set; }
+
+    public VMCreator (Libvirt.SourceMedia source_media) {
+        this.source_media = source_media;
+        title = os.get_name ();
+    }
 
     private async void load_recommended_resources () throws GLib.Error {
         ram_memory = 6144;
@@ -88,7 +101,7 @@ public class Libvirt.VMCreator: GLib.Object {
 
         /* Let virt-install do the Osinfo Os detection and fallback to linux2022. */
         args += "--osinfo";
-        args += "detect=on,name=linux2022";
+        args += "detect=on,name=" + os.get_short_id ();
 
         return args;
     }
