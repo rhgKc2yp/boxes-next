@@ -39,5 +39,9 @@
       <attribute name="action">display.force-shutdown</attribute>
       <attribute name="label" translatable="yes">Force Shutdown</attribute>
     </item>
+    <item>
+      <attribute name="action">display.open-machine-preferences</attribute>
+      <attribute name="label" translatable="yes">Preferences</attribute>
+    </item>
   </menu>
 </interface>

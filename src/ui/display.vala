@@ -37,8 +37,10 @@ public class Boxes.Display : Adw.NavigationPage {
     private Libvirt.Machine machine;
 
     public Display (Libvirt.Machine machine) {
-        this.install_action ("display.force-shutdown", null,
-                             (Gtk.WidgetActionActivateFunc)force_shutdown);
+        install_action ("display.force-shutdown", null,
+                        (Gtk.WidgetActionActivateFunc)force_shutdown);
+        install_action ("display.open-machine-preferences", null,
+                        (Gtk.WidgetActionActivateFunc)open_machine_preferences);
 
         this.machine = machine;
         machine.bind_property ("title", this, "title", GLib.BindingFlags.DEFAULT);
@@ -57,8 +59,13 @@ public class Boxes.Display : Adw.NavigationPage {
         }
     }
 
-    private void force_shutdown () {
+    private void force_shutdown (Gtk.Widget widget, GLib.Variant? parameter) {
         this.machine.force_shutdown ();
+    }
+
+    private void open_machine_preferences (Gtk.Widget widget, GLib.Variant? parameter) {
+        var window = Application.controller.active_window as Boxes.Window;
+        window.open_machine_preferences (this as Gtk.Widget, machine.variant_name);
     }
 
     public override bool grab_focus () {

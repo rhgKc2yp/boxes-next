@@ -112,7 +112,7 @@ public class Boxes.Window : Adw.ApplicationWindow {
         assistant_page.machine_created.connect (() => { navigation.pop (); });
     }
 
-    private void open_machine_preferences (Gtk.Widget widget, GLib.Variant parameter) {
+    public void open_machine_preferences (Gtk.Widget widget, GLib.Variant parameter) {
         var domain_name = parameter.get_string ();
         Libvirt.Machine machine = Application.controller.get_machine_by_name (domain_name);
         Adw.NavigationPage preferences_page = new Boxes.Preferences (machine);
