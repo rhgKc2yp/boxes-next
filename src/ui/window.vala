@@ -45,9 +45,13 @@ public class Boxes.Window : Adw.ApplicationWindow {
     }
 
     public void show_collection_view (GLib.ListStore model) {
-        if (this.collection == null) {
-            this.collection = new Boxes.Collection ();
-            this.collection.notify["selected-item"].connect (this.connect_to_display);
+        if (collection == null) {
+            collection = new Boxes.Collection ();
+
+            collection.notify["selected-item"].connect (() => {
+                var machine = this.collection.selected_item as Libvirt.Machine;
+                connect_to_display.begin (machine);
+            });
 
             this.navigation.push (this.collection);
         }
@@ -67,28 +71,34 @@ public class Boxes.Window : Adw.ApplicationWindow {
         });
     }
 
-    private async void connect_to_display () {
-        var machine = this.collection.selected_item as Libvirt.Machine;
-
-        machine.stopped.connect (() => {
-            navigation.pop_to_page (this.collection);
-        });
+    public async void connect_to_display (Libvirt.Machine machine, bool is_main_window = true) {
+        machine.stopped.connect (() => { pop_display (is_main_window); });
 
         yield machine.open_display ((opened, reason) => {
-            if (opened) {
-                var display = new Boxes.Display (machine);
-                display.close.connect (() => { navigation.pop (); });
-
-                this.navigation.push (display);
+            if (!opened) {
+                this.navigation.push (new Boxes.ErrorPage () {
+                    title = "Failed to open display",
+                    description = reason,
+                });
 
                 return;
             }
 
-            this.navigation.push (new Boxes.ErrorPage () {
-                title = "Failed to open display",
-                description = reason,
-            });
+            var display = new Boxes.Display (machine) {
+                can_pop = is_main_window,
+            };
+
+            display.close.connect (() => { pop_display (is_main_window); });
+
+            this.navigation.push (display);
         });
+    }
+
+    private void pop_display (bool is_main_window) {
+        if (is_main_window)
+            navigation.pop_to_page (collection);
+        else
+            close ();
     }
 
     public void show_assistant (GLib.File file) {

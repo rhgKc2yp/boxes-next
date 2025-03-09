@@ -37,6 +37,18 @@
                       <object class="AdwPreferencesGroup">
                         <child>
                           <object class="AdwButtonRow">
+                            <property name="start-icon-name">window-new-symbolic</property>
+                            <property name="title" translatable="yes">Open in _New Window</property>
+                            <property name="use-underline">True</property>
+                            <signal name="activated" handler="open_in_new_window"/>
+                          </object>
+                        </child>
+                      </object>
+                    </child>
+                    <child>
+                      <object class="AdwPreferencesGroup">
+                        <child>
+                          <object class="AdwButtonRow">
                             <property name="title" translatable="yes">_Delete Virtual Machine…</property>
                             <property name="use-underline">True</property>
                             <signal name="activated" handler="adw_dialog_present" object="delete_machine_dialog" swapped="yes"/>
