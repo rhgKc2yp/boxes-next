@@ -47,26 +47,8 @@
  */
 public class Libvirt.Machine: GLib.Object {
     public GVir.Domain domain;
-    private GVir.DomainState domain_state {
-        get {
-            var state = GVir.DomainState.NONE;
-            try {
-                state = this.domain.get_info ().state;
-            } catch (GLib.Error error) {
-                warning ("Failed to get domain information: '%s'", this.title);
-            }
-
-            return state;
-        }
-    }
-    public string state {
-        get {
-            if (domain_state == GVir.DomainState.SHUTOFF)
-                return "Powered Off";
-
-            return "Running";
-        }
-    }
+    private GVir.DomainState domain_state { get; private set; default = GVir.DomainState.NONE; }
+    public string state { get; private set; default = "Powered Off"; }
 
     /** The [[https://www.qemu.org/docs/master/interop/dbus-display.html|QEMU DBus Display]] display connection for this VM. */
     public GLib.DBusConnection connection { private set; get; }
@@ -104,7 +86,8 @@ public class Libvirt.Machine: GLib.Object {
 
     public Machine (GVir.Domain domain) {
         this.domain = domain;
-        this.domain.stopped.connect (() => { this.stopped (); });
+        domain.started.connect (update_domain_state);
+        domain.stopped.connect (() => { update_domain_state (); stopped (); });
 
         try {
             this.config = this.domain.get_config (GVir.DomainXMLFlags.INACTIVE);
@@ -122,7 +105,8 @@ public class Libvirt.Machine: GLib.Object {
             }
         }
         // Start the VM if it is shut off
-        if (this.domain_state == GVir.DomainState.SHUTOFF) {
+        update_domain_state ();
+        if (domain_state == GVir.DomainState.SHUTOFF) {
             yield this.start ();
         }
 
@@ -169,6 +153,19 @@ public class Libvirt.Machine: GLib.Object {
             this.domain.stop (0);
         } catch (GLib.Error error) {
             warning ("Failed to shutdown '%s': %s", this.title, error.message );
+        }
+    }
+
+    private void update_domain_state () {
+        try {
+            domain_state = domain.get_info ().state;
+            if (domain_state == GVir.DomainState.SHUTOFF || domain_state == GVir.DomainState.NONE)
+                state = "Powered Off";
+            else
+                state = "Running";
+            debug ("'%s' machine state changed to: %s", name, state);
+        } catch (GLib.Error error) {
+            warning ("Failed to get domain information: '%s'", this.title);
         }
     }
 }
