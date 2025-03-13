@@ -97,7 +97,7 @@ public class Libvirt.VMCreator: GLib.Object {
         args += "--memory=" + ram_memory.to_string ();
         args += "--vcpus=2";
         args += "--graphics=dbus";
-        args += "--boot=cdrom,hd,menu=on";
+        args += "--boot=uefi,cdrom,hd,menu=on";
 
         /* Let virt-install do the Osinfo Os detection and fallback to linux2022. */
         args += "--osinfo";
