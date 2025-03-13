@@ -53,7 +53,6 @@ public class Libvirt.Machine: GLib.Object {
     /** The [[https://www.qemu.org/docs/master/interop/dbus-display.html|QEMU DBus Display]] display connection for this VM. */
     public GLib.DBusConnection connection { private set; get; }
 
-    public GVirConfig.Domain config;
     private string _title;
     public string title {
         get {
@@ -88,12 +87,6 @@ public class Libvirt.Machine: GLib.Object {
         this.domain = domain;
         domain.started.connect (update_domain_state);
         domain.stopped.connect (() => { update_domain_state (); stopped (); });
-
-        try {
-            this.config = this.domain.get_config (GVir.DomainXMLFlags.INACTIVE);
-        } catch (GLib.Error error) {
-            warning ("Failed to get domain config: %s", error.message);
-        }
     }
 
     public async void open_display () throws Boxes.MachineError {
