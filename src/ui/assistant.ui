@@ -21,6 +21,33 @@
             <child>
               <object class="AdwPreferencesGroup">
                 <child>
+                  <object class="AdwActionRow">
+                    <property name="title" translatable="yes">Firmware</property>
+                    <child type="suffix">
+                      <object class="AdwToggleGroup" id="firmware_toggle_group">
+                        <property name="active-name">uefi</property>
+                        <property name="valign">center</property>
+                        <child>
+                          <object class="AdwToggle">
+                            <property name="label" translatable="yes">UEFI</property>
+                            <property name="name">uefi</property>
+                          </object>
+                        </child>
+                        <child>
+                          <object class="AdwToggle">
+                            <property name="label" translatable="yes">Legacy BIOS</property>
+                            <property name="name">bios</property>
+                          </object>
+                        </child>
+                      </object>
+                    </child>
+                  </object>
+                </child>
+              </object>
+            </child>
+            <child>
+              <object class="AdwPreferencesGroup">
+                <child>
                   <object class="AdwButtonRow" id="create_button">
                     <property name="title" translatable="yes">Create Virtual Machine</property>
                     <signal name="activated" handler="create"/>

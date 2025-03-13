@@ -53,6 +53,8 @@ public class Libvirt.VMCreator: GLib.Object {
 
     public string title { get; set; }
 
+    public bool use_uefi;
+
     public VMCreator (Libvirt.SourceMedia source_media) {
         this.source_media = source_media;
         title = os.get_name ();
@@ -97,7 +99,7 @@ public class Libvirt.VMCreator: GLib.Object {
         args += "--memory=" + ram_memory.to_string ();
         args += "--vcpus=2";
         args += "--graphics=dbus";
-        args += "--boot=uefi,cdrom,hd,menu=on";
+        args += ("--boot=uefi=%s,cdrom,hd,menu=on").printf (use_uefi ? "on" : "off");
 
         /* Let virt-install do the Osinfo Os detection and fallback to linux2022. */
         args += "--osinfo";

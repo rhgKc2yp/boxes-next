@@ -35,6 +35,9 @@ public class Boxes.Assistant : Adw.NavigationPage {
     [GtkChild]
     private unowned Adw.ButtonRow create_button;
 
+    [GtkChild]
+    private unowned Adw.ToggleGroup firmware_toggle_group;
+
     public Assistant (GLib.File file) {
         var source_media = new Libvirt.SourceMedia (file);
         if (!source_media.is_supported) {
@@ -49,6 +52,7 @@ public class Boxes.Assistant : Adw.NavigationPage {
 
     [GtkCallback]
     private async void create () {
+        vm_creator.use_uefi = firmware_toggle_group.get_active_name () == "uefi";
         yield Application.controller.create_vm (vm_creator);
 
         create_button.visible = sensitive = false;
