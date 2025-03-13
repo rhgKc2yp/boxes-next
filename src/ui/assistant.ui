@@ -21,12 +21,34 @@
             <child>
               <object class="AdwPreferencesGroup">
                 <child>
-                  <object class="AdwButtonRow">
+                  <object class="AdwButtonRow" id="create_button">
                     <property name="title" translatable="yes">Create Virtual Machine</property>
                     <signal name="activated" handler="create"/>
                     <style>
                       <class name="suggested-action"/>
                     </style>
+                  </object>
+                </child>
+                <child>
+                  <object class="AdwButtonRow">
+                    <property name="visible" bind-source="create_button" bind-property="visible" bind-flags="sync-create|invert-boolean">False</property>
+                    <child>
+                      <object class="GtkBox">
+                        <property name="halign">center</property>
+                        <child>
+                          <object class="AdwSpinner"/>
+                        </child>
+                        <child>
+                          <object class="GtkLabel">
+                            <property name="label" translatable="yes">Creating Virtual Machine</property>
+                            <style>
+                              <class name="title"/>
+                            </style>
+                          </object>
+                        </child>
+                      </object>
+                    </child>
+
                   </object>
                 </child>
               </object>

@@ -32,6 +32,9 @@ public class Boxes.Assistant : Adw.NavigationPage {
     [GtkChild]
     private unowned Adw.EntryRow name_row;
 
+    [GtkChild]
+    private unowned Adw.ButtonRow create_button;
+
     public Assistant (GLib.File file) {
         var source_media = new Libvirt.SourceMedia (file);
         if (!source_media.is_supported) {
@@ -44,10 +47,10 @@ public class Boxes.Assistant : Adw.NavigationPage {
         name_row.text = vm_creator.title;
     }
 
-    public signal void machine_created ();
     [GtkCallback]
     private async void create () {
         yield Application.controller.create_vm (vm_creator);
-        machine_created ();
+
+        create_button.visible = sensitive = false;
     }
 }
