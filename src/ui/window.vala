@@ -83,12 +83,19 @@ public class Boxes.Window : Adw.ApplicationWindow {
             });
         }
 
-        var display = new Boxes.Display (machine) {
-            can_pop = is_main_window,
-        };
-        display.close.connect (() => { pop_display (is_main_window); });
+        try {
+            var display = new Boxes.Display (machine) {
+                can_pop = is_main_window,
+            };
+            display.close.connect (() => { pop_display (is_main_window); });
 
-        this.navigation.push (display);
+            this.navigation.push (display);
+        } catch (Boxes.DisplayError error) {
+            navigation.push (new Boxes.ErrorPage () {
+               title = "Failed to Open Virtual Display", // FIXME: make translatable
+               description = error.message,
+            });
+        }
     }
 
     private void pop_display (bool is_main_window) {

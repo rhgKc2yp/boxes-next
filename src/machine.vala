@@ -117,7 +117,7 @@ public class Libvirt.Machine: GLib.Object {
             acquire_dbus_connection (sock_address);
         } catch (Boxes.VMConfiguratorError error) {
         } catch (Boxes.MachineError error) {
-            throw new Boxes.MachineError.OPEN_DISPLAY ("Failed to open VM display: %s", error.message);
+            throw new Boxes.MachineError.OPEN_DISPLAY (error.message);
         }
     }
 

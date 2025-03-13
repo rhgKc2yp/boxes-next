@@ -36,7 +36,7 @@ public class Boxes.Display : Adw.NavigationPage {
 
     private Libvirt.Machine machine;
 
-    public Display (Libvirt.Machine machine) {
+    public Display (Libvirt.Machine machine) throws Boxes.DisplayError {
         install_action ("display.force-shutdown", null,
                         (Gtk.WidgetActionActivateFunc)force_shutdown);
         install_action ("display.open-machine-preferences", null,
@@ -47,6 +47,9 @@ public class Boxes.Display : Adw.NavigationPage {
         title = machine.title ?? title;
 
         try {
+            if (machine.connection == null)
+                throw new Boxes.DisplayError.MKS_SESSION ("No available connection to DBus display"); // FIXME: make translatable
+
             this.session = new Mks.Session.for_connection_sync (machine.connection, null);
             this.screen = this.session.ref_screen ();
 
@@ -55,7 +58,7 @@ public class Boxes.Display : Adw.NavigationPage {
             var picture = this.mks_display.get_first_child ();
             picture.set_cursor (new Gdk.Cursor.from_name ("default", null));
         } catch (GLib.Error error) {
-            critical ("Failed to setup display: %s", error.message);
+            throw new Boxes.DisplayError.MKS_SESSION (error.message);
         }
     }
 
@@ -77,4 +80,8 @@ public class Boxes.Display : Adw.NavigationPage {
     public void goto_grid_clicked_cb () {
         close ();
     }
+}
+
+public errordomain Boxes.DisplayError {
+    MKS_SESSION,
 }
