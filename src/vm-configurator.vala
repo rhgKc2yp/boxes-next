@@ -26,30 +26,35 @@
  *
  */
 public class Libvirt.VMConfigurator: GLib.Object {
+    private GVir.Domain domain;
 
-    public static string get_machine_title (Libvirt.Machine machine) {
+    public VMConfigurator (GVir.Domain domain) {
+        this.domain = domain;
+    }
+
+    public string get_machine_title () {
         try {
-            GVirConfig.Domain config = machine.domain.get_config (GVir.DomainXMLFlags.INACTIVE);
+            GVirConfig.Domain config = domain.get_config (GVir.DomainXMLFlags.INACTIVE);
             return config.get_title ();
         } catch (GLib.Error error) {
             warning ("Failed to fetch machine title, fallback to domain name: %s", error.message);
         }
 
-        return machine.name;
+        return domain.get_name ();
     }
 
-    public static void update_machine_title (Libvirt.Machine machine, string title) {
+    public void update_machine_title (string title) {
         try {
-            GVirConfig.Domain config = machine.domain.get_config (GVir.DomainXMLFlags.INACTIVE);
+            GVirConfig.Domain config = domain.get_config (GVir.DomainXMLFlags.INACTIVE);
             config.set_title (title);
-            machine.domain.set_config (config);
+            domain.set_config (config);
         } catch (GLib.Error error) {
             critical ("Failed to update machine title: %s", error.message);
         }
     }
 
-    public static string get_dbus_graphics_sock_address (Libvirt.Machine machine) throws Boxes.VMConfiguratorError {
-        GVirConfig.DomainGraphics graphics_device = get_display_device (machine);
+    public string get_dbus_graphics_sock_address () throws Boxes.VMConfiguratorError {
+        GVirConfig.DomainGraphics graphics_device = get_display_device ();
         var dbus_graphics_device = graphics_device as GVirConfig.DomainGraphicsDBus;
         string? address = dbus_graphics_device.get_address ();
         if (address == null)
@@ -58,10 +63,10 @@ public class Libvirt.VMConfigurator: GLib.Object {
         return address;
     }
 
-    public static GVirConfig.DomainGraphics get_display_device (Libvirt.Machine machine) throws Boxes.VMConfiguratorError {
+    public GVirConfig.DomainGraphics get_display_device () throws Boxes.VMConfiguratorError {
         GLib.List<GVirConfig.DomainDevice>? devices = null;
         try {
-            GVirConfig.Domain runtime_config = machine.domain.get_config (GVir.DomainXMLFlags.NONE);
+            GVirConfig.Domain runtime_config = domain.get_config (GVir.DomainXMLFlags.NONE);
             devices = runtime_config.get_devices ();
             foreach (var device in devices) {
                 if (device is GVirConfig.DomainGraphicsDBus ||
@@ -76,11 +81,11 @@ public class Libvirt.VMConfigurator: GLib.Object {
         throw new Boxes.VMConfiguratorError.DISPLAY_CONFIG ("Could not find supported display config");
     }
 
-    public static void migrate_from_spice (Libvirt.Machine machine) throws Boxes.VMConfiguratorError.SPICE_MIGRATION {
+    public void migrate_from_spice () throws Boxes.VMConfiguratorError.SPICE_MIGRATION {
         GLib.List<GVirConfig.DomainDevice> new_devices = null;
 
         try {
-            GVirConfig.Domain config = machine.domain.get_config (GVir.DomainXMLFlags.INACTIVE);
+            GVirConfig.Domain config = domain.get_config (GVir.DomainXMLFlags.INACTIVE);
             var devices = config.get_devices ();
 
             foreach (var device in devices) {
@@ -110,7 +115,7 @@ public class Libvirt.VMConfigurator: GLib.Object {
             new_devices.reverse ();
 
             config.set_devices (new_devices);
-            machine.domain.set_config (config);
+            domain.set_config (config);
         } catch (GLib.Error error) {
             throw new Boxes.VMConfiguratorError.SPICE_MIGRATION ("Failed to migrate display config from SPICE: %s", error.message);
         }

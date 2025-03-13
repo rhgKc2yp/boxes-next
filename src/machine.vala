@@ -46,7 +46,11 @@
  * @see Libvirt.SourceMedia
  */
 public class Libvirt.Machine: GLib.Object {
-    public GVir.Domain domain;
+    private GVir.Domain domain;
+
+    /** This object interfaces with GVirConfig.Domain. */
+    public Libvirt.VMConfigurator config;
+
     private GVir.DomainState domain_state { get; private set; default = GVir.DomainState.NONE; }
     public string state { get; private set; default = "Powered Off"; }
 
@@ -56,12 +60,12 @@ public class Libvirt.Machine: GLib.Object {
     private string _title;
     public string title {
         get {
-            _title = VMConfigurator.get_machine_title (this);
+            _title = config.get_machine_title ();
             return _title;
         }
 
         set {
-            VMConfigurator.update_machine_title (this, value);
+            config.update_machine_title (value);
             notify_property ("title");
         }
     }
@@ -87,13 +91,15 @@ public class Libvirt.Machine: GLib.Object {
         this.domain = domain;
         domain.started.connect (update_domain_state);
         domain.stopped.connect (() => { update_domain_state (); stopped (); });
+
+        config = new Libvirt.VMConfigurator (domain);
     }
 
     public async void open_display () throws Boxes.MachineError {
         try {
-            GVirConfig.DomainGraphics device = VMConfigurator.get_display_device (this);
+            GVirConfig.DomainGraphics device = config.get_display_device ();
             if (device is GVirConfig.DomainGraphicsSpice) {
-                VMConfigurator.migrate_from_spice (this);
+                config.migrate_from_spice ();
             }
         } catch (Boxes.VMConfiguratorError error) {
             throw new Boxes.MachineError.OPEN_DISPLAY ("Failed to migrate VM from SPICE display: %s", error.message);
@@ -107,7 +113,7 @@ public class Libvirt.Machine: GLib.Object {
             yield this.start ();
 
         try {
-            string sock_address = VMConfigurator.get_dbus_graphics_sock_address (this);
+            string sock_address = config.get_dbus_graphics_sock_address ();
             acquire_dbus_connection (sock_address);
         } catch (Boxes.VMConfiguratorError error) {
         } catch (Boxes.MachineError error) {
