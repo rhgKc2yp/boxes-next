@@ -96,7 +96,6 @@ public class Libvirt.Machine: GLib.Object {
         }
     }
 
-    public delegate void OpenDisplayCallback (bool result, string? reason = null);
     public async void open_display () throws Boxes.MachineError {
         try {
             GVirConfig.DomainGraphics device = VMConfigurator.get_display_device (this);
