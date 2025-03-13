@@ -97,24 +97,27 @@ public class Libvirt.Machine: GLib.Object {
     }
 
     public delegate void OpenDisplayCallback (bool result, string? reason = null);
-    public async void open_display (owned OpenDisplayCallback callback) throws GLib.Error {
-        if (VMConfigurator.get_supported_display (this) == null) {
-            if (!VMConfigurator.migrate_from_spice (this)) {
-                callback (false, "Failed to migrate machine from SPICE");
-                return;
+    public async void open_display (owned OpenDisplayCallback callback) throws Boxes.MachineError {
+        try {
+            if (VMConfigurator.get_supported_display (this) == null) {
+                if (!VMConfigurator.migrate_from_spice (this)) {
+                    callback (false, "Failed to migrate machine from SPICE");
+                    return;
+                }
             }
-        }
-        // Start the VM if it is shut off
-        update_domain_state ();
-        if (domain_state == GVir.DomainState.SHUTOFF) {
-            yield this.start ();
-        }
+            // Start the VM if it is shut off
+            update_domain_state ();
+            if (domain_state == GVir.DomainState.SHUTOFF)
+                yield this.start ();
 
-        string? sock_address = VMConfigurator.get_sock_address (this);
-        this.acquire_dbus_connection (sock_address, (owned)callback);
+            string sock_address = VMConfigurator.get_sock_address (this);
+            this.acquire_dbus_connection (sock_address, (owned)callback);
+        } catch (Boxes.VMConfiguratorError error) {
+            throw new Boxes.MachineError.OPEN_DISPLAY ("Failed to open VM display: %s", error.message);
+        }
     }
 
-    private void acquire_dbus_connection (string address, owned OpenDisplayCallback callback) {
+    private void acquire_dbus_connection (string address, owned OpenDisplayCallback callback) throws Boxes.MachineError {
         if (this.connection != null && !this.connection.closed) {
             callback (true);
 
@@ -128,14 +131,19 @@ public class Libvirt.Machine: GLib.Object {
             this.connection = new GLib.DBusConnection.for_address_sync (address, flags);
         } catch (GLib.Error error) {
             reason = "Failed to start DBus connection: " + error.message;
+            throw new Boxes.MachineError.OPEN_DISPLAY (reason);
         }
 
-        callback (this.connection != null, reason);
+        callback (this.connection != null);
     }
 
-    private async void start () throws GLib.Error {
+    private async void start () throws Boxes.MachineError {
         var flags = GVir.DomainStartFlags.FORCE_BOOT | GVir.DomainStartFlags.AUTODESTROY;
+        try {
             yield this.domain.start_async (flags, null);
+        } catch (GLib.Error error) {
+            throw new Boxes.MachineError.START_DOMAIN (error.message);
+        }
     }
 
     public signal void deleted ();
@@ -168,4 +176,9 @@ public class Libvirt.Machine: GLib.Object {
             warning ("Failed to get domain information: '%s'", this.title);
         }
     }
+}
+
+public errordomain Boxes.MachineError {
+    OPEN_DISPLAY,
+    START_DOMAIN,
 }

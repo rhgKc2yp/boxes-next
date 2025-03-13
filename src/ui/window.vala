@@ -93,7 +93,7 @@ public class Boxes.Window : Adw.ApplicationWindow {
 
                 this.navigation.push (display);
             });
-        } catch (GLib.Error error) {
+        } catch (Boxes.MachineError error) {
             show_error ("Failed to start virtual machine", error.message);
         }
     }

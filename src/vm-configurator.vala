@@ -48,27 +48,28 @@ public class Libvirt.VMConfigurator: GLib.Object {
         }
     }
 
-    public static string? get_sock_address (Libvirt.Machine machine) {
-        var device = get_supported_display (machine);
-        if (device == null)
-            return null;
+    public static string get_sock_address (Libvirt.Machine machine) throws Boxes.VMConfiguratorError {
+        GVirConfig.DomainGraphicsDBus? device = get_supported_display (machine);
+        string? address = device.get_address ();
+        if (address == null)
+            throw new Boxes.VMConfiguratorError.DISPLAY_SOCK_ERROR ("No DBus graphics display address available");
 
-        return device.get_address ();
+        return address;
     }
 
-    public static GVirConfig.DomainGraphicsDBus? get_supported_display (Libvirt.Machine machine) {
+    public static GVirConfig.DomainGraphicsDBus? get_supported_display (Libvirt.Machine machine) throws Boxes.VMConfiguratorError {
         GLib.List<GVirConfig.DomainDevice>? devices = null;
         try {
             GVirConfig.Domain runtime_config = machine.domain.get_config (GVir.DomainXMLFlags.NONE);
             devices = runtime_config.get_devices ();
-        } catch (GLib.Error error) {
-            critical ("Failed to load display config: %s", error.message);
-        }
-
-        foreach (var device in devices) {
-            if (device is GVirConfig.DomainGraphicsDBus) {
-                return device as GVirConfig.DomainGraphicsDBus;
+            foreach (var device in devices) {
+                if (device is GVirConfig.DomainGraphicsDBus) {
+                    return device as GVirConfig.DomainGraphicsDBus;
+                }
             }
+        } catch (GLib.Error error) {
+            critical (error.message);
+            throw new Boxes.VMConfiguratorError.DISPLAY_SOCK_ERROR ("Failed to load display config: %s", error.message);
         }
 
         return null;
@@ -115,4 +116,8 @@ public class Libvirt.VMConfigurator: GLib.Object {
 
         return true;
     }
+}
+
+public errordomain Boxes.VMConfiguratorError {
+    DISPLAY_SOCK_ERROR,
 }
