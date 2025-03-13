@@ -97,30 +97,34 @@ public class Libvirt.Machine: GLib.Object {
     }
 
     public delegate void OpenDisplayCallback (bool result, string? reason = null);
-    public async void open_display (owned OpenDisplayCallback callback) throws Boxes.MachineError {
+    public async void open_display () throws Boxes.MachineError {
         try {
-            if (VMConfigurator.get_supported_display (this) == null) {
-                if (!VMConfigurator.migrate_from_spice (this)) {
-                    callback (false, "Failed to migrate machine from SPICE");
-                    return;
-                }
+            GVirConfig.DomainGraphics device = VMConfigurator.get_display_device (this);
+            if (device is GVirConfig.DomainGraphicsSpice) {
+                VMConfigurator.migrate_from_spice (this);
             }
-            // Start the VM if it is shut off
-            update_domain_state ();
-            if (domain_state == GVir.DomainState.SHUTOFF)
-                yield this.start ();
-
-            string sock_address = VMConfigurator.get_sock_address (this);
-            this.acquire_dbus_connection (sock_address, (owned)callback);
         } catch (Boxes.VMConfiguratorError error) {
+            throw new Boxes.MachineError.OPEN_DISPLAY ("Failed to migrate VM from SPICE display: %s", error.message);
+        }
+
+        /* Start the VM if it is shut off.
+         *
+         * The VM needs to be running to obtain the DBus display sock address. */
+        update_domain_state ();
+        if (domain_state == GVir.DomainState.SHUTOFF)
+            yield this.start ();
+
+        try {
+            string sock_address = VMConfigurator.get_dbus_graphics_sock_address (this);
+            acquire_dbus_connection (sock_address);
+        } catch (Boxes.VMConfiguratorError error) {
+        } catch (Boxes.MachineError error) {
             throw new Boxes.MachineError.OPEN_DISPLAY ("Failed to open VM display: %s", error.message);
         }
     }
 
-    private void acquire_dbus_connection (string address, owned OpenDisplayCallback callback) throws Boxes.MachineError {
+    private void acquire_dbus_connection (string address) throws Boxes.MachineError {
         if (this.connection != null && !this.connection.closed) {
-            callback (true);
-
             return;
         }
 
@@ -133,8 +137,6 @@ public class Libvirt.Machine: GLib.Object {
             reason = "Failed to start DBus connection: " + error.message;
             throw new Boxes.MachineError.OPEN_DISPLAY (reason);
         }
-
-        callback (this.connection != null);
     }
 
     private async void start () throws Boxes.MachineError {

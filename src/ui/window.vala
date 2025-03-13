@@ -75,27 +75,20 @@ public class Boxes.Window : Adw.ApplicationWindow {
         machine.stopped.connect (() => { pop_display (is_main_window); });
 
         try {
-            yield machine.open_display ((opened, reason) => {
-                if (!opened) {
-                    this.navigation.push (new Boxes.ErrorPage () {
-                        title = "Failed to open display",
-                        description = reason,
-                    });
-
-                    return;
-                }
-
-                var display = new Boxes.Display (machine) {
-                    can_pop = is_main_window,
-                };
-
-                display.close.connect (() => { pop_display (is_main_window); });
-
-                this.navigation.push (display);
-            });
+            yield machine.open_display ();
         } catch (Boxes.MachineError error) {
-            show_error ("Failed to start virtual machine", error.message);
+            navigation.push (new Boxes.ErrorPage () {
+                title = "Failed to open display", // FIXME: make translatable
+                description = error.message,
+            });
         }
+
+        var display = new Boxes.Display (machine) {
+            can_pop = is_main_window,
+        };
+        display.close.connect (() => { pop_display (is_main_window); });
+
+        this.navigation.push (display);
     }
 
     private void pop_display (bool is_main_window) {
