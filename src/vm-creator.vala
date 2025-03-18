@@ -69,6 +69,10 @@ public class Virt.VMCreator: GLib.Object {
         };
         config.set_virt_type (GVirConfig.DomainVirtType.KVM);
 
+        config.set_features ({
+         "acpi",
+        });
+
         set_domain_os ();
 
         string source_path = yield source_media.get_path ();
@@ -91,6 +95,11 @@ public class Virt.VMCreator: GLib.Object {
     private void set_domain_os () {
         var domain_os = new GVirConfig.DomainOs ();
         domain_os.set_os_type (GVirConfig.DomainOsType.HVM);
+
+        if (use_uefi) {
+            domain_os.set_firmware (GVirConfig.DomainOsFirmware.EFI);
+            domain_os.enable_firmware_feature ("secure-boot", false);
+        }
 
         var boot_devices = new GLib.List<GVirConfig.DomainOsBootDevice> ();
         boot_devices.append (GVirConfig.DomainOsBootDevice.CDROM);
