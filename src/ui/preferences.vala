@@ -27,7 +27,7 @@
  */
 [GtkTemplate (ui = "/org/gnome/Boxes/preferences.ui")]
 public class Boxes.Preferences : Adw.NavigationPage {
-    private Libvirt.Machine machine;
+    private Virt.Machine machine;
 
     [GtkChild]
     private unowned Adw.EntryRow name_row;
@@ -35,7 +35,7 @@ public class Boxes.Preferences : Adw.NavigationPage {
     [GtkChild]
     private unowned Adw.AlertDialog delete_machine_dialog;
 
-    public Preferences (Libvirt.Machine machine) {
+    public Preferences (Virt.Machine machine) {
         this.machine = machine;
 
         machine.bind_property ("title", name_row, "text", GLib.BindingFlags.BIDIRECTIONAL | GLib.BindingFlags.SYNC_CREATE);

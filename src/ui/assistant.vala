@@ -27,7 +27,7 @@
  */
 [GtkTemplate (ui = "/org/gnome/Boxes/assistant.ui")]
 public class Boxes.Assistant : Adw.NavigationPage {
-    private Libvirt.VMCreator vm_creator;
+    private Virt.VMCreator vm_creator;
 
     [GtkChild]
     private unowned Adw.EntryRow name_row;
@@ -39,13 +39,13 @@ public class Boxes.Assistant : Adw.NavigationPage {
     private unowned Adw.ToggleGroup firmware_toggle_group;
 
     public Assistant (GLib.File file) {
-        var source_media = new Libvirt.SourceMedia (file);
+        var source_media = new Virt.SourceMedia (file);
         if (!source_media.is_supported) {
             critical ("File type is not supported: %s", file.get_basename ());
             return;
         }
 
-        vm_creator = new Libvirt.VMCreator (source_media);;
+        vm_creator = new Virt.VMCreator (source_media);;
         name_row.bind_property ("text", vm_creator, "title", GLib.BindingFlags.DEFAULT);
         name_row.text = vm_creator.title;
     }

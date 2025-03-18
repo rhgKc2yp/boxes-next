@@ -49,7 +49,7 @@ public class Boxes.Window : Adw.ApplicationWindow {
             collection = new Boxes.Collection ();
 
             collection.notify["selected-item"].connect (() => {
-                var machine = this.collection.selected_item as Libvirt.Machine;
+                var machine = this.collection.selected_item as Virt.Machine;
                 connect_to_display.begin (machine);
             });
 
@@ -71,7 +71,7 @@ public class Boxes.Window : Adw.ApplicationWindow {
         });
     }
 
-    public async void connect_to_display (Libvirt.Machine machine, bool is_main_window = true) {
+    public async void connect_to_display (Virt.Machine machine, bool is_main_window = true) {
         machine.stopped.connect (() => { pop_display (is_main_window); });
 
         try {
@@ -112,7 +112,7 @@ public class Boxes.Window : Adw.ApplicationWindow {
 
     public void open_machine_preferences (Gtk.Widget widget, GLib.Variant parameter) {
         var domain_name = parameter.get_string ();
-        Libvirt.Machine machine = Application.controller.get_machine_by_name (domain_name);
+        Virt.Machine machine = Application.controller.get_machine_by_name (domain_name);
         Adw.NavigationPage preferences_page = new Boxes.Preferences (machine);
         navigation.push (preferences_page);
 

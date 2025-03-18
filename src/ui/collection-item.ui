@@ -38,7 +38,7 @@
                   <class name="heading"/>
                 </style>
                 <binding name="label">
-                  <lookup name="title" type="LibvirtMachine">
+                  <lookup name="title" type="VirtMachine">
                     <lookup name="item">GtkListItem</lookup>
                   </lookup>
                 </binding>
@@ -48,7 +48,7 @@
               <object class="GtkLabel">
                 <property name="halign">start</property>
                 <binding name="label">
-                  <lookup name="state" type="LibvirtMachine">
+                  <lookup name="state" type="VirtMachine">
                     <lookup name="item">GtkListItem</lookup>
                   </lookup>
                 </binding>
@@ -68,7 +68,7 @@
             <property name="action-name">window.open-machine-preferences</property>
             <property name="tooltip-text" translatable="yes">Machine Preferences</property>
             <binding name="action-target">
-              <lookup name="variant-name" type="LibvirtMachine">
+              <lookup name="variant-name" type="VirtMachine">
                 <lookup name="item">GtkListItem</lookup>
               </lookup>
             </binding>

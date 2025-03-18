@@ -21,7 +21,7 @@
 /**
  * Manages our connection with the Libvirt daemon
  *
- * //Libvirt.Broker// establishes a connection with the
+ * //Virt.Broker// establishes a connection with the
  * [[https://libvirt.org/uri.html|Libvirt user-session mode daemon]] using
  * {@link GVir.Connection}.
  *
@@ -35,13 +35,13 @@
  * @see GLib.ListStore
  *
  */
-public class Libvirt.Broker: GLib.Object {
-    /** A list store of {@link Libvirt.Machine} objects. */
+public class Virt.Broker: GLib.Object {
+    /** A list store of {@link Virt.Machine} objects. */
     public GLib.ListStore model;
 
     private GVir.Connection connection;
 
-    private Libvirt.VMCreator? current_vm_creation;
+    private Virt.VMCreator? current_vm_creation;
 
     public async void open_connection (GLib.Cancellable? cancellable) throws GLib.Error {
         connection = new GVir.Connection ("qemu:///session");
@@ -49,7 +49,7 @@ public class Libvirt.Broker: GLib.Object {
         yield connection.open_async (cancellable);
         yield connection.fetch_domains_async (cancellable);
 
-        model = new GLib.ListStore (typeof (Libvirt.Machine));
+        model = new GLib.ListStore (typeof (Virt.Machine));
         GLib.List? domains = connection.get_domains ();
 
         domains.foreach ((domain) => { add_machine (domain as GVir.Domain); });
@@ -57,12 +57,12 @@ public class Libvirt.Broker: GLib.Object {
         connection.domain_removed.connect ((domain) => { remove_machine (domain as GVir.Domain); });
     }
 
-    private Libvirt.Machine? add_machine (GVir.Domain domain) {
-        var machine = new Libvirt.Machine (domain as GVir.Domain);
+    private Virt.Machine? add_machine (GVir.Domain domain) {
+        var machine = new Virt.Machine (domain as GVir.Domain);
 
         bool is_duplicate = model.find_with_equal_func (machine, (a, b) => {
-            var machine_a = a as Libvirt.Machine;
-            var machine_b = b as Libvirt.Machine;
+            var machine_a = a as Virt.Machine;
+            var machine_b = b as Virt.Machine;
 
             return machine_a.name == machine_b.name;
         }, null);
@@ -78,14 +78,14 @@ public class Libvirt.Broker: GLib.Object {
     }
 
     private void domain_added (GVir.Domain domain) {
-        Libvirt.Machine? machine = add_machine (domain);
+        Virt.Machine? machine = add_machine (domain);
         if (machine == null)
             return;
 
         post_install_setup (machine);
     }
 
-    private void post_install_setup (Libvirt.Machine machine) {
+    private void post_install_setup (Virt.Machine machine) {
         machine.title = current_vm_creation.title;
     }
 
@@ -96,8 +96,8 @@ public class Libvirt.Broker: GLib.Object {
         });
     }
 
-    public Libvirt.Machine? get_machine_by_name (string name) {
-        Libvirt.Machine? found_machine = null;
+    public Virt.Machine? get_machine_by_name (string name) {
+        Virt.Machine? found_machine = null;
         foreach_machine ((machine) => {
             if (machine.name == name) {
                 found_machine = machine;
@@ -108,17 +108,17 @@ public class Libvirt.Broker: GLib.Object {
         return found_machine;
     }
 
-    public async void create_vm (Libvirt.VMCreator vm_creator) throws GLib.Error {
+    public async void create_vm (Virt.VMCreator vm_creator) throws GLib.Error {
         this.current_vm_creation = vm_creator;
 
         GVirConfig.Domain config = yield vm_creator.create ();
         connection.create_domain (config);
     }
 
-    private delegate void MachineForeachFunc (Libvirt.Machine machine, uint position);
+    private delegate void MachineForeachFunc (Virt.Machine machine, uint position);
     private void foreach_machine (MachineForeachFunc foreach_func) {
         for (int idx = 0; idx < model.get_n_items (); idx++) {
-            Libvirt.Machine machine = model.get_item (idx) as Libvirt.Machine;
+            Virt.Machine machine = model.get_item (idx) as Virt.Machine;
 
             foreach_func (machine, idx);
         }

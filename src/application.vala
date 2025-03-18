@@ -24,7 +24,7 @@ using GVir;
 public class Boxes.Application : Adw.Application {
     public static Boxes.Application controller;
 
-    private Libvirt.Broker libvirt_broker;
+    private Virt.Broker libvirt_broker;
 
     public GLib.Cancellable cancellable = new GLib.Cancellable ();
 
@@ -44,7 +44,7 @@ public class Boxes.Application : Adw.Application {
         this.set_accels_for_action ("app.quit", {"<primary>q"});
     }
 
-    public async void create_vm (Libvirt.VMCreator vm_creator) {
+    public async void create_vm (Virt.VMCreator vm_creator) {
         try {
             yield libvirt_broker.create_vm (vm_creator);
         } catch (GLib.Error error) {
@@ -52,7 +52,7 @@ public class Boxes.Application : Adw.Application {
         }
     }
 
-    public Libvirt.Machine? get_machine_by_name (string name) {
+    public Virt.Machine? get_machine_by_name (string name) {
         return libvirt_broker.get_machine_by_name (name);
     }
 
@@ -68,7 +68,7 @@ public class Boxes.Application : Adw.Application {
     }
 
     private async void activate_async () {
-        libvirt_broker = new Libvirt.Broker ();
+        libvirt_broker = new Virt.Broker ();
         var window = this.active_window as Boxes.Window;
 
         try {

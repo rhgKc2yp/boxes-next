@@ -34,9 +34,9 @@ public class Boxes.Display : Adw.NavigationPage {
     private Mks.Screen screen;
     private Mks.Session session;
 
-    private Libvirt.Machine machine;
+    private Virt.Machine machine;
 
-    public Display (Libvirt.Machine machine) throws Boxes.DisplayError {
+    public Display (Virt.Machine machine) throws Boxes.DisplayError {
         install_action ("display.force-shutdown", null,
                         (Gtk.WidgetActionActivateFunc)force_shutdown);
         install_action ("display.open-machine-preferences", null,

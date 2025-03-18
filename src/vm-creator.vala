@@ -19,26 +19,26 @@
  */
 
 /**
- * Creates a {@link Libvirt.Machine} from a {@link Libvirt.SourceMedia} file
+ * Creates a {@link Virt.Machine} from a {@link Virt.SourceMedia} file
  *
- * //Libvirt.VMCreator// is a [[https://en.wikipedia.org/wiki/Builder_pattern|builder object]]
+ * //Virt.VMCreator// is a [[https://en.wikipedia.org/wiki/Builder_pattern|builder object]]
  * for constructing virtual machines from a source file, handling user preferences.
  *
- * //Libvirt.VMCreator// is initialized with a {@link Libvirt.SourceMedia} file,
+ * //Virt.VMCreator// is initialized with a {@link Virt.SourceMedia} file,
  * and its object properties reflect the recommended/desired configuration for the
  * virtual machine being created.
  *
  * Once the source media file has been detected and user preferences have been gathered,
  * {@link Virt.VMCreator.create} can create a virtual machine.
  *
- * @see Libvirt.Machine
- * @see Libvirt.SourceMedia
- * @see Libvirt.Broker
+ * @see Virt.Machine
+ * @see Virt.SourceMedia
+ * @see Virt.Broker
  *
  */
-public class Libvirt.VMCreator: GLib.Object {
+public class Virt.VMCreator: GLib.Object {
     private GVirConfig.Domain config;
-    private Libvirt.SourceMedia? source_media { get; set; }
+    private Virt.SourceMedia? source_media { get; set; }
 
     private Osinfo.Os? _os;
     public Osinfo.Os? os {
@@ -55,7 +55,7 @@ public class Libvirt.VMCreator: GLib.Object {
 
     public bool use_uefi;
 
-    public VMCreator (Libvirt.SourceMedia source_media) {
+    public VMCreator (Virt.SourceMedia source_media) {
         this.source_media = source_media;
         title = os.get_name ();
     }

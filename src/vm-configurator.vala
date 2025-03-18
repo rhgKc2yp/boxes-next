@@ -19,13 +19,13 @@
  */
 
 /**
- * Configures the {@link GVirConfig.Domain} of a {@link Libvirt.Machine}
+ * Configures the {@link GVirConfig.Domain} of a {@link Virt.Machine}
  *
- * @see Libvirt.Machine
+ * @see Virt.Machine
  * @see GVirConfig.Domain
  *
  */
-public class Libvirt.VMConfigurator: GLib.Object {
+public class Virt.VMConfigurator: GLib.Object {
     private GVir.Domain domain;
 
     public VMConfigurator (GVir.Domain domain) {

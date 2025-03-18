@@ -32,7 +32,7 @@ public class Boxes.Collection : Adw.NavigationPage {
     [GtkChild]
     private unowned Gtk.Stack stack;
 
-    public Libvirt.Machine selected_item { get; set; }
+    public Virt.Machine selected_item { get; set; }
 
     [GtkCallback]
     private async void on_add_button_clicked () {
@@ -86,8 +86,8 @@ public class Boxes.Collection : Adw.NavigationPage {
         stack.set_visible_child_name (is_empty ? "empty-state" : "collection-view");
     }
 
-    private Libvirt.Machine get_machine (uint position) {
+    private Virt.Machine get_machine (uint position) {
         var model = selection.get_model ();
-        return model.get_item (position) as Libvirt.Machine;
+        return model.get_item (position) as Virt.Machine;
     }
 }

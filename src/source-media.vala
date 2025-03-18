@@ -21,7 +21,7 @@
 /**
  * Represents a {@link GLib.File} file in the disk that can be used to create a virtual machine
  *
- * A //Libvirt.SourceFile// object represents an virtual machine creation source,
+ * A //Virt.SourceFile// object represents an virtual machine creation source,
  * such as a bootable ISO file or a virtual machine disk file (qcow2, raw, etc...)
  *
  * It is responsible for parsing the source file metadata to detect its content-type
@@ -29,7 +29,7 @@
  *
  * See also [[https://libvirt.org/storage.html]]
  */
-public class Libvirt.SourceMedia: GLib.Object {
+public class Virt.SourceMedia: GLib.Object {
     private GLib.File file;
 
     private const string[] installer_media_content_types = {
