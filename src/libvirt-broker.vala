@@ -111,7 +111,8 @@ public class Libvirt.Broker: GLib.Object {
     public async void create_vm (Libvirt.VMCreator vm_creator) throws GLib.Error {
         this.current_vm_creation = vm_creator;
 
-        yield vm_creator.create ();
+        GVirConfig.Domain config = yield vm_creator.create ();
+        connection.create_domain (config);
     }
 
     private delegate void MachineForeachFunc (Libvirt.Machine machine, uint position);

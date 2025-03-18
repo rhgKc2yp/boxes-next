@@ -29,8 +29,7 @@
  * virtual machine being created.
  *
  * Once the source media file has been detected and user preferences have been gathered,
- * {@link Libvirt.VMCreator.create} uses [[https://linux.die.net/man/1/virt-install|virt-install]]
- * to create a Libvirt virtual machine.
+ * {@link Virt.VMCreator.create} can create a virtual machine.
  *
  * @see Libvirt.Machine
  * @see Libvirt.SourceMedia
@@ -38,6 +37,7 @@
  *
  */
 public class Libvirt.VMCreator: GLib.Object {
+    private GVirConfig.Domain config;
     private Libvirt.SourceMedia? source_media { get; set; }
 
     private Osinfo.Os? _os;
@@ -60,51 +60,70 @@ public class Libvirt.VMCreator: GLib.Object {
         title = os.get_name ();
     }
 
-    private async void load_recommended_resources () throws GLib.Error {
-        ram_memory = 6144;
-    }
-
-    public async void create () throws GLib.Error {
+    public async GVirConfig.Domain create () throws GLib.Error {
         yield load_recommended_resources ();
 
-        string[] args = build_args ();
+        config = new GVirConfig.Domain () {
+            name = os.get_short_id (),
+            memory = ram_memory,
+        };
+        config.set_virt_type (GVirConfig.DomainVirtType.KVM);
 
-        string path = yield source_media.get_path ();
-        if (source_media.is_installer_media) {
-            debug ("Source media is an installer media. Booting from installation cdrom...");
+        set_domain_os ();
 
-            args += ("--disk=%s,device=cdrom").printf (path);
-        } else {
-            debug ("Source media is a VM. Starting import...");
+        string source_path = yield source_media.get_path ();
+        add_disk (source_path);
 
-            args += "--import";
-            args += ("--disk=%s,bus=sata").printf (path);
-        }
+        add_video_device ();
 
-        yield run_virt_install (args);
+        add_network_device ();
+
+        add_graphics_device ();
+
+        return config;
+
     }
 
-    private async void run_virt_install (string[] args) throws GLib.Error {
-        if (!Process.spawn_async (null, args, null, SpawnFlags.SEARCH_PATH, null, null)) {
-            //throw new GLib.Error
-            warning ("Failed to launch virt-install with: %s", string.join (" ", args));
-        }
+    private async void load_recommended_resources () throws GLib.Error {
+        ram_memory = 6144000;
     }
 
-    private string[] build_args () {
-        string[] args = {};
+    private void set_domain_os () {
+        var domain_os = new GVirConfig.DomainOs ();
+        domain_os.set_os_type (GVirConfig.DomainOsType.HVM);
 
-        args += "virt-install";
-        args += "--connect=qemu:///session";
-        args += "--memory=" + ram_memory.to_string ();
-        args += "--vcpus=2";
-        args += "--graphics=dbus";
-        args += ("--boot=uefi=%s,cdrom,hd,menu=on").printf (use_uefi ? "on" : "off");
+        var boot_devices = new GLib.List<GVirConfig.DomainOsBootDevice> ();
+        boot_devices.append (GVirConfig.DomainOsBootDevice.CDROM);
+        domain_os.set_boot_devices (boot_devices);
 
-        /* Let virt-install do the Osinfo Os detection and fallback to linux2022. */
-        args += "--osinfo";
-        args += "detect=on,name=" + os.get_short_id ();
+        config.set_os (domain_os);
+    }
 
-        return args;
+    private void add_disk (string source) {
+        var disk = new GVirConfig.DomainDisk ();
+        disk.set_type (GVirConfig.DomainDiskType.FILE);
+        disk.set_source (source);
+        disk.set_target_bus (GVirConfig.DomainDiskBus.SATA);
+        disk.set_target_dev ("vda");
+
+        config.add_device (disk);
+    }
+
+    private void add_video_device () {
+        var video = new GVirConfig.DomainVideo ();
+        video.set_model (GVirConfig.DomainVideoModel.VIRTIO);
+
+        config.add_device (video);
+    }
+
+    private void add_network_device () {
+        var iface = new GVirConfig.DomainInterfaceUser ();
+        iface.set_model ("virtio");
+
+        config.add_device (iface);
+    }
+
+    private void add_graphics_device () {
+        config.add_device (new GVirConfig.DomainGraphicsDBus ());
     }
 }
