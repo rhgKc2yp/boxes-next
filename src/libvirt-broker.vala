@@ -111,8 +111,24 @@ public class Virt.Broker: GLib.Object {
     public async void create_vm (Virt.VMCreator vm_creator) throws GLib.Error {
         this.current_vm_creation = vm_creator;
 
+        vm_creator.domain_name = get_vm_name ();
+
         GVirConfig.Domain config = yield vm_creator.create ();
         connection.create_domain (config);
+    }
+
+    private string get_vm_name () {
+        var escaped_title = current_vm_creation.title.replace (" ", "-");
+        Virt.Machine? machine = get_machine_by_name (escaped_title);
+        if (machine == null)
+            return escaped_title;
+
+        string osinfo_short_id = current_vm_creation.os.get_short_id ();
+        machine = get_machine_by_name (osinfo_short_id);
+        if (machine == null)
+            return osinfo_short_id;
+
+        return "boxes-unknown"; // FIXME: disambiguate names
     }
 
     private delegate void MachineForeachFunc (Virt.Machine machine, uint position);

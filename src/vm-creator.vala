@@ -52,6 +52,7 @@ public class Virt.VMCreator: GLib.Object {
     public uint ram_memory { get; set; }
 
     public string title { get; set; }
+    public string domain_name;
 
     public bool use_uefi;
 
@@ -64,7 +65,7 @@ public class Virt.VMCreator: GLib.Object {
         yield load_recommended_resources ();
 
         config = new GVirConfig.Domain () {
-            name = os.get_short_id (),
+            name = domain_name,
             memory = ram_memory,
         };
         config.set_virt_type (GVirConfig.DomainVirtType.KVM);
