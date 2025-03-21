@@ -48,9 +48,10 @@ public class Boxes.Assistant : Adw.NavigationPage {
             return;
         }
 
-        vm_creator = new Virt.VMCreator (source_media);;
-        name_row.bind_property ("text", vm_creator, "title", GLib.BindingFlags.DEFAULT);
-        name_row.text = vm_creator.title;
+        vm_creator = new Virt.VMCreator (source_media);
+
+        vm_creator.bind_property ("title", name_row, "text",
+                                  GLib.BindingFlags.BIDIRECTIONAL | GLib.BindingFlags.SYNC_CREATE);
 
         vm_creator.bind_property ("ram-memory", ram_row, "value",
                                   GLib.BindingFlags.BIDIRECTIONAL | GLib.BindingFlags.SYNC_CREATE);
