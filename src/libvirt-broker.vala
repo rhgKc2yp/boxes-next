@@ -139,4 +139,14 @@ public class Virt.Broker: GLib.Object {
             foreach_func (machine, idx);
         }
     }
+
+    public GVir.NodeInfo? get_host_resources () {
+        try {
+            return connection.get_node_info ();
+        } catch (GLib.Error error) {
+            critical (error.message);
+        }
+
+        return null;
+    }
 }

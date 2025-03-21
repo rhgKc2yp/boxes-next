@@ -52,6 +52,10 @@ public class Boxes.Application : Adw.Application {
         }
     }
 
+    public GVir.NodeInfo get_host_resources () {
+        return libvirt_broker.get_host_resources ();
+    }
+
     public Virt.Machine? get_machine_by_name (string name) {
         return libvirt_broker.get_machine_by_name (name);
     }
