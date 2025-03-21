@@ -99,16 +99,18 @@ public class Virt.SourceMedia: GLib.Object {
     public Osinfo.Os? get_os () {
         Osinfo.Os? os = null;
         try {
-            Osinfo.Media media = Osinfo.Media.create_from_location (file.get_path (), null);
-
             var db_loader = new Osinfo.Loader ();
             db_loader.process_default_path ();
-            var db = db_loader.get_db ();
+            Osinfo.Db db = db_loader.get_db ();
 
-            if (db.identify_media (media))
-                os = media.get_os ();
-            else
-                os = db.get_os ("http://libosinfo.org/linux/2022");
+            if (is_installer_media) {
+                Osinfo.Media media = Osinfo.Media.create_from_location (file.get_path (), null);
+
+                if (db.identify_media (media))
+                    return media.get_os ();
+            }
+
+            os = db.get_os ("http://libosinfo.org/linux/2024");
         } catch (GLib.Error error) {
             warning ("Operating system not detected: %s", error.message);
         }

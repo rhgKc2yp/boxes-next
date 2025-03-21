@@ -77,7 +77,11 @@ public class Virt.VMCreator: GLib.Object {
         set_domain_os ();
 
         string source_path = yield source_media.get_path ();
-        add_disk (source_path);
+        if (source_media.is_installer_media) {
+            add_bootable_disk (source_path);
+        } else if (source_media.is_disk_media) {
+            add_disk (source_path);
+        }
 
         add_video_device ();
 
@@ -109,12 +113,32 @@ public class Virt.VMCreator: GLib.Object {
         config.set_os (domain_os);
     }
 
-    private void add_disk (string source) {
+    private void add_bootable_disk (string source) {
         var disk = new GVirConfig.DomainDisk ();
         disk.set_type (GVirConfig.DomainDiskType.FILE);
         disk.set_source (source);
         disk.set_target_bus (GVirConfig.DomainDiskBus.SATA);
         disk.set_target_dev ("vda");
+
+        config.add_device (disk);
+    }
+
+    private void add_disk (string path) {
+        var disk = new GVirConfig.DomainDisk ();
+        disk.set_type (GVirConfig.DomainDiskType.FILE);
+        disk.set_guest_device_type (GVirConfig.DomainDiskGuestDeviceType.DISK);
+        disk.set_source (path);
+
+        var driver = new GVirConfig.DomainDiskDriver ();
+        driver.set_name ("qemu");
+        driver.set_format (GVirConfig.DomainDiskFormat.QCOW2);
+        driver.set_cache (GVirConfig.DomainDiskCacheType.WRITEBACK);
+        driver.set_discard (GVirConfig.DomainDiskDriverDiscard.UNMAP); // virtio
+        disk.set_driver (driver);
+
+        // virtio
+        disk.set_target_bus (GVirConfig.DomainDiskBus.SATA); // q35 machine type
+        disk.set_target_dev ("sda");
 
         config.add_device (disk);
     }
