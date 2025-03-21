@@ -3,6 +3,7 @@ sources += files(
   'collection.vala',
   'display.vala',
   'error-page.vala',
+  'memory-row.vala',
   'preferences.vala',
   'window.vala',
 )

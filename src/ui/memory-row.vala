@@ -1,0 +1,89 @@
+/* memory-row.vala
+ *
+ * Copyright 2025 Red Hat, Inc
+ *
+ * This program is free software: you can redistribute it and/or modify
+ * it under the terms of the GNU General Public License as published by
+ * the Free Software Foundation, either version 3 of the License, or
+ * (at your option) any later version.
+ *
+ * This program is distributed in the hope that it will be useful,
+ * but WITHOUT ANY WARRANTY; without even the implied warranty of
+ * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+ * GNU General Public License for more details.
+ *
+ * You should have received a copy of the GNU General Public License
+ * along with this program.  If not, see <http://www.gnu.org/licenses/>.
+ *
+ * Author(s):
+ *  Felipe Borges <felipeborges@gnome.org>
+ *
+ * SPDX-License-Identifier: GPL-3.0-or-later
+ */
+
+[GtkTemplate (ui = "/org/gnome/Boxes/memory-row.ui")]
+public class Boxes.MemoryRow : Adw.ActionRow {
+    [GtkChild]
+    private unowned Gtk.SpinButton spin_button;
+
+    public double value { get; protected set; }
+
+    construct {
+        spin_button.bind_property ("value", this, "value", GLib.BindingFlags.BIDIRECTIONAL);
+    }
+
+    public void set_range (double min, double max) {
+        spin_button.set_range (min, max);
+    }
+
+    [GtkCallback]
+    private bool on_memory_row_output (Gtk.SpinButton spin_button) {
+        var current_value = (uint64)spin_button.get_value ();
+        spin_button.text = GLib.format_size (current_value, GLib.FormatSizeFlags.IEC_UNITS);
+
+        return true;
+    }
+
+    [GtkCallback]
+    private int on_memory_row_input (Gtk.SpinButton spin_button, out double new_value) {
+        var current_value = (uint64)spin_button.get_value ();
+        new_value = current_value;
+
+        string? text = spin_button.get_text ();
+        if (text == null)
+            return 1;
+
+        // HACK: some locales will use commas, causing double.parse to fail
+        double user_input_value = double.parse (text.replace (",","."));
+        if (user_input_value == 0)
+             return 1;
+
+        int64 iec_unit = parse_iec_unit (text);
+        new_value = user_input_value * iec_unit;
+
+        return 1;
+    }
+
+    private int64 parse_iec_unit (string? text) {
+        int64 iec_unit = Osinfo.GIBIBYTES;
+
+        if (text.contains ("MiB"))
+            iec_unit = Osinfo.MEBIBYTES;
+        else if (text.contains ("KiB"))
+            iec_unit = Osinfo.KIBIBYTES;
+
+        return iec_unit;
+    }
+}
+
+public class Boxes.RamRow : Boxes.MemoryRow {
+    construct {
+        GVir.NodeInfo host = Application.controller.get_host_resources ();
+
+        uint64 max_ram = host.memory * Osinfo.KIBIBYTES;
+        uint64 min_ram = 64 * Osinfo.MEBIBYTES;
+        set_range (min_ram, max_ram);
+
+        title = "RAM Memory"; // FIXME: make translatable
+    }
+}

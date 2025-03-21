@@ -33,6 +33,9 @@ public class Boxes.Assistant : Adw.NavigationPage {
     private unowned Adw.EntryRow name_row;
 
     [GtkChild]
+    private unowned Boxes.RamRow ram_row;
+
+    [GtkChild]
     private unowned Adw.ButtonRow create_button;
 
     [GtkChild]
@@ -48,6 +51,9 @@ public class Boxes.Assistant : Adw.NavigationPage {
         vm_creator = new Virt.VMCreator (source_media);;
         name_row.bind_property ("text", vm_creator, "title", GLib.BindingFlags.DEFAULT);
         name_row.text = vm_creator.title;
+
+        vm_creator.bind_property ("ram-memory", ram_row, "value",
+                                  GLib.BindingFlags.BIDIRECTIONAL | GLib.BindingFlags.SYNC_CREATE);
     }
 
     [GtkCallback]
