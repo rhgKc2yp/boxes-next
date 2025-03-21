@@ -49,7 +49,7 @@ public class Virt.VMCreator: GLib.Object {
     }
 
     /** The amount of ''memory'' available to the VM being created. */
-    public uint ram_memory { get; set; }
+    public uint64 ram_memory { get; set; }
 
     public string title { get; set; }
     public string domain_name;
@@ -59,14 +59,14 @@ public class Virt.VMCreator: GLib.Object {
     public VMCreator (Virt.SourceMedia source_media) {
         this.source_media = source_media;
         title = os.get_name ();
+
+        load_recommended_resources ();
     }
 
     public async GVirConfig.Domain create () throws GLib.Error {
-        yield load_recommended_resources ();
-
         config = new GVirConfig.Domain () {
             name = domain_name,
-            memory = ram_memory,
+            memory = ram_memory / Osinfo.KIBIBYTES,
         };
         config.set_virt_type (GVirConfig.DomainVirtType.KVM);
 
@@ -93,8 +93,11 @@ public class Virt.VMCreator: GLib.Object {
 
     }
 
-    private async void load_recommended_resources () throws GLib.Error {
-        ram_memory = 6144000;
+    private void load_recommended_resources () {
+        Osinfo.ResourcesList resources_list = os.get_recommended_resources ();
+        var resources = resources_list.get_nth (0) as Osinfo.Resources;
+
+        ram_memory = resources.ram;
     }
 
     private void set_domain_os () {
