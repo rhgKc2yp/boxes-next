@@ -53,6 +53,28 @@ public class Virt.VMConfigurator: GLib.Object {
         }
     }
 
+    public double get_ram () {
+        double ram = 0;
+        try {
+            GVirConfig.Domain config = domain.get_config (GVir.DomainXMLFlags.INACTIVE);
+            ram = (double)config.get_memory (); // TODO: is it current_memory?
+        } catch (GLib.Error error) {
+            critical ("Failed to obtain virtual machine memory: %s", error.message);
+        }
+
+        return ram;
+    }
+
+    public void set_ram (double value) {
+        try {
+            GVirConfig.Domain config = domain.get_config (GVir.DomainXMLFlags.INACTIVE);
+            config.memory = (uint64)value / Osinfo.KIBIBYTES;
+            domain.set_config (config);
+        } catch (GLib.Error error) {
+            critical (error.message);
+        }
+    }
+
     public string get_dbus_graphics_sock_address () throws Boxes.VMConfiguratorError {
         GVirConfig.DomainGraphics graphics_device = get_display_device ();
         var dbus_graphics_device = graphics_device as GVirConfig.DomainGraphicsDBus;

@@ -26,7 +26,7 @@ public class Boxes.MemoryRow : Adw.ActionRow {
     [GtkChild]
     private unowned Gtk.SpinButton spin_button;
 
-    public double value { get; protected set; }
+    public double value { get; set; }
 
     construct {
         spin_button.bind_property ("value", this, "value", GLib.BindingFlags.BIDIRECTIONAL);

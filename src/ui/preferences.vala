@@ -33,6 +33,9 @@ public class Boxes.Preferences : Adw.NavigationPage {
     private unowned Adw.EntryRow name_row;
 
     [GtkChild]
+    private unowned Boxes.RamRow ram_row;
+
+    [GtkChild]
     private unowned Adw.AlertDialog delete_machine_dialog;
 
     public Preferences (Virt.Machine machine) {
@@ -41,6 +44,9 @@ public class Boxes.Preferences : Adw.NavigationPage {
         machine.bind_property ("title", name_row, "text", GLib.BindingFlags.BIDIRECTIONAL | GLib.BindingFlags.SYNC_CREATE);
 
         title = machine.title;
+
+        machine.bind_property ("ram_memory", ram_row, "value",
+                               GLib.BindingFlags.BIDIRECTIONAL | GLib.BindingFlags.SYNC_CREATE);
     }
 
     [GtkCallback]

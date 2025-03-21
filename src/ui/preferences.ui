@@ -35,6 +35,14 @@
                     </child>
                     <child>
                       <object class="AdwPreferencesGroup">
+                        <property name="title" translatable="yes">Resources</property>
+                        <child>
+                          <object class="BoxesRamRow" id="ram_row"/>
+                        </child>
+                      </object>
+                    </child>
+                    <child>
+                      <object class="AdwPreferencesGroup">
                         <child>
                           <object class="AdwButtonRow">
                             <property name="start-icon-name">window-new-symbolic</property>

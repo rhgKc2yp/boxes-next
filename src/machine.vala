@@ -85,6 +85,16 @@ public class Virt.Machine: GLib.Object {
         }
     }
 
+    public double ram_memory {
+        get {
+            return config.get_ram () * Osinfo.KIBIBYTES;
+        }
+
+        set {
+            config.set_ram (value);
+        }
+    }
+
     public signal void stopped ();
 
     public Machine (GVir.Domain domain) {
