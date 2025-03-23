@@ -4,6 +4,8 @@ sources += files(
   'display.vala',
   'error-page.vala',
   'memory-row.vala',
+  'os-row.vala',
+  'os-selection-page.vala',
   'preferences.vala',
   'window.vala',
 )

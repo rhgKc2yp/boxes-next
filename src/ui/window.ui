@@ -29,6 +29,11 @@
                 </child>
               </object>
             </child>
+            <child>
+              <object class="BoxesOsSelectionPage" id="os_selection_page">
+                <property name="tag">os-selection-page</property>
+              </object>
+            </child>
           </object>
         </property>
       </object>

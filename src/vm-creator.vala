@@ -40,13 +40,7 @@ public class Virt.VMCreator: GLib.Object {
     private GVirConfig.Domain config;
     private Virt.SourceMedia? source_media { get; set; }
 
-    private Osinfo.Os? _os;
-    public Osinfo.Os? os {
-        get {
-            _os = source_media.get_os ();
-            return _os;
-        }
-    }
+    public Osinfo.Os? os { get; set; }
 
     /** The amount of ''memory'' available to the VM being created. */
     public uint64 ram_memory { get; set; }
@@ -58,8 +52,9 @@ public class Virt.VMCreator: GLib.Object {
 
     public VMCreator (Virt.SourceMedia source_media) {
         this.source_media = source_media;
-        title = os.get_name ();
 
+        os = source_media.get_os ();
+        title = os.get_name ();
         load_recommended_resources ();
     }
 
@@ -93,7 +88,7 @@ public class Virt.VMCreator: GLib.Object {
 
     }
 
-    private void load_recommended_resources () {
+    public void load_recommended_resources () {
         Osinfo.ResourcesList resources_list = os.get_recommended_resources ();
         var resources = resources_list.get_nth (0) as Osinfo.Resources;
 

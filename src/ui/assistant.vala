@@ -36,6 +36,9 @@ public class Boxes.Assistant : Adw.NavigationPage {
     private unowned Boxes.RamRow ram_row;
 
     [GtkChild]
+    private unowned Boxes.OsRow os_row;
+
+    [GtkChild]
     private unowned Adw.ButtonRow create_button;
 
     [GtkChild]
@@ -55,6 +58,8 @@ public class Boxes.Assistant : Adw.NavigationPage {
 
         vm_creator.bind_property ("ram-memory", ram_row, "value",
                                   GLib.BindingFlags.BIDIRECTIONAL | GLib.BindingFlags.SYNC_CREATE);
+
+        os_row.os = vm_creator.os;
     }
 
     [GtkCallback]
@@ -63,5 +68,10 @@ public class Boxes.Assistant : Adw.NavigationPage {
         yield Application.controller.create_vm (vm_creator);
 
         create_button.visible = sensitive = false;
+    }
+
+    public void select_os (Osinfo.Os os) {
+        vm_creator.os = os_row.os = os;
+        vm_creator.load_recommended_resources ();
     }
 }

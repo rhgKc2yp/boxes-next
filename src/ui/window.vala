@@ -24,6 +24,9 @@ public class Boxes.Window : Adw.ApplicationWindow {
     private unowned Adw.NavigationView navigation;
     public Boxes.Collection collection;
 
+    [GtkChild]
+    private unowned Boxes.OsSelectionPage os_selection_page;
+
     public Window (Gtk.Application app) {
         Object (application: app);
 
@@ -108,6 +111,11 @@ public class Boxes.Window : Adw.ApplicationWindow {
     public void show_assistant (GLib.File file) {
         var assistant_page = new Boxes.Assistant (file);
         navigation.push (assistant_page);
+
+        os_selection_page.os_selected.connect ((os) => {
+            assistant_page.select_os (os);
+            navigation.pop ();
+        });
     }
 
     public void open_machine_preferences (Gtk.Widget widget, GLib.Variant parameter) {
