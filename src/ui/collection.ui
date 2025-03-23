@@ -2,6 +2,7 @@
 <interface>
   <template class="BoxesCollection" parent="AdwNavigationPage">
     <property name="title" translatable="yes">Boxes</property>
+    <property name="can-pop">False</property>
     <child>
       <object class="AdwToolbarView">
         <child type="top">
