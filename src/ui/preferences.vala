@@ -50,6 +50,11 @@ public class Boxes.Preferences : Adw.NavigationPage {
     }
 
     [GtkCallback]
+    private void force_shutdown () {
+        machine.force_shutdown ();
+    }
+
+    [GtkCallback]
     private async void on_delete_virtual_machine_response_cb () {
         try {
             yield machine.delete ();

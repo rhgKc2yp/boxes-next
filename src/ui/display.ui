@@ -16,9 +16,9 @@
               </object>
             </child>
             <child type="end">
-              <object class="GtkMenuButton">
-                <property name="icon-name">view-more-symbolic</property>
-                <property name="menu-model">display-menu</property>
+              <object class="GtkButton">
+                <property name="icon-name">emblem-system-symbolic</property>
+                <property name="action-name">display.open-machine-preferences</property>
               </object>
             </child>
           </object>
@@ -33,15 +33,4 @@
       </object>
     </child>
   </template>
-
-  <menu id="display-menu">
-    <item>
-      <attribute name="action">display.force-shutdown</attribute>
-      <attribute name="label" translatable="yes">Force Shutdown</attribute>
-    </item>
-    <item>
-      <attribute name="action">display.open-machine-preferences</attribute>
-      <attribute name="label" translatable="yes">Preferences</attribute>
-    </item>
-  </menu>
 </interface>
