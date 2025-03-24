@@ -53,6 +53,7 @@ public class Virt.Machine: GLib.Object {
 
     private GVir.DomainState domain_state { get; private set; default = GVir.DomainState.NONE; }
     public string state { get; private set; default = "Powered Off"; }
+    public bool is_running { get; private set; }
 
     /** The [[https://www.qemu.org/docs/master/interop/dbus-display.html|QEMU DBus Display]] display connection for this VM. */
     public GLib.DBusConnection connection { private set; get; }
@@ -147,7 +148,7 @@ public class Virt.Machine: GLib.Object {
         }
     }
 
-    private async void start () throws Boxes.MachineError {
+    public async void start () throws Boxes.MachineError {
         var flags = GVir.DomainStartFlags.FORCE_BOOT | GVir.DomainStartFlags.AUTODESTROY;
         try {
             yield this.domain.start_async (flags, null);
@@ -177,10 +178,13 @@ public class Virt.Machine: GLib.Object {
     private void update_domain_state () {
         try {
             domain_state = domain.get_info ().state;
-            if (domain_state == GVir.DomainState.SHUTOFF || domain_state == GVir.DomainState.NONE)
-                state = "Powered Off";
-            else
+
+            is_running = !(domain_state == GVir.DomainState.SHUTOFF || domain_state == GVir.DomainState.NONE);
+            if (is_running)
                 state = "Running";
+            else
+                state = "Powered Off";
+
             debug ("'%s' machine state changed to: %s", name, state);
         } catch (GLib.Error error) {
             warning ("Failed to get domain information: '%s'", this.title);
