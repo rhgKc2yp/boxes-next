@@ -78,6 +78,10 @@ public class Virt.VMCreator: GLib.Object {
             add_disk (source_path);
         }
 
+        add_input_device (GVirConfig.DomainInputDeviceType.MOUSE);
+        add_input_device (GVirConfig.DomainInputDeviceType.KEYBOARD);
+        add_input_device (GVirConfig.DomainInputDeviceType.TABLET);
+
         add_video_device ();
 
         add_network_device ();
@@ -109,6 +113,16 @@ public class Virt.VMCreator: GLib.Object {
         domain_os.set_boot_devices (boot_devices);
 
         config.set_os (domain_os);
+    }
+
+    private void add_input_device (GVirConfig.DomainInputDeviceType device_type) {
+        var input = new GVirConfig.DomainInput ();
+
+        input.set_device_type (device_type);
+        input.set_bus (device_type == GVirConfig.DomainInputDeviceType.TABLET ?
+                       GVirConfig.DomainInputBus.USB : GVirConfig.DomainInputBus.PS2);
+
+        config.add_device (input);
     }
 
     private void add_bootable_disk (string source) {
