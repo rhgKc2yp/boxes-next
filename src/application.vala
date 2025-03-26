@@ -29,7 +29,8 @@ public class Boxes.Application : Adw.Application {
     public GLib.Cancellable cancellable = new GLib.Cancellable ();
 
     public Application () {
-        Object (application_id: Config.APPLICATION_ID, flags: ApplicationFlags.DEFAULT_FLAGS);
+        Object (application_id: Config.APPLICATION_ID, flags: ApplicationFlags.DEFAULT_FLAGS |
+                                                              ApplicationFlags.HANDLES_COMMAND_LINE);
 
         controller = this;
     }
@@ -69,6 +70,26 @@ public class Boxes.Application : Adw.Application {
         win.present ();
 
         activate_async.begin ();
+    }
+
+    protected override int command_line (GLib.ApplicationCommandLine command_line) {
+        string[] args = command_line.get_arguments ();
+        string[] virsh_list = {
+            "virsh", "list", "--all",
+        };
+        int exit_status;
+
+        for (int i = 1; i < args.length; i++) {
+            if (args[i] == "list") {
+                GLib.Process.spawn_sync (null, virsh_list, null, GLib.SpawnFlags.SEARCH_PATH, null, null, null, out exit_status);
+
+                return exit_status;
+            }
+        }
+
+        activate ();
+
+        return 0;
     }
 
     private async void activate_async () {
