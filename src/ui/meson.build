@@ -1,6 +1,7 @@
 sources += files(
   'assistant.vala',
   'collection.vala',
+  'console-page.vala',
   'display.vala',
   'error-page.vala',
   'memory-row.vala',

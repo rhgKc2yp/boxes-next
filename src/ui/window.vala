@@ -26,6 +26,8 @@ public class Boxes.Window : Adw.ApplicationWindow {
 
     [GtkChild]
     private unowned Boxes.OsSelectionPage os_selection_page;
+    [GtkChild]
+    private unowned Boxes.ConsolePage console_page;
 
     public Window (Gtk.Application app) {
         Object (application: app);
@@ -45,6 +47,8 @@ public class Boxes.Window : Adw.ApplicationWindow {
 
         install_action ("window.open-machine-preferences", "s",
                         (Gtk.WidgetActionActivateFunc) open_machine_preferences);
+        install_action ("window.show-console", null,
+                (Gtk.WidgetActionActivateFunc) show_console);
     }
 
     public void show_collection_view (GLib.ListStore model) {
@@ -125,5 +129,13 @@ public class Boxes.Window : Adw.ApplicationWindow {
         navigation.push (preferences_page);
 
         machine.deleted.connect (() => navigation.pop_to_page (collection));
+    }
+
+    private void show_console () {
+        navigation.push (console_page);
+
+        console_page.child_exited.connect (() => {
+           navigation.pop_to_tag ("collection-page");
+        });
     }
 }

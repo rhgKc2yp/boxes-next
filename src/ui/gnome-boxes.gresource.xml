@@ -4,6 +4,7 @@
     <file preprocess="xml-stripblanks">assistant.ui</file>
     <file preprocess="xml-stripblanks">collection-item.ui</file>
     <file preprocess="xml-stripblanks">collection.ui</file>
+    <file preprocess="xml-stripblanks">console-page.ui</file>
     <file preprocess="xml-stripblanks">display.ui</file>
     <file preprocess="xml-stripblanks">error-page.ui</file>
     <file preprocess="xml-stripblanks">memory-row.ui</file>

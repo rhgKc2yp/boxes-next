@@ -3,6 +3,7 @@
   <template class="BoxesCollection" parent="AdwNavigationPage">
     <property name="title" translatable="yes">Boxes</property>
     <property name="can-pop">False</property>
+    <property name="tag">collection-page</property>
     <child>
       <object class="AdwToolbarView">
         <child type="top">
@@ -70,6 +71,12 @@
   </template>
 
   <menu id="app-menu">
+    <section>
+      <item>
+        <attribute name="label" translatable="yes">Console</attribute>
+        <attribute name="action">window.show-console</attribute>
+      </item>
+    </section>
     <section>
       <item>
         <attribute name="label" translatable="yes">_About Boxes</attribute>
