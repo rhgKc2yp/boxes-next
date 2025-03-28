@@ -112,6 +112,7 @@ public class Virt.VMCreator: GLib.Object {
         var boot_devices = new GLib.List<GVirConfig.DomainOsBootDevice> ();
         boot_devices.append (GVirConfig.DomainOsBootDevice.CDROM);
         domain_os.set_boot_devices (boot_devices);
+        domain_os.enable_boot_menu (true);
 
         config.set_os (domain_os);
     }
