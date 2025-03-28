@@ -48,6 +48,8 @@ public class Virt.Broker: GLib.Object {
 
         yield connection.open_async (cancellable);
         yield connection.fetch_domains_async (cancellable);
+        yield connection.fetch_storage_pools_async (cancellable);
+        yield ensure_storage_pool ();
 
         model = new GLib.ListStore (typeof (Virt.Machine));
         GLib.List? domains = connection.get_domains ();
@@ -113,6 +115,10 @@ public class Virt.Broker: GLib.Object {
 
         vm_creator.domain_name = get_vm_name ();
 
+        if (vm_creator.source_media.is_installer_media) {
+            yield create_volume ();
+        }
+
         GVirConfig.Domain config = yield vm_creator.create ();
         connection.create_domain (config);
     }
@@ -140,13 +146,113 @@ public class Virt.Broker: GLib.Object {
         }
     }
 
-    public GVir.NodeInfo? get_host_resources () {
+    public Virt.Resources get_host_resources () {
+        var resources = new Virt.Resources ();
         try {
-            return connection.get_node_info ();
+            GVir.NodeInfo? node = connection.get_node_info ();
+            if (node != null) {
+                resources.memory = node.memory;
+            }
+
+            GVir.StoragePool pool = get_storage_pool ();
+            GVir.StoragePoolInfo pool_info = pool.get_info ();
+
+            resources.available_disk_space = pool_info.available;
         } catch (GLib.Error error) {
             critical (error.message);
         }
 
-        return null;
+        return resources;
     }
+
+    public string get_storage_pool_path (string? filename = null) {
+        return Path.build_filename (Environment.get_user_data_dir (), "gnome-boxes",
+                                    "images", filename);
+    }
+
+    private GVir.StoragePool? get_storage_pool () {
+        return connection.find_storage_pool_by_name ("gnome-boxes");
+    }
+
+    private async void create_volume () {
+        var volume = new GVirConfig.StorageVol ();
+        volume.set_name (current_vm_creation.domain_name);
+        volume.set_capacity (current_vm_creation.disk_size);
+
+        var target = new GVirConfig.StorageVolTarget ();
+        target.set_format ("qcow2");
+        target.set_compat ("1.1");
+
+        target.set_permissions (get_storage_permissions ());
+        volume.set_target (target);
+
+        try {
+            yield ensure_storage_pool ();
+            GVir.StoragePool? pool = get_storage_pool ();
+
+            pool.create_volume (volume);
+        } catch (GLib.Error error) {
+            critical ("Failed to create volume: %s", error.message);
+        }
+    }
+
+    public async void delete_storage_volume (string domain_name) {
+        var pool = get_storage_pool ();
+        GVir.StorageVol? volume = pool.get_volume (domain_name);
+
+        if (volume == null)
+            return;
+
+        try {
+            volume.delete (0);
+        } catch (GLib.Error error) {
+            warning ("Failed to delete storage volune: %s", error.message);
+        }
+    }
+
+    private async GVir.StoragePool create_storage_pool () throws GLib.Error {
+        string pool_path = get_storage_pool_path ();
+
+        var pool_config = new GVirConfig.StoragePool ();
+        pool_config.set_pool_type (GVirConfig.StoragePoolType.DIR);
+        pool_config.set_name ("gnome-boxes");
+
+        var source = new GVirConfig.StoragePoolSource ();
+        source.set_directory (pool_path);
+        pool_config.set_source (source);
+
+        var target = new GVirConfig.StoragePoolTarget ();
+        target.set_path (pool_path);
+        target.set_permissions (get_storage_permissions ());
+        pool_config.set_target (target);
+
+        GVir.StoragePool pool = connection.create_storage_pool (pool_config, 0);
+
+        yield pool.build_async (0, null);
+
+        return pool;
+    }
+
+    private async void ensure_storage_pool () throws GLib.Error {
+        GVir.StoragePool pool = get_storage_pool ();
+
+        if (pool.get_info ().state == GVir.StoragePoolState.INACTIVE)
+            yield pool.start_async (0, null);
+        yield pool.refresh_async (null);
+        pool.set_autostart (true);
+    }
+
+    private GVirConfig.StoragePermissions get_storage_permissions () {
+        var permissions = new GVirConfig.StoragePermissions ();
+        permissions.set_owner ((uint) Posix.getuid ());
+        permissions.set_group ((uint) Posix.getgid ());
+        permissions.set_mode (744);
+
+        return permissions;
+    }
+}
+
+public class Virt.Resources {
+    public uint64 memory;
+    public uint64 available_disk_space;
 }

@@ -18,6 +18,7 @@ dependencies = [
   dependency ('libosinfo-1.0', version: '>= 1.11.0'),
   dependency('gtk4'),
   dependency('libadwaita-1', version: '>= 1.4.alpha'),
+  valac.find_library ('posix'),
 ]
 
 application_id = 'org.gnome.Boxes'

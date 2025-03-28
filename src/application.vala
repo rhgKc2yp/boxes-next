@@ -24,7 +24,7 @@ using GVir;
 public class Boxes.Application : Adw.Application {
     public static Boxes.Application controller;
 
-    private Virt.Broker libvirt_broker;
+    public Virt.Broker libvirt_broker { get; private set; }
 
     public GLib.Cancellable cancellable = new GLib.Cancellable ();
 
@@ -51,10 +51,6 @@ public class Boxes.Application : Adw.Application {
         } catch (GLib.Error error) {
             show_error ("Failed to create VM", error.message);
         }
-    }
-
-    public GVir.NodeInfo get_host_resources () {
-        return libvirt_broker.get_host_resources ();
     }
 
     public Virt.Machine? get_machine_by_name (string name) {

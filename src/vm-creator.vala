@@ -38,12 +38,13 @@
  */
 public class Virt.VMCreator: GLib.Object {
     private GVirConfig.Domain config;
-    private Virt.SourceMedia? source_media { get; set; }
+    public Virt.SourceMedia? source_media { get; private set; }
 
     public Osinfo.Os? os { get; set; }
 
     /** The amount of ''memory'' available to the VM being created. */
     public uint64 ram_memory { get; set; }
+    public uint64 disk_size { get; set; }
 
     public string title { get; set; }
     public string domain_name;
@@ -74,9 +75,8 @@ public class Virt.VMCreator: GLib.Object {
         string source_path = yield source_media.get_path ();
         if (source_media.is_installer_media) {
             add_bootable_disk (source_path);
-        } else if (source_media.is_disk_media) {
-            add_disk (source_path);
         }
+        add_disk (source_path);
 
         add_input_device (GVirConfig.DomainInputDeviceType.MOUSE);
         add_input_device (GVirConfig.DomainInputDeviceType.KEYBOARD);
@@ -97,6 +97,7 @@ public class Virt.VMCreator: GLib.Object {
         var resources = resources_list.get_nth (0) as Osinfo.Resources;
 
         ram_memory = resources.ram;
+        disk_size = resources.storage;
     }
 
     private void set_domain_os () {
@@ -125,17 +126,26 @@ public class Virt.VMCreator: GLib.Object {
         config.add_device (input);
     }
 
+    private int8 dev_index = 0;
     private void add_bootable_disk (string source) {
         var disk = new GVirConfig.DomainDisk ();
         disk.set_type (GVirConfig.DomainDiskType.FILE);
         disk.set_source (source);
         disk.set_target_bus (GVirConfig.DomainDiskBus.SATA);
-        disk.set_target_dev ("vda");
+
+        var dev_letter_str = ((char) (dev_index + 97)).to_string ();
+        disk.set_target_dev ("vd" + dev_letter_str);
+        dev_index++;
 
         config.add_device (disk);
     }
 
-    private void add_disk (string path) {
+    private void add_disk (string source_media_path) {
+        string path = source_media_path;
+        if (source_media.is_installer_media) {
+            path = Boxes.Application.controller.libvirt_broker.get_storage_pool_path (domain_name);
+        }
+
         var disk = new GVirConfig.DomainDisk ();
         disk.set_type (GVirConfig.DomainDiskType.FILE);
         disk.set_guest_device_type (GVirConfig.DomainDiskGuestDeviceType.DISK);
@@ -150,7 +160,9 @@ public class Virt.VMCreator: GLib.Object {
 
         // virtio
         disk.set_target_bus (GVirConfig.DomainDiskBus.SATA); // q35 machine type
-        disk.set_target_dev ("sda");
+        var dev_letter_str = ((char) (dev_index + 97)).to_string ();
+        disk.set_target_dev ("sd" + dev_letter_str);
+        dev_index++;
 
         config.add_device (disk);
     }

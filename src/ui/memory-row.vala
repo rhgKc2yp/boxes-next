@@ -24,7 +24,7 @@
 [GtkTemplate (ui = "/org/gnome/Boxes/memory-row.ui")]
 public class Boxes.MemoryRow : Adw.ActionRow {
     [GtkChild]
-    private unowned Gtk.SpinButton spin_button;
+    protected unowned Gtk.SpinButton spin_button;
 
     public double value { get; set; }
 
@@ -78,12 +78,27 @@ public class Boxes.MemoryRow : Adw.ActionRow {
 
 public class Boxes.RamRow : Boxes.MemoryRow {
     construct {
-        GVir.NodeInfo host = Application.controller.get_host_resources ();
+        Virt.Resources host = Application.controller.libvirt_broker.get_host_resources ();
 
         uint64 max_ram = host.memory * Osinfo.KIBIBYTES;
         uint64 min_ram = 64 * Osinfo.MEBIBYTES;
         set_range (min_ram, max_ram);
 
         title = "RAM Memory"; // FIXME: make translatable
+    }
+}
+
+public class Boxes.DiskRow : Boxes.MemoryRow {
+    construct {
+        Virt.Resources host = Application.controller.libvirt_broker.get_host_resources ();
+
+        uint64 available_disk_space = host.available_disk_space;
+        Gtk.Adjustment adjustment = spin_button.get_adjustment ();
+
+        adjustment.step_increment = (int64)Osinfo.GIBIBYTES;
+        adjustment.page_increment = (int64)Osinfo.GIBIBYTES * 10;
+        set_range (0, available_disk_space);
+
+        title = "Disk Size"; // FIXME: make translatable
     }
 }

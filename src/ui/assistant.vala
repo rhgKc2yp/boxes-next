@@ -34,6 +34,8 @@ public class Boxes.Assistant : Adw.NavigationPage {
 
     [GtkChild]
     private unowned Boxes.RamRow ram_row;
+    [GtkChild]
+    private unowned Boxes.DiskRow disk_row;
 
     [GtkChild]
     private unowned Boxes.OsRow os_row;
@@ -58,6 +60,8 @@ public class Boxes.Assistant : Adw.NavigationPage {
 
         vm_creator.bind_property ("ram-memory", ram_row, "value",
                                   GLib.BindingFlags.BIDIRECTIONAL | GLib.BindingFlags.SYNC_CREATE);
+        vm_creator.bind_property ("disk-size", disk_row, "value",
+                                  GLib.BindingFlags.BIDIRECTIONAL | GLib.BindingFlags.SYNC_CREATE);
 
         os_row.os = vm_creator.os;
     }
@@ -72,6 +76,7 @@ public class Boxes.Assistant : Adw.NavigationPage {
 
     public void select_os (Osinfo.Os os) {
         vm_creator.os = os_row.os = os;
+        vm_creator.title = os.get_name ();
         vm_creator.load_recommended_resources ();
     }
 }

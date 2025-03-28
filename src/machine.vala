@@ -159,10 +159,22 @@ public class Virt.Machine: GLib.Object {
 
     public signal void deleted ();
     public async void delete () throws GLib.Error {
+        try {
+            if (is_running)
+                domain.stop (0);
+        } catch (GLib.Error error) {
+            /* No warning cause this can easily fail for legitimate reasons (already stopped, for example) */
+            debug (error.message);
+        }
+
+        yield Boxes.Application.controller.libvirt_broker.delete_storage_volume (name);
+
         domain.delete (GVir.DomainDeleteFlags.SAVED_STATE |
                        GVir.DomainDeleteFlags.SNAPSHOTS_METADATA |
                        GVir.DomainDeleteFlags.REMOVE_NVRAM);
+
         deleted ();
+        base.dispose ();
     }
 
     public void force_shutdown () {
