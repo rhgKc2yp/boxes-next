@@ -17,7 +17,7 @@
             </child>
             <child type="end">
               <object class="GtkButton">
-                <property name="icon-name">emblem-system-symbolic</property>
+                <property name="icon-name">view-more-symbolic</property>
                 <property name="action-name">display.open-machine-preferences</property>
               </object>
             </child>
