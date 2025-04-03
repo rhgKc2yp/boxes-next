@@ -389,7 +389,7 @@
             "sources" : [
                 {
                     "type" : "git",
-                    "url" : "file:///var/home/feborges/Projects/gnome-boxes-ng"
+                    "url" : "https://gitlab.gnome.org/felipeborges/boxes.git"
                 }
             ]
         }
