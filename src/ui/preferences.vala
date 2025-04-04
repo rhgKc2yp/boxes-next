@@ -41,6 +41,8 @@ public class Boxes.Preferences : Adw.NavigationPage {
 
     [GtkChild]
     private unowned Boxes.RamRow ram_row;
+    [GtkChild]
+    private unowned Boxes.DiskRow disk_row;
 
     [GtkChild]
     private unowned Adw.AlertDialog delete_machine_dialog;
@@ -53,6 +55,8 @@ public class Boxes.Preferences : Adw.NavigationPage {
         title = machine.title;
 
         machine.bind_property ("ram_memory", ram_row, "value",
+                               GLib.BindingFlags.BIDIRECTIONAL | GLib.BindingFlags.SYNC_CREATE);
+        machine.bind_property ("disk_size", disk_row, "value",
                                GLib.BindingFlags.BIDIRECTIONAL | GLib.BindingFlags.SYNC_CREATE);
 
         machine.bind_property ("is-running", force_shutdown_button, "visible",

@@ -96,6 +96,16 @@ public class Virt.Machine: GLib.Object {
         }
     }
 
+    public double disk_size {
+        get {
+            return config.get_disk_size ();
+        }
+
+        set {
+            config.set_disk_size ((uint64)value);
+        }
+    }
+
     public signal void stopped ();
 
     public Machine (GVir.Domain domain) {

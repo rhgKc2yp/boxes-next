@@ -120,6 +120,9 @@
                         <child>
                           <object class="BoxesRamRow" id="ram_row"/>
                         </child>
+                        <child>
+                          <object class="BoxesDiskRow" id="disk_row"/>
+                        </child>
                       </object>
                     </child>
                   </object>

@@ -165,6 +165,14 @@ public class Virt.Broker: GLib.Object {
         return resources;
     }
 
+    public GVir.StorageVol? get_storage_volume (string domain_name) {
+        GVir.StoragePool? pool = get_storage_pool ();
+        if (pool == null)
+            return null;
+
+        return pool.get_volume (domain_name);
+    }
+
     public string get_storage_pool_path (string? filename = null) {
         return Path.build_filename (Environment.get_user_data_dir (), "gnome-boxes",
                                     "images", filename);
