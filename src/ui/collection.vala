@@ -43,8 +43,8 @@ public class Boxes.Collection : Adw.NavigationPage {
 
         GLib.File? file = null;
         try {
-            file = yield chooser.open (Application.controller.active_window,
-                                       Application.controller.cancellable);
+            file = yield chooser.open (Boxes.app.active_window,
+                                       Boxes.app.cancellable);
         } catch (GLib.FileError error) {
             critical ("Failed to create virtual machine: %s", error.message);
             return;
@@ -53,7 +53,7 @@ public class Boxes.Collection : Adw.NavigationPage {
             return;
         }
 
-        var window = Application.controller.active_window as Boxes.Window;
+        var window = Boxes.app.active_window as Boxes.Window;
         window.show_assistant (file);
     }
 

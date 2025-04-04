@@ -144,7 +144,7 @@ public class Virt.VMCreator: GLib.Object {
     private void add_disk (string source_media_path) {
         string path = source_media_path;
         if (source_media.is_installer_media) {
-            path = Boxes.Application.controller.libvirt_broker.get_storage_pool_path (domain_name);
+            path = Boxes.libvirt_broker.get_storage_pool_path (domain_name);
         }
 
         var disk = new GVirConfig.DomainDisk ();

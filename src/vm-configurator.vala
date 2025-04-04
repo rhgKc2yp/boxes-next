@@ -77,7 +77,7 @@ public class Virt.VMConfigurator: GLib.Object {
 
     public double get_disk_size () {
         try {
-            GVir.StorageVol? volume = Boxes.Application.controller.libvirt_broker.get_storage_volume (domain.get_name ());
+            GVir.StorageVol? volume = Boxes.libvirt_broker.get_storage_volume (domain.get_name ());
             if (volume == null)
                 return 0;
 
@@ -93,7 +93,7 @@ public class Virt.VMConfigurator: GLib.Object {
 
     public void set_disk_size (uint64 disk_size) {
         try {
-            GVir.StorageVol? volume = Boxes.Application.controller.libvirt_broker.get_storage_volume (domain.get_name ());
+            GVir.StorageVol? volume = Boxes.libvirt_broker.get_storage_volume (domain.get_name ());
             if (volume == null)
                 return;
 

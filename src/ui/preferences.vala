@@ -89,7 +89,7 @@ public class Boxes.Preferences : Adw.NavigationPage {
 
     [GtkCallback]
     private async void open_in_new_window () {
-        Boxes.Window new_window = new Boxes.Window (Application.controller);
+        Boxes.Window new_window = new Boxes.Window (Boxes.app);
 
         new_window.present ();
         yield new_window.connect_to_display (machine, false);

@@ -21,18 +21,19 @@
 using Config;
 using GVir;
 
+namespace Boxes {
+    Boxes.Application? app;
+    Virt.Broker? libvirt_broker;
+}
+
 public class Boxes.Application : Adw.Application {
-    public static Boxes.Application controller;
-
-    public Virt.Broker libvirt_broker { get; private set; }
-
     public GLib.Cancellable cancellable = new GLib.Cancellable ();
 
     public Application () {
         Object (application_id: Config.APPLICATION_ID, flags: ApplicationFlags.DEFAULT_FLAGS |
                                                               ApplicationFlags.HANDLES_COMMAND_LINE);
 
-        controller = this;
+        Boxes.app = this;
     }
 
     construct {

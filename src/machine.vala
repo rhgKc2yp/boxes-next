@@ -177,7 +177,7 @@ public class Virt.Machine: GLib.Object {
             debug (error.message);
         }
 
-        yield Boxes.Application.controller.libvirt_broker.delete_storage_volume (name);
+        yield Boxes.libvirt_broker.delete_storage_volume (name);
 
         domain.delete (GVir.DomainDeleteFlags.SAVED_STATE |
                        GVir.DomainDeleteFlags.SNAPSHOTS_METADATA |

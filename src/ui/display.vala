@@ -67,7 +67,7 @@ public class Boxes.Display : Adw.NavigationPage {
     }
 
     private void open_machine_preferences (Gtk.Widget widget, GLib.Variant? parameter) {
-        var window = Application.controller.active_window as Boxes.Window;
+        var window = Boxes.app.active_window as Boxes.Window;
         window.open_machine_preferences (this as Gtk.Widget, machine.variant_name);
     }
 

@@ -99,7 +99,7 @@ public class Virt.SourceMedia: GLib.Object {
     public Osinfo.Os? get_os () {
         Osinfo.Os? os = null;
         try {
-            Osinfo.Db db = Boxes.Application.controller.get_osinfo_db ();
+            Osinfo.Db db = Boxes.app.get_osinfo_db ();
 
             if (is_installer_media) {
                 Osinfo.Media media = Osinfo.Media.create_from_location (file.get_path (), null);

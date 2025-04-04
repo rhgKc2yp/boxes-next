@@ -78,7 +78,7 @@ public class Boxes.MemoryRow : Adw.ActionRow {
 
 public class Boxes.RamRow : Boxes.MemoryRow {
     construct {
-        Virt.Resources host = Application.controller.libvirt_broker.get_host_resources ();
+        Virt.Resources host = Boxes.libvirt_broker.get_host_resources ();
 
         uint64 max_ram = host.memory * Osinfo.KIBIBYTES;
         uint64 min_ram = 64 * Osinfo.MEBIBYTES;
@@ -90,7 +90,7 @@ public class Boxes.RamRow : Boxes.MemoryRow {
 
 public class Boxes.DiskRow : Boxes.MemoryRow {
     construct {
-        Virt.Resources host = Application.controller.libvirt_broker.get_host_resources ();
+        Virt.Resources host = Boxes.libvirt_broker.get_host_resources ();
 
         uint64 available_disk_space = host.available_disk_space;
         Gtk.Adjustment adjustment = spin_button.get_adjustment ();

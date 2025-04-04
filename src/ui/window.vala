@@ -124,7 +124,7 @@ public class Boxes.Window : Adw.ApplicationWindow {
 
     public void open_machine_preferences (Gtk.Widget widget, GLib.Variant parameter) {
         var domain_name = parameter.get_string ();
-        Virt.Machine machine = Application.controller.get_machine_by_name (domain_name);
+        Virt.Machine machine = Boxes.app.get_machine_by_name (domain_name);
         Adw.NavigationPage preferences_page = new Boxes.Preferences (machine);
         navigation.push (preferences_page);
 
