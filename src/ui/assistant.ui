@@ -23,7 +23,6 @@
                 <property name="title" translatable="yes">Operating System</property>
                 <child>
                   <object class="BoxesOsRow" id="os_row">
-                    <property name="icon-name">media-optical-cd-audio</property>
                     <property name="action-name">navigation.push</property>
                     <property name="action-target">'os-selection-page'</property>
                     <child type="suffix">

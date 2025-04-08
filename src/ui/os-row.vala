@@ -21,13 +21,21 @@
  * SPDX-License-Identifier: GPL-3.0-or-later
  */
 
+[GtkTemplate (ui = "/org/gnome/Boxes/os-row.ui")]
 public class Boxes.OsRow : Adw.ActionRow {
     public Osinfo.Os os { get; set; }
+
+    [GtkChild]
+    private unowned Gtk.Image logo;
 
     construct {
         activatable = true;
         notify["os"].connect (() => {
            title = os.name;
+           logo.resource = "/org/gnome/Boxes/%s.svg".printf (os.distro);
+           if (logo.resource == null)
+               logo.icon_name = "media-optical-symbolic";
         });
+
     }
 }

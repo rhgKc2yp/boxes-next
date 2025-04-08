@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<interface>
+  <template class="BoxesOsRow" parent="AdwActionRow">
+    <child type="prefix">
+      <object class="GtkImage" id="logo">
+        <property name="icon-size">large</property>
+      </object>
+    </child>
+  </template>
+</interface>
