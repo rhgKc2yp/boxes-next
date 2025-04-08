@@ -124,17 +124,14 @@ public class Virt.Broker: GLib.Object {
     }
 
     private string get_vm_name () {
-        var escaped_title = current_vm_creation.title.replace (" ", "-");
-        Virt.Machine? machine = get_machine_by_name (escaped_title);
-        if (machine == null)
-            return escaped_title;
+        string base_name = current_vm_creation.title.replace (" ", "-");
+        string domain_name = base_name;
 
-        string osinfo_short_id = current_vm_creation.os.get_short_id ();
-        machine = get_machine_by_name (osinfo_short_id);
-        if (machine == null)
-            return osinfo_short_id;
+        for (int i = 2; get_machine_by_name (domain_name) != null; i++) {
+            domain_name = "%s-%d".printf (base_name, i);
+        }
 
-        return "boxes-unknown"; // FIXME: disambiguate names
+        return domain_name;
     }
 
     private delegate void MachineForeachFunc (Virt.Machine machine, uint position);
