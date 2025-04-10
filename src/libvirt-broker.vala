@@ -239,10 +239,24 @@ public class Virt.Broker: GLib.Object {
     }
 
     private async void ensure_storage_pool () throws GLib.Error {
-        GVir.StoragePool pool = get_storage_pool ();
+        GVir.StoragePool? pool = get_storage_pool ();
+        if (pool == null) {
+            try {
+                pool = yield create_storage_pool ();
+            } catch (GLib.Error error) {
+                warning ("Failed to create storage pool: %s", error.message);
 
-        if (pool.get_info ().state == GVir.StoragePoolState.INACTIVE)
-            yield pool.start_async (0, null);
+                return;
+            }
+        }
+
+        try {
+            if (pool.get_info ().state == GVir.StoragePoolState.INACTIVE)
+                yield pool.start_async (0, null);
+        } catch (GLib.Error error) {
+            warning ("Failed to get storage pool info: %s", error.message);
+        }
+
         yield pool.refresh_async (null);
         pool.set_autostart (true);
     }
