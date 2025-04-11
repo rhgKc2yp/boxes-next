@@ -46,14 +46,6 @@ public class Boxes.Application : Adw.Application {
         this.set_accels_for_action ("app.quit", {"<primary>q"});
     }
 
-    public async void create_vm (Virt.VMCreator vm_creator) {
-        try {
-            yield libvirt_broker.create_vm (vm_creator);
-        } catch (GLib.Error error) {
-            show_error ("Failed to create VM", error.message);
-        }
-    }
-
     public override void activate () {
         base.activate ();
         var win = this.active_window;

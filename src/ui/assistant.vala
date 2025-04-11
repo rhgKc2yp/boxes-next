@@ -69,9 +69,14 @@ public class Boxes.Assistant : Adw.NavigationPage {
     [GtkCallback]
     private async void create () {
         vm_creator.use_uefi = firmware_toggle_group.get_active_name () == "uefi";
-        yield Boxes.app.create_vm (vm_creator);
-
         create_button.visible = sensitive = false;
+
+        try {
+            yield Boxes.libvirt_broker.create_vm (vm_creator);
+        } catch (GLib.Error error) {
+            warning ("Failed to create virtual machine: %s", error.message);
+            create_button.visible = sensitive = true;
+        }
     }
 
     public void select_os (Osinfo.Os os) {
