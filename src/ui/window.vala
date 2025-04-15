@@ -113,7 +113,15 @@ public class Boxes.Window : Adw.ApplicationWindow {
     }
 
     public void show_assistant (GLib.File file) {
-        var assistant_page = new Boxes.Assistant (file);
+        var source_media = new Virt.SourceMedia (file);
+        if (!source_media.is_supported) {
+            navigation.push (new Boxes.ErrorPage () {
+               title = "File type not supported", // FIXME: make translatable
+            });
+            return;
+        }
+
+        var assistant_page = new Boxes.Assistant (source_media);
         navigation.push (assistant_page);
 
         os_selection_page.os_selected.connect ((os) => {

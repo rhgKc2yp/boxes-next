@@ -46,13 +46,7 @@ public class Boxes.Assistant : Adw.NavigationPage {
     [GtkChild]
     private unowned Adw.ToggleGroup firmware_toggle_group;
 
-    public Assistant (GLib.File file) {
-        var source_media = new Virt.SourceMedia (file);
-        if (!source_media.is_supported) {
-            critical ("File type is not supported: %s", file.get_basename ());
-            return;
-        }
-
+    public Assistant (Virt.SourceMedia source_media) {
         vm_creator = new Virt.VMCreator (source_media);
 
         vm_creator.bind_property ("title", name_row, "text",
