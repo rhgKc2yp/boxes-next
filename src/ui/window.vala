@@ -94,7 +94,6 @@ public class Boxes.Window : Adw.ApplicationWindow {
             var display = new Boxes.Display (machine) {
                 can_pop = is_main_window,
             };
-            display.close.connect (() => { pop_display (is_main_window); });
 
             this.navigation.push (display);
         } catch (Boxes.DisplayError error) {

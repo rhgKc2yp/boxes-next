@@ -74,12 +74,6 @@ public class Boxes.Display : Adw.NavigationPage {
     public override bool grab_focus () {
         return this.mks_display.grab_focus ();
     }
-
-    public signal void close ();
-    [GtkCallback]
-    public void goto_grid_clicked_cb () {
-        close ();
-    }
 }
 
 public errordomain Boxes.DisplayError {
