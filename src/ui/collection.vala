@@ -41,6 +41,13 @@ public class Boxes.Collection : Adw.NavigationPage {
             modal = true,
         };
 
+        var filter = new Gtk.FileFilter ();
+        chooser.set_default_filter (filter);
+        foreach (string mime_type in Boxes.installer_media_content_types)
+            filter.add_mime_type (mime_type);
+        foreach (string mime_type in Boxes.disk_media_content_types)
+            filter.add_mime_type (mime_type);
+
         GLib.File? file = null;
         try {
             file = yield chooser.open (Boxes.app.active_window,

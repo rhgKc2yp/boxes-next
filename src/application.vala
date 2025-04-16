@@ -24,6 +24,14 @@ using GVir;
 namespace Boxes {
     Boxes.Application? app;
     Virt.Broker? libvirt_broker;
+
+    const string[] installer_media_content_types = {
+        "application/x-cd-image",
+    };
+    const string[] disk_media_content_types = {
+        "application/x-qemu-disk",
+        "application/x-raw-disk-image",
+    };
 }
 
 public class Boxes.Application : Adw.Application {

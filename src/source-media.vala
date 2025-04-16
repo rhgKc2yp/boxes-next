@@ -29,16 +29,9 @@
  *
  * See also [[https://libvirt.org/storage.html]]
  */
+
 public class Virt.SourceMedia: GLib.Object {
     private GLib.File file;
-
-    private const string[] installer_media_content_types = {
-        "application/x-cd-image",
-    };
-    private const string[] disk_media_content_types = {
-        "application/x-qemu-disk",
-        "application/x-raw-disk-image",
-    };
 
     public bool is_supported {
         get {
@@ -78,7 +71,7 @@ public class Virt.SourceMedia: GLib.Object {
     }
 
     private bool media_matches_content_type (bool installed) {
-        var content_types = installed ? installer_media_content_types : disk_media_content_types;
+        var content_types = installed ? Boxes.installer_media_content_types : Boxes.disk_media_content_types;
         foreach (var content_type in content_types) {
             try {
                 FileInfo info = file.query_info ("standard::content-type,standard::fast-content-type", 0);
