@@ -128,10 +128,8 @@ public class Boxes.Window : Adw.ApplicationWindow {
     }
 
     public void open_machine_properties (Virt.Machine machine) {
-        Adw.NavigationPage properties_page = new Boxes.Properties (machine);
-        navigation.push (properties_page);
-
-        machine.deleted.connect (() => navigation.pop_to_page (collection));
+        Adw.Dialog properties_dialog = new Boxes.Properties (machine);
+        properties_dialog.present (Boxes.app.active_window);
     }
 
     private void show_console () {

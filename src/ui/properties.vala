@@ -26,7 +26,7 @@
  *
  */
 [GtkTemplate (ui = "/org/gnome/Boxes/properties.ui")]
-public class Boxes.Properties : Adw.NavigationPage {
+public class Boxes.Properties : Adw.Dialog {
     private Virt.Machine machine;
 
     [GtkChild]

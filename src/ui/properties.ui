@@ -1,7 +1,8 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <interface>
-  <template class="BoxesProperties" parent="AdwNavigationPage">
-    <property name="title" translatable="yes">Preferences</property>
+  <template class="BoxesProperties" parent="AdwDialog">
+    <property name="title" translatable="yes">Properties</property>
+    <property name="content-width">360</property>
     <child>
       <object class="AdwToolbarView">
         <child type="top">
