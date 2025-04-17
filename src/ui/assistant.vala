@@ -26,8 +26,11 @@
  *
  */
 [GtkTemplate (ui = "/org/gnome/Boxes/assistant.ui")]
-public class Boxes.Assistant : Adw.NavigationPage {
+public class Boxes.Assistant : Adw.Dialog {
     private Virt.VMCreator vm_creator;
+
+    [GtkChild]
+    private unowned Adw.NavigationView navigation;
 
     [GtkChild]
     private unowned Adw.EntryRow name_row;
@@ -71,11 +74,16 @@ public class Boxes.Assistant : Adw.NavigationPage {
             warning ("Failed to create virtual machine: %s", error.message);
             create_button.visible = sensitive = true;
         }
+
+        close ();
     }
 
-    public void select_os (Osinfo.Os os) {
+    [GtkCallback]
+    private void on_os_selected (Osinfo.Os os) {
         vm_creator.os = os_row.os = os;
         vm_creator.title = os.get_name ();
         vm_creator.load_recommended_resources ();
+
+        navigation.pop ();
     }
 }

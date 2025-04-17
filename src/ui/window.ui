@@ -30,11 +30,6 @@
               </object>
             </child>
             <child>
-              <object class="BoxesOsSelectionPage" id="os_selection_page">
-                <property name="tag">os-selection-page</property>
-              </object>
-            </child>
-            <child>
               <object class="BoxesConsolePage" id="console_page">
                 <property name="tag">console-page</property>
               </object>

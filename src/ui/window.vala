@@ -25,8 +25,6 @@ public class Boxes.Window : Adw.ApplicationWindow {
     public Boxes.Collection collection;
 
     [GtkChild]
-    private unowned Boxes.OsSelectionPage os_selection_page;
-    [GtkChild]
     private unowned Boxes.ConsolePage console_page;
 
     public Window (Gtk.Application app) {
@@ -118,13 +116,8 @@ public class Boxes.Window : Adw.ApplicationWindow {
             return;
         }
 
-        var assistant_page = new Boxes.Assistant (source_media);
-        navigation.push (assistant_page);
-
-        os_selection_page.os_selected.connect ((os) => {
-            assistant_page.select_os (os);
-            navigation.pop ();
-        });
+        Adw.Dialog assistant_dialog = new Boxes.Assistant (source_media);
+        assistant_dialog.present (Boxes.main_window);
     }
 
     public void open_machine_properties (Virt.Machine machine) {

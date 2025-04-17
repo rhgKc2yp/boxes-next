@@ -21,6 +21,7 @@
 int main (string[] args) {
     typeof (Boxes.GlobalMenu).ensure ();
     typeof (Boxes.MachineActionsMenu).ensure ();
+    typeof (Boxes.OsSelectionPage).ensure ();
 
     var app = new Boxes.Application ();
     return app.run (args);
