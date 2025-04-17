@@ -31,6 +31,8 @@ public class Boxes.Collection : Adw.NavigationPage {
     private unowned Gtk.NoSelection selection;
     [GtkChild]
     private unowned Gtk.Stack stack;
+    [GtkChild]
+    private unowned Boxes.GlobalMenu global_menu;
 
     public Virt.Machine selected_item { get; set; }
 
@@ -97,4 +99,8 @@ public class Boxes.Collection : Adw.NavigationPage {
         var model = selection.get_model ();
         return model.get_item (position) as Virt.Machine;
     }
+}
+
+[GtkTemplate (ui = "/org/gnome/Boxes/global-menu.ui")]
+public class Boxes.GlobalMenu : Adw.Bin {
 }
