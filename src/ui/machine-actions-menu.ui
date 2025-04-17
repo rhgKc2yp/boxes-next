@@ -4,11 +4,15 @@
     <property name="child">
       <object class="GtkMenuButton">
         <property name="valign">center</property>
-        <property name="icon-name">document-properties-symbolic</property>
         <property name="tooltip-text" translatable="yes">Options</property>
         <property name="popover">
           <object class="GtkPopoverMenu">
             <property name="menu-model">machine-actions-menu</property>
+          </object>
+        </property>
+        <property name="child">
+          <object class="GtkImage">
+            <property name="resource">/org/gnome/Boxes/sliders-horizontal-symbolic.svg</property>
           </object>
         </property>
         <style>
