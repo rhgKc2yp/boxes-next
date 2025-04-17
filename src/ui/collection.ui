@@ -11,7 +11,7 @@
             <property name="show-back-button">False</property>
             <child type="start">
               <object class="GtkButton">
-                <property name="icon-name">list-add-symbolic</property>
+                <property name="icon-name">document-new-symbolic</property>
                 <signal name="clicked" handler="on_add_button_clicked"/>
               </object>
             </child>
