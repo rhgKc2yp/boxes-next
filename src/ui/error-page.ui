@@ -6,7 +6,11 @@
     <child>
       <object class="AdwToolbarView">
         <child type="top">
-          <object class="AdwHeaderBar" id="headerbar"/>
+          <object class="AdwHeaderBar" id="headerbar">
+            <child type="end">
+              <object class="BoxesGlobalMenu"/>
+            </child>
+          </object>
         </child>
 
         <property name="content">
