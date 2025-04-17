@@ -11,10 +11,7 @@
               <object class="BoxesGlobalMenu"/>
             </child>
             <child type="end">
-              <object class="GtkButton">
-                <property name="icon-name">view-more-symbolic</property>
-                <property name="action-name">display.open-machine-preferences</property>
-              </object>
+              <object class="BoxesMachineActionsMenu" id="machine_actions_menu"/>
             </child>
           </object>
         </child>

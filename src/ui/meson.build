@@ -4,6 +4,7 @@ sources += files(
   'console-page.vala',
   'display.vala',
   'error-page.vala',
+  'machine-actions-menu.vala',
   'memory-row.vala',
   'os-row.vala',
   'os-selection-page.vala',

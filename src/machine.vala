@@ -77,15 +77,6 @@ public class Virt.Machine: GLib.Object {
         }
     }
 
-    private GLib.Variant _variant_name;
-    public GLib.Variant variant_name {
-        get {
-            _variant_name = new GLib.Variant ("s", name);
-
-            return _variant_name;
-        }
-    }
-
     public double ram_memory {
         get {
             return config.get_ram () * Osinfo.KIBIBYTES;

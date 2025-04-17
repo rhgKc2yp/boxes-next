@@ -62,15 +62,9 @@
         </child>
 
         <child>
-          <object class="GtkButton">
-            <property name="icon-name">emblem-system-symbolic</property>
-            <property name="valign">center</property>
-            <property name="action-name">window.open-machine-preferences</property>
-            <property name="tooltip-text" translatable="yes">Machine Preferences</property>
-            <binding name="action-target">
-              <lookup name="variant-name" type="VirtMachine">
-                <lookup name="item">GtkListItem</lookup>
-              </lookup>
+          <object class="BoxesMachineActionsMenu">
+            <binding name="machine">
+              <lookup name="item">GtkListItem</lookup>
             </binding>
           </object>
         </child>

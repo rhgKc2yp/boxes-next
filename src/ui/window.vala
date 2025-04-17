@@ -45,8 +45,6 @@ public class Boxes.Window : Adw.ApplicationWindow {
                                                    css_provider,
                                                    Gtk.STYLE_PROVIDER_PRIORITY_APPLICATION);
 
-        install_action ("window.open-machine-preferences", "s",
-                        (Gtk.WidgetActionActivateFunc) open_machine_preferences);
         install_action ("window.show-console", null,
                 (Gtk.WidgetActionActivateFunc) show_console);
     }
@@ -129,9 +127,7 @@ public class Boxes.Window : Adw.ApplicationWindow {
         });
     }
 
-    public void open_machine_preferences (Gtk.Widget widget, GLib.Variant parameter) {
-        var domain_name = parameter.get_string ();
-        Virt.Machine machine = Boxes.libvirt_broker.get_machine_by_name (domain_name);
+    public void open_machine_preferences (Virt.Machine machine) {
         Adw.NavigationPage preferences_page = new Boxes.Preferences (machine);
         navigation.push (preferences_page);
 

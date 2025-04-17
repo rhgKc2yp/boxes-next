@@ -30,6 +30,8 @@ using Mks;
 public class Boxes.Display : Adw.NavigationPage {
     [GtkChild]
     private unowned Mks.Display mks_display;
+    [GtkChild]
+    private unowned Boxes.MachineActionsMenu machine_actions_menu;
 
     private Mks.Screen screen;
     private Mks.Session session;
@@ -37,11 +39,6 @@ public class Boxes.Display : Adw.NavigationPage {
     private Virt.Machine machine;
 
     public Display (Virt.Machine machine) throws Boxes.DisplayError {
-        install_action ("display.force-shutdown", null,
-                        (Gtk.WidgetActionActivateFunc)force_shutdown);
-        install_action ("display.open-machine-preferences", null,
-                        (Gtk.WidgetActionActivateFunc)open_machine_preferences);
-
         this.machine = machine;
         machine.bind_property ("title", this, "title", GLib.BindingFlags.DEFAULT);
         title = machine.title ?? title;
@@ -60,15 +57,8 @@ public class Boxes.Display : Adw.NavigationPage {
         } catch (GLib.Error error) {
             throw new Boxes.DisplayError.MKS_SESSION (error.message);
         }
-    }
 
-    private void force_shutdown (Gtk.Widget widget, GLib.Variant? parameter) {
-        this.machine.force_shutdown ();
-    }
-
-    private void open_machine_preferences (Gtk.Widget widget, GLib.Variant? parameter) {
-        var window = Boxes.app.active_window as Boxes.Window;
-        window.open_machine_preferences (this as Gtk.Widget, machine.variant_name);
+        machine_actions_menu.machine = machine;
     }
 
     public override bool grab_focus () {

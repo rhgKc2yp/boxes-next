@@ -30,22 +30,12 @@ public class Boxes.Preferences : Adw.NavigationPage {
     private Virt.Machine machine;
 
     [GtkChild]
-    private unowned Gtk.Label machine_state_label;
-    [GtkChild]
-    private unowned Adw.ButtonRow force_shutdown_button;
-    [GtkChild]
-    private unowned Adw.ButtonRow start_machine_button;
-
-    [GtkChild]
     private unowned Adw.EntryRow name_row;
 
     [GtkChild]
     private unowned Boxes.RamRow ram_row;
     [GtkChild]
     private unowned Boxes.DiskRow disk_row;
-
-    [GtkChild]
-    private unowned Adw.AlertDialog delete_machine_dialog;
 
     public Preferences (Virt.Machine machine) {
         this.machine = machine;
@@ -58,40 +48,5 @@ public class Boxes.Preferences : Adw.NavigationPage {
                                GLib.BindingFlags.BIDIRECTIONAL | GLib.BindingFlags.SYNC_CREATE);
         machine.bind_property ("disk_size", disk_row, "value",
                                GLib.BindingFlags.BIDIRECTIONAL | GLib.BindingFlags.SYNC_CREATE);
-
-        machine.bind_property ("is-running", force_shutdown_button, "visible",
-                               GLib.BindingFlags.SYNC_CREATE | GLib.BindingFlags.DEFAULT);
-        machine.bind_property ("is-running", start_machine_button, "visible",
-                               GLib.BindingFlags.SYNC_CREATE | GLib.BindingFlags.INVERT_BOOLEAN);
-        machine.bind_property ("state", machine_state_label, "label",
-                               GLib.BindingFlags.SYNC_CREATE | GLib.BindingFlags.DEFAULT);
-    }
-
-    [GtkCallback]
-    private void force_shutdown () {
-        machine.force_shutdown ();
-    }
-
-    [GtkCallback]
-    private async void start_machine () {
-        yield machine.start ();
-    }
-
-    [GtkCallback]
-    private async void on_delete_virtual_machine_response_cb () {
-        try {
-            yield machine.delete ();
-        } catch (GLib.Error error) {
-            warning (error.message);
-            // TODO: show_error page
-        }
-    }
-
-    [GtkCallback]
-    private async void open_in_new_window () {
-        Boxes.Window new_window = new Boxes.Window (Boxes.app);
-
-        new_window.present ();
-        yield new_window.connect_to_display (machine, false);
     }
 }
