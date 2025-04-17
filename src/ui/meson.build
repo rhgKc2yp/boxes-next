@@ -8,7 +8,7 @@ sources += files(
   'memory-row.vala',
   'os-row.vala',
   'os-selection-page.vala',
-  'preferences.vala',
+  'properties.vala',
   'window.vala',
 )
 

@@ -127,9 +127,9 @@ public class Boxes.Window : Adw.ApplicationWindow {
         });
     }
 
-    public void open_machine_preferences (Virt.Machine machine) {
-        Adw.NavigationPage preferences_page = new Boxes.Preferences (machine);
-        navigation.push (preferences_page);
+    public void open_machine_properties (Virt.Machine machine) {
+        Adw.NavigationPage properties_page = new Boxes.Properties (machine);
+        navigation.push (properties_page);
 
         machine.deleted.connect (() => navigation.pop_to_page (collection));
     }

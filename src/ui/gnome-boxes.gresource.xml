@@ -12,7 +12,7 @@
     <file preprocess="xml-stripblanks">memory-row.ui</file>
     <file preprocess="xml-stripblanks">os-row.ui</file>
     <file preprocess="xml-stripblanks">os-selection-page.ui</file>
-    <file preprocess="xml-stripblanks">preferences.ui</file>
+    <file preprocess="xml-stripblanks">properties.ui</file>
     <file preprocess="xml-stripblanks">window.ui</file>
     <file preprocess="xml-stripblanks">gtk/help-overlay.ui</file>
 

@@ -1,4 +1,4 @@
-/* preferences.vala
+/* properties.vala
  *
  * Copyright 2023 Red Hat, Inc
  *
@@ -22,11 +22,11 @@
  */
 
 /**
- * Is the grid page where the list of available virtual machines is displayed
+ * This is the dialog where the virtual machine properties can be configured.
  *
  */
-[GtkTemplate (ui = "/org/gnome/Boxes/preferences.ui")]
-public class Boxes.Preferences : Adw.NavigationPage {
+[GtkTemplate (ui = "/org/gnome/Boxes/properties.ui")]
+public class Boxes.Properties : Adw.NavigationPage {
     private Virt.Machine machine;
 
     [GtkChild]
@@ -37,7 +37,7 @@ public class Boxes.Preferences : Adw.NavigationPage {
     [GtkChild]
     private unowned Boxes.DiskRow disk_row;
 
-    public Preferences (Virt.Machine machine) {
+    public Properties (Virt.Machine machine) {
         this.machine = machine;
 
         machine.bind_property ("title", name_row, "text", GLib.BindingFlags.BIDIRECTIONAL | GLib.BindingFlags.SYNC_CREATE);

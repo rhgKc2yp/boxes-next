@@ -51,7 +51,7 @@ public class Boxes.MachineActionsMenu : Adw.Bin {
     }
 
     private void open_properties () {
-        Boxes.main_window.open_machine_preferences (machine);
+        Boxes.main_window.open_machine_properties (machine);
     }
 
     private void delete_machine () {

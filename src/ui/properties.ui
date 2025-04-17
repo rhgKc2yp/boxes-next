@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <interface>
-  <template class="BoxesPreferences" parent="AdwNavigationPage">
+  <template class="BoxesProperties" parent="AdwNavigationPage">
     <property name="title" translatable="yes">Preferences</property>
     <child>
       <object class="AdwToolbarView">
