@@ -19,6 +19,7 @@
  */
 
 int main (string[] args) {
+    typeof (Boxes.GlobalMenu).ensure ();
     typeof (Boxes.MachineActionsMenu).ensure ();
 
     var app = new Boxes.Application ();

@@ -31,8 +31,6 @@ public class Boxes.Collection : Adw.NavigationPage {
     private unowned Gtk.NoSelection selection;
     [GtkChild]
     private unowned Gtk.Stack stack;
-    [GtkChild]
-    private unowned Boxes.GlobalMenu global_menu;
 
     public Virt.Machine selected_item { get; set; }
 
