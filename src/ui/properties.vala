@@ -40,6 +40,7 @@ public class Boxes.Properties : Adw.Dialog {
     public Properties (Virt.Machine machine) {
         this.machine = machine;
 
+        machine.bind_property ("title", this, "title", GLib.BindingFlags.DEFAULT | GLib.BindingFlags.SYNC_CREATE);
         machine.bind_property ("title", name_row, "text", GLib.BindingFlags.BIDIRECTIONAL | GLib.BindingFlags.SYNC_CREATE);
 
         title = machine.title;
