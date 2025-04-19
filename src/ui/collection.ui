@@ -29,7 +29,7 @@
                     <property name="name">empty-state</property>
                     <property name="child">
                       <object class="AdwStatusPage">
-                        <property name="icon-name">org.gnome.BoxesDevel</property>
+                        <property name="icon-name">org.gnome.BoxesDevel-symbolic</property>
                         <property name="title" translatable="yes">Welcome to Boxes</property>
                         <property name="description" translatable="yes">Use the + button to create your first virtual machine </property>
                       </object>
