@@ -1,0 +1,138 @@
+# Portuguese translations for PACKAGE package.
+# Copyright (C) 2025 THE PACKAGE'S COPYRIGHT HOLDER
+# This file is distributed under the same license as the PACKAGE package.
+# Felipe Borges <felipeborges@gnome.org>, 2025.
+#
+msgid ""
+msgstr ""
+"Project-Id-Version: PACKAGE VERSION\n"
+"Report-Msgid-Bugs-To: \n"
+"POT-Creation-Date: 2025-04-19 12:29+0200\n"
+"PO-Revision-Date: 2025-04-19 12:30+0200\n"
+"Last-Translator: Felipe Borges <felipeborges@gnome.org>\n"
+"Language-Team: Brazilian Portuguese <ldpbr-translation@lists.sourceforge."
+"net>\n"
+"Language: pt_BR\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=2; plural=(n > 1);\n"
+
+#: src/ui/gtk/help-overlay.ui:11
+msgctxt "shortcut window"
+msgid "General"
+msgstr "Geral"
+
+#: src/ui/gtk/help-overlay.ui:14
+msgctxt "shortcut window"
+msgid "Show Shortcuts"
+msgstr "Mostrar atalhos"
+
+#: src/ui/gtk/help-overlay.ui:20
+msgctxt "shortcut window"
+msgid "Quit"
+msgstr "Sair"
+
+#: src/ui/assistant.ui:4
+msgid "Create a Virtual Machine"
+msgstr "Criar máquina virtual"
+
+#: src/ui/assistant.ui:22
+msgid "Name"
+msgstr "Nome"
+
+#: src/ui/assistant.ui:29
+msgid "Operating System"
+msgstr "Sistema Operacional"
+
+#: src/ui/assistant.ui:45
+msgid "Resources"
+msgstr "Recursos"
+
+#: src/ui/assistant.ui:58
+msgid "Firmware"
+msgstr "Firmware"
+
+#: src/ui/assistant.ui:85
+msgid "Create Virtual Machine"
+msgstr "Criar máquina virtual"
+
+#: src/ui/assistant.ui:103
+msgid "Creating Virtual Machine"
+msgstr "Criando máquina virtual"
+
+#: src/ui/collection.ui:4 src/ui/window.ui:14
+msgid "Boxes"
+msgstr ""
+
+#: src/ui/collection.ui:33
+msgid "Create a New Box"
+msgstr ""
+
+#: src/ui/collection.ui:36
+msgid "New Box"
+msgstr ""
+
+#: src/ui/console-page.ui:4
+msgid "Virtual Machine Console"
+msgstr "Console de máquinas virtual"
+
+#: src/ui/display.ui:5
+msgid "Connecting…"
+msgstr "Conectando…"
+
+#: src/ui/global-menu.ui:19
+msgid "Console"
+msgstr "Console"
+
+#: src/ui/global-menu.ui:25
+msgid "_About Boxes"
+msgstr "Sobre o Boxes"
+
+#: src/ui/machine-actions-menu.ui:7
+msgid "Options"
+msgstr "Opções"
+
+#: src/ui/machine-actions-menu.ui:28
+msgid "Open in _New Window"
+msgstr "Abrir em nova janela"
+
+#: src/ui/machine-actions-menu.ui:32
+msgid "Shut Down"
+msgstr "Desligar"
+
+#: src/ui/machine-actions-menu.ui:36 src/ui/properties.ui:4
+msgid "Properties"
+msgstr "Propriedades"
+
+#: src/ui/machine-actions-menu.ui:42
+msgid "_Delete…"
+msgstr "_Deletar…"
+
+#: src/ui/machine-actions-menu.ui:49
+msgid "Delete Virtual Machine?"
+msgstr "Deletar máquina virtual:"
+
+#: src/ui/machine-actions-menu.ui:50
+msgid "All virtual machine data will be lost."
+msgstr "Todos os dados da máquina virtual serão perdidos."
+
+#: src/ui/machine-actions-menu.ui:55
+msgid "_Cancel"
+msgstr "_Cancelar"
+
+#: src/ui/machine-actions-menu.ui:56
+msgid "_Delete"
+msgstr "_Deletar"
+
+#: src/ui/os-selection-page.ui:4
+msgid "Select Operating System"
+msgstr "Selecione o sistema operacional"
+
+#: src/ui/properties.ui:15
+msgid "_Resources"
+msgstr "_Recursos"
+
+#: src/ui/properties.ui:24
+msgid "_Name"
+msgstr "_Nome"

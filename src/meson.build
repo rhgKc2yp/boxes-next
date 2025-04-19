@@ -17,6 +17,7 @@ add_global_arguments(['-Wall',
                       '-Wno-deprecated-declarations',
                       '-Wno-unused',
                       '-Wno-incompatible-pointer-types',
+                      '-DGETTEXT_PACKAGE="' + meson.project_name() + '"',
                       '-Wno-discarded-qualifiers'],
                      language: 'c')
 
