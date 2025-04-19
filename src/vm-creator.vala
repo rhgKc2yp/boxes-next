@@ -88,6 +88,11 @@ public class Virt.VMCreator: GLib.Object {
 
         add_graphics_device ();
 
+        add_metadata ({
+            "osinfo-os-id", os.get_id (),
+            "installation-state", "installating",
+        });
+
         return config;
 
     }
@@ -184,5 +189,20 @@ public class Virt.VMCreator: GLib.Object {
 
     private void add_graphics_device () {
         config.add_device (new GVirConfig.DomainGraphicsDBus ());
+    }
+
+    private void add_metadata (string[] metadata) {
+        string version_tag = "version-" + Config.VERSION.replace (".", "-");
+        string? xml_string = "<%s>".printf (version_tag);
+        for (int i = 0; i < metadata.length; i += 2) {
+            xml_string += GLib.Markup.printf_escaped ("<%s>%s</%s>", metadata[i], metadata[i+1], metadata[i]);
+        }
+
+        xml_string += "</%s>". printf (version_tag);
+        try {
+            config.set_custom_xml (xml_string, "boxes", "https://gnomeboxes.org/xmlns");
+        } catch (GLib.Error error) {
+            warning ("Failed to store OS metadata: %s", error.message);
+        }
     }
 }
