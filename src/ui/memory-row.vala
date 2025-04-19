@@ -84,7 +84,7 @@ public class Boxes.RamRow : Boxes.MemoryRow {
         uint64 min_ram = 64 * Osinfo.MEBIBYTES;
         set_range (min_ram, max_ram);
 
-        title = "RAM / Memory"; // FIXME: make translatable
+        title = _("RAM / Memory");
     }
 }
 
@@ -99,6 +99,6 @@ public class Boxes.DiskRow : Boxes.MemoryRow {
         adjustment.page_increment = (int64)Osinfo.GIBIBYTES * 10;
         set_range (0, available_disk_space);
 
-        title = "Max Disk Size"; // FIXME: make translatable
+        title = _("Max Disk Size");
     }
 }

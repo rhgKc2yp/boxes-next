@@ -52,7 +52,7 @@ public class Virt.Machine: GLib.Object {
     public Virt.VMConfigurator config;
 
     private GVir.DomainState domain_state { get; private set; default = GVir.DomainState.NONE; }
-    public string state { get; private set; default = "Powered Off"; }
+    public string state { get; private set; default = _("Powered Off"); }
     public bool is_running { get; private set; }
 
     /** The [[https://www.qemu.org/docs/master/interop/dbus-display.html|QEMU DBus Display]] display connection for this VM. */
@@ -194,9 +194,9 @@ public class Virt.Machine: GLib.Object {
 
             is_running = !(domain_state == GVir.DomainState.SHUTOFF || domain_state == GVir.DomainState.NONE);
             if (is_running)
-                state = "Running";
+                state = _("Running");
             else
-                state = "Powered Off";
+                state = _("Powered Off");
 
             debug ("'%s' machine state changed to: %s", name, state);
         } catch (GLib.Error error) {

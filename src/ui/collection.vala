@@ -37,7 +37,7 @@ public class Boxes.Collection : Adw.NavigationPage {
     [GtkCallback]
     private async void on_add_button_clicked () {
         var chooser = new Gtk.FileDialog () {
-            title = "Create Virtual Machine", // FIXME: make translatable
+            title = _("Create Virtual Machine"),
             modal = true,
         };
 

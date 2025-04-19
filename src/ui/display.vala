@@ -45,7 +45,7 @@ public class Boxes.Display : Adw.NavigationPage {
 
         try {
             if (machine.connection == null)
-                throw new Boxes.DisplayError.MKS_SESSION ("No available connection to DBus display"); // FIXME: make translatable
+                throw new Boxes.DisplayError.MKS_SESSION (_("No available connection to DBus display"));
 
             this.session = new Mks.Session.for_connection_sync (machine.connection, null);
             this.screen = this.session.ref_screen ();

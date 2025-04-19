@@ -81,7 +81,7 @@ public class Boxes.Window : Adw.ApplicationWindow {
             yield machine.open_display ();
         } catch (Boxes.MachineError error) {
             navigation.push (new Boxes.ErrorPage () {
-                title = "Failed to open display", // FIXME: make translatable
+                title = _("Failed to Open Display"),
                 description = error.message,
             });
         }
@@ -94,7 +94,7 @@ public class Boxes.Window : Adw.ApplicationWindow {
             this.navigation.push (display);
         } catch (Boxes.DisplayError error) {
             navigation.push (new Boxes.ErrorPage () {
-               title = "Failed to Open Virtual Display", // FIXME: make translatable
+               title = _("Failed to Open Virtual Display"),
                description = error.message,
             });
         }
@@ -111,7 +111,7 @@ public class Boxes.Window : Adw.ApplicationWindow {
         var source_media = new Virt.SourceMedia (file);
         if (!source_media.is_supported) {
             navigation.push (new Boxes.ErrorPage () {
-               title = "File type not supported", // FIXME: make translatable
+               title = _("File type not supported"),
             });
             return;
         }
