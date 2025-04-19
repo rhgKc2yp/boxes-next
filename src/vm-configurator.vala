@@ -171,6 +171,37 @@ public class Virt.VMConfigurator: GLib.Object {
             throw new Boxes.VMConfiguratorError.SPICE_MIGRATION ("Failed to migrate display config from SPICE: %s", error.message);
         }
     }
+
+    public string? get_os_logo () {
+        string? metadata = null;
+        string distro = "generic-os-logo";
+
+        try {
+            GVirConfig.Domain config = domain.get_config (GVir.DomainXMLFlags.INACTIVE);
+            metadata = config.get_custom_xml ("https://gnomeboxes.org/xmlns");
+        } catch (GLib.Error error) {
+            warning ("Failed to get config metadata: %s", error.message);
+        }
+
+        if (metadata != null) {
+            Xml.Doc* doc = Xml.Parser.parse_memory (metadata, metadata.length);
+            Xml.Node *root = doc->get_root_element ();
+
+            for (Xml.Node* child = root->children; child != null; child = child->next) {
+                string name = (string) child->name;
+                string? content = child->get_content ();
+
+                if (name == "osinfo-os-id") {
+                    Osinfo.Db db = Boxes.app.get_osinfo_db ();
+                    Osinfo.Os os = db.get_os (content);
+
+                    distro = os.get_distro () ?? distro;
+                }
+            }
+        }
+
+        return "/org/gnome/Boxes/%s.svg".printf (distro);
+    }
 }
 
 public errordomain Boxes.VMConfiguratorError {

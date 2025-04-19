@@ -51,6 +51,14 @@ public class Virt.Machine: GLib.Object {
     /** This object interfaces with GVirConfig.Domain. */
     public Virt.VMConfigurator config;
 
+    private string? _logo_resource;
+    public string logo {
+        get {
+            _logo_resource = config.get_os_logo ();
+            return _logo_resource;
+        }
+    }
+
     private GVir.DomainState domain_state { get; private set; default = GVir.DomainState.NONE; }
     public string state { get; private set; default = _("Powered Off"); }
     public bool is_running { get; private set; }

@@ -1,6 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <gresources>
   <gresource prefix="/org/gnome/Boxes">
+    <file alias="generic-os-logo.svg" preprocess="xml-stripblanks">../icons/hicolor/symbolic/apps/org.gnome.Boxes-symbolic.svg</file>
     <file preprocess="xml-stripblanks">almalinux.svg</file>
     <file preprocess="xml-stripblanks">archlinux.svg</file>
     <file preprocess="xml-stripblanks">centos.svg</file>

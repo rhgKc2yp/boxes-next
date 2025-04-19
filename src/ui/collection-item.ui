@@ -17,11 +17,12 @@
             <property name="valign">center</property>
             <property name="width-request">64</property>
             <property name="height-request">64</property>
-            <property name="icon-name">system-shutdown-symbolic</property>
+            <binding name="resource">
+              <lookup name="logo" type="VirtMachine">
+                <lookup name="item">GtkListItem</lookup>
+              </lookup>
+            </binding>
             <style>
-              <class name="frame"/>
-              <class name="card"/>
-              <class name="icon-dropshadow"/>
             </style>
           </object>
         </child>

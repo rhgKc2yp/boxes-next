@@ -18,6 +18,7 @@ dependencies = [
   dependency ('libosinfo-1.0', version: '>= 1.11.0'),
   dependency('gtk4'),
   dependency('libadwaita-1', version: '>= 1.4.alpha'),
+  dependency('libxml-2.0'),
   dependency('vte-2.91-gtk4', version: '>= 0.75.0'),
   valac.find_library ('posix'),
 ]
