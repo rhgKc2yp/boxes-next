@@ -30,8 +30,18 @@
                     <property name="child">
                       <object class="AdwStatusPage">
                         <property name="icon-name">org.gnome.BoxesDevel-symbolic</property>
-                        <property name="title" translatable="yes">Welcome to Boxes</property>
-                        <property name="description" translatable="yes">Use the + button to create your first virtual machine </property>
+                        <property name="title" translatable="yes">Create a New Box</property>
+                        <child>
+                          <object class="GtkButton">
+                            <property name="label" translatable="yes">New Box</property>
+                            <property name="halign">center</property>
+                            <signal name="clicked" handler="on_add_button_clicked"/>
+                            <style>
+                              <class name="pill"/>
+                              <class name="suggested-action"/>
+                            </style>
+                          </object>
+                        </child>
                       </object>
                     </property>
                   </object>
