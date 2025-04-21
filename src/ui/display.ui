@@ -21,6 +21,7 @@
               <object class="GtkLabel" id="size_label">
                 <property name="visible">False</property>
                 <style>
+                  <class name="boxes-display-size-label"/>
                   <class name="osd"/>
                   <class name="title-1"/>
                 </style>

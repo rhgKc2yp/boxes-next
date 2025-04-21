@@ -5,3 +5,7 @@
 .machine-title {
   margin-top: 10px;
 }
+
+.boxes-display-size-label {
+  font-family: monospace;
+}
