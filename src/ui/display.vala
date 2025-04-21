@@ -29,6 +29,8 @@ using Mks;
 [GtkTemplate (ui = "/org/gnome/Boxes/display.ui")]
 public class Boxes.Display : Adw.NavigationPage {
     [GtkChild]
+    private unowned Gtk.Label size_label;
+    [GtkChild]
     private unowned Mks.Display mks_display;
     [GtkChild]
     private unowned Boxes.MachineActionsMenu machine_actions_menu;
@@ -59,6 +61,22 @@ public class Boxes.Display : Adw.NavigationPage {
         }
 
         machine_actions_menu.machine = machine;
+
+        Boxes.app.active_window.notify["default-width"].connect (show_resize_overlay);
+        Boxes.app.active_window.notify["default-height"].connect (show_resize_overlay);
+    }
+
+    private void show_resize_overlay () {
+        int width = mks_display.get_size (Gtk.Orientation.HORIZONTAL);
+        int height = mks_display.get_size (Gtk.Orientation.VERTICAL);
+        size_label.label = ("%d × %d").printf (width, height); // Using THIN SPACE (U+2009) and U+00D7
+
+        size_label.visible = true;
+        GLib.Timeout.add_seconds (1, () => {
+            size_label.visible = false;
+
+            return GLib.Source.REMOVE;
+        });
     }
 
     public override bool grab_focus () {

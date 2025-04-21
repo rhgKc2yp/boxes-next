@@ -16,10 +16,19 @@
           </object>
         </child>
         <property name="content">
-          <object class="AdwToastOverlay" id="overlay">
-            <child>
-              <object class="MksDisplay" id="mks_display"/>
+          <object class="GtkOverlay">
+            <child type="overlay">
+              <object class="GtkLabel" id="size_label">
+                <property name="visible">False</property>
+                <style>
+                  <class name="osd"/>
+                  <class name="title-1"/>
+                </style>
+              </object>
             </child>
+            <property name="child">
+              <object class="MksDisplay" id="mks_display"/>
+            </property>
           </object>
         </property>
       </object>
