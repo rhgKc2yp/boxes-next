@@ -70,6 +70,8 @@ public class Virt.VMCreator: GLib.Object {
          "acpi",
         });
 
+        set_cpu_config ();
+
         set_domain_os ();
 
         string source_path = yield source_media.get_path ();
@@ -120,6 +122,12 @@ public class Virt.VMCreator: GLib.Object {
         domain_os.enable_boot_menu (true);
 
         config.set_os (domain_os);
+    }
+
+    private void set_cpu_config () {
+        var cpu = new GVirConfig.DomainCpu ();
+        cpu.set_mode (GVirConfig.DomainCpuMode.HOST_PASSTHROUGH);
+        config.set_cpu (cpu);
     }
 
     private void add_input_device (GVirConfig.DomainInputDeviceType device_type) {
