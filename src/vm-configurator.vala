@@ -244,21 +244,37 @@ public class Virt.VMConfigurator: GLib.Object {
         return null;
     }
 
-    public void eject_cdrom_media () {
+    public void finish_installation () {
         try {
             GVirConfig.Domain config = domain.get_config (GVir.DomainXMLFlags.NONE);
             GLib.List<GVirConfig.DomainDevice> devices = config.get_devices ();
 
+            bool os_is_installed = false;
+            GVirConfig.DomainDisk? cdrom_device = null;
             foreach (var device in devices) {
                 if (device is GVirConfig.DomainDisk) {
                     var disk = device as GVirConfig.DomainDisk;
                     if (disk.get_guest_device_type () == GVirConfig.DomainDiskGuestDeviceType.CDROM) {
-                        disk.set_startup_policy (GVirConfig.DomainDiskStartupPolicy.OPTIONAL);
-                        disk.set_source ("");
+                        cdrom_device = disk;
+                    }
 
-                        debug ("Ejecting cdrom virtual device");
+                    if (disk.get_guest_device_type () == GVirConfig.DomainDiskGuestDeviceType.DISK) {
+                        var volume = Boxes.libvirt_broker.get_storage_volume (config.name);
+                        var info = volume.get_info ();
+                        os_is_installed = info.allocation >= Osinfo.MEBIBYTES;
                     }
                 }
+            }
+
+            if (os_is_installed && cdrom_device != null) {
+                cdrom_device.set_startup_policy (GVirConfig.DomainDiskStartupPolicy.OPTIONAL);
+                cdrom_device.set_source ("");
+
+                debug ("Ejecting cdrom virtual device");
+
+                string? metadata = get_metadata ();
+                metadata = metadata.replace ("installing", "installed");
+                set_metadata (metadata);
             }
 
             config.set_devices (devices);

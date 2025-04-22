@@ -75,7 +75,12 @@ public class Boxes.Window : Adw.ApplicationWindow {
     }
 
     public async void connect_to_display (Virt.Machine machine, bool is_main_window = true) {
-        machine.stopped.connect (() => { pop_display (is_main_window); });
+        machine.stopped.connect (() => {
+            pop_display (is_main_window);
+
+            if (machine.is_installing)
+                machine.config.finish_installation ();
+        });
 
         try {
             yield machine.open_display ();

@@ -63,6 +63,12 @@ public class Virt.Machine: GLib.Object {
     public string state { get; private set; default = _("Powered Off"); }
     public bool is_running { get; private set; }
 
+    public bool is_installing {
+        get {
+            return config.get_metadata_property ("installation-state") == "installing";
+        }
+    }
+
     /** The [[https://www.qemu.org/docs/master/interop/dbus-display.html|QEMU DBus Display]] display connection for this VM. */
     public GLib.DBusConnection connection { private set; get; }
 
