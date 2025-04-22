@@ -328,6 +328,10 @@
                             "type": "git",
                             "url": "https://gitlab.com/libosinfo/osinfo-db.git",
                             "commit": "f4b09dc99c170f4df85c03bf3f8ea65752deb2ee"
+                        },
+                        {
+                            "type": "patch",
+                            "path": "flatpak/osinfo-add-gnome-os.patch"
                         }
                     ]
                 }
