@@ -177,9 +177,32 @@ public class Virt.VMConfigurator: GLib.Object {
     }
 
     public string? get_os_logo () {
-        string? metadata = null;
+        string? metadata = get_metadata ();
         string distro = "generic-os-logo";
 
+        if (metadata == null)
+            return null;
+
+        Xml.Doc* doc = Xml.Parser.parse_memory (metadata, metadata.length);
+        Xml.Node *root = doc->get_root_element ();
+
+        for (Xml.Node* child = root->children; child != null; child = child->next) {
+            string name = (string) child->name;
+            string? content = child->get_content ();
+
+            if (name == "osinfo-os-id") {
+                Osinfo.Db db = Boxes.app.get_osinfo_db ();
+                Osinfo.Os os = db.get_os (content);
+
+                distro = os.get_distro () ?? distro;
+            }
+        }
+
+        return "/org/gnome/Boxes/%s.svg".printf (distro);
+    }
+
+    public string? get_metadata () {
+        string? metadata = null;
         try {
             GVirConfig.Domain config = domain.get_config (GVir.DomainXMLFlags.INACTIVE);
             metadata = config.get_custom_xml ("https://gnomeboxes.org/xmlns");
@@ -187,24 +210,62 @@ public class Virt.VMConfigurator: GLib.Object {
             warning ("Failed to get config metadata: %s", error.message);
         }
 
-        if (metadata != null) {
-            Xml.Doc* doc = Xml.Parser.parse_memory (metadata, metadata.length);
-            Xml.Node *root = doc->get_root_element ();
+        return metadata;
 
-            for (Xml.Node* child = root->children; child != null; child = child->next) {
-                string name = (string) child->name;
-                string? content = child->get_content ();
+    }
 
-                if (name == "osinfo-os-id") {
-                    Osinfo.Db db = Boxes.app.get_osinfo_db ();
-                    Osinfo.Os os = db.get_os (content);
+    public void set_metadata (string metadata) {
+        try {
+            GVirConfig.Domain config = domain.get_config (GVir.DomainXMLFlags.INACTIVE);
+            config.set_custom_xml (metadata, "boxes", "https://gnomeboxes.org/xmlns");
 
-                    distro = os.get_distro () ?? distro;
-                }
+            domain.set_config (config);
+        } catch (GLib.Error error) {
+            warning ("Failed to set config metadata: %s", error.message);
+        }
+    }
+
+    public string? get_metadata_property (string key) {
+        string? metadata = get_metadata ();
+        if (metadata == null)
+            return null;
+
+        Xml.Doc* doc = Xml.Parser.parse_memory (metadata, metadata.length);
+        Xml.Node *root = doc->get_root_element ();
+
+        for (Xml.Node* child = root->children; child != null; child = child->next) {
+            string name = (string) child->name;
+
+            if (name == key) {
+                return child->get_content ();
             }
         }
 
-        return "/org/gnome/Boxes/%s.svg".printf (distro);
+        return null;
+    }
+
+    public void eject_cdrom_media () {
+        try {
+            GVirConfig.Domain config = domain.get_config (GVir.DomainXMLFlags.NONE);
+            GLib.List<GVirConfig.DomainDevice> devices = config.get_devices ();
+
+            foreach (var device in devices) {
+                if (device is GVirConfig.DomainDisk) {
+                    var disk = device as GVirConfig.DomainDisk;
+                    if (disk.get_guest_device_type () == GVirConfig.DomainDiskGuestDeviceType.CDROM) {
+                        disk.set_startup_policy (GVirConfig.DomainDiskStartupPolicy.OPTIONAL);
+                        disk.set_source ("");
+
+                        debug ("Ejecting cdrom virtual device");
+                    }
+                }
+            }
+
+            config.set_devices (devices);
+            domain.set_config (config);
+        } catch (GLib.Error error) {
+            warning ("Failed to eject cdrom device: %s", error.message);
+        }
     }
 }
 
