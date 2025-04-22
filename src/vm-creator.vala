@@ -76,7 +76,7 @@ public class Virt.VMCreator: GLib.Object {
 
         string source_path = yield source_media.get_path ();
         if (source_media.is_installer_media) {
-            add_bootable_disk (source_path);
+            add_cdrom_device (source_path);
         }
         add_disk (source_path);
 
@@ -118,6 +118,7 @@ public class Virt.VMCreator: GLib.Object {
 
         var boot_devices = new GLib.List<GVirConfig.DomainOsBootDevice> ();
         boot_devices.append (GVirConfig.DomainOsBootDevice.CDROM);
+        boot_devices.append (GVirConfig.DomainOsBootDevice.HD);
         domain_os.set_boot_devices (boot_devices);
         domain_os.enable_boot_menu (true);
 
@@ -141,11 +142,12 @@ public class Virt.VMCreator: GLib.Object {
     }
 
     private int8 dev_index = 0;
-    private void add_bootable_disk (string source) {
+    private void add_cdrom_device (string source) {
         var disk = new GVirConfig.DomainDisk ();
         disk.set_type (GVirConfig.DomainDiskType.FILE);
         disk.set_source (source);
         disk.set_target_bus (GVirConfig.DomainDiskBus.SATA);
+        disk.set_guest_device_type (GVirConfig.DomainDiskGuestDeviceType.CDROM);
 
         var dev_letter_str = ((char) (dev_index + 97)).to_string ();
         disk.set_target_dev ("vd" + dev_letter_str);
