@@ -69,6 +69,10 @@ public class Virt.VMConfigurator: GLib.Object {
         try {
             GVirConfig.Domain config = domain.get_config (GVir.DomainXMLFlags.INACTIVE);
             config.memory = (uint64)value / Osinfo.KIBIBYTES;
+
+            if (config.get_class ().find_property ("current-memory") != null)
+                config.set ("current-memory", config.memory);
+
             domain.set_config (config);
         } catch (GLib.Error error) {
             critical (error.message);
