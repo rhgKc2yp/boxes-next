@@ -92,7 +92,7 @@ public class Virt.VMCreator: GLib.Object {
 
         add_metadata ({
             "osinfo-os-id", os.get_id (),
-            "installation-state", "installating",
+            "installation-state", "installing",
         });
 
         return config;
