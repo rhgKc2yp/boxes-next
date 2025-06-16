@@ -177,7 +177,7 @@ public class Virt.VMConfigurator: GLib.Object {
     }
 
     public string? get_os_logo () {
-        string? metadata = get_metadata ();
+        string? metadata = get_metadata ("http://libosinfo.org/xmlns/libvirt/domain/1.0");
         string distro = "generic-os-logo";
 
         if (metadata == null)
@@ -188,11 +188,11 @@ public class Virt.VMConfigurator: GLib.Object {
 
         for (Xml.Node* child = root->children; child != null; child = child->next) {
             string name = (string) child->name;
-            string? content = child->get_content ();
+            string? id = child->get_prop ("id");
 
-            if (name == "osinfo-os-id") {
+            if (name == "os") {
                 Osinfo.Db db = Boxes.app.get_osinfo_db ();
-                Osinfo.Os os = db.get_os (content);
+                Osinfo.Os os = db.get_os (id);
 
                 distro = os.get_distro () ?? distro;
             }
@@ -201,17 +201,33 @@ public class Virt.VMConfigurator: GLib.Object {
         return "/org/gnome/Boxes/%s.svg".printf (distro);
     }
 
-    public string? get_metadata () {
+    public string? get_metadata (string xmlns = "https://gnomeboxes.org/xmlns") {
         string? metadata = null;
         try {
             GVirConfig.Domain config = domain.get_config (GVir.DomainXMLFlags.INACTIVE);
-            metadata = config.get_custom_xml ("https://gnomeboxes.org/xmlns");
+            metadata = config.get_custom_xml (xmlns);
         } catch (GLib.Error error) {
             warning ("Failed to get config metadata: %s", error.message);
         }
 
         return metadata;
 
+    }
+
+    private void add_metadata (GVirConfig.Domain config, string[] metadata) {
+        string version_tag = "version-" + Config.VERSION.replace (".", "-");
+        string? xml_string = "<%s>".printf (version_tag);
+        for (int i = 0; i < metadata.length; i += 2) {
+            xml_string += GLib.Markup.printf_escaped ("<%s>%s</%s>", metadata[i], metadata[i+1], metadata[i]);
+        }
+
+        xml_string += "</%s>". printf (version_tag);
+
+        try {
+            config.set_custom_xml (xml_string, "boxes", "https://gnomeboxes.org/xmlns");
+        } catch (GLib.Error error) {
+            warning ("Failed to store OS metadata: %s", error.message);
+        }
     }
 
     public void set_metadata (string metadata) {
@@ -244,43 +260,99 @@ public class Virt.VMConfigurator: GLib.Object {
         return null;
     }
 
-    public void finish_installation () {
+    private static void add_cdrom_device (GVirConfig.Domain config, string path) {
+        GLib.List<GVirConfig.DomainDevice> devices = config.get_devices ();
+        foreach (GVirConfig.DomainDevice device in devices) {
+            if (device is GVirConfig.DomainDisk) {
+                var disk = device as GVirConfig.DomainDisk;
+
+                if (disk.get_guest_device_type () == GVirConfig.DomainDiskGuestDeviceType.CDROM) {
+                    disk.set_source (path);
+
+                    break;
+                }
+            }
+        }
+
+        config.set_devices (devices);
+    }
+
+    private void eject_cdrom () {
         try {
-            GVirConfig.Domain config = domain.get_config (GVir.DomainXMLFlags.NONE);
+            GVirConfig.Domain config = domain.get_config (GVir.DomainXMLFlags.INACTIVE);
             GLib.List<GVirConfig.DomainDevice> devices = config.get_devices ();
 
-            bool os_is_installed = false;
-            GVirConfig.DomainDisk? cdrom_device = null;
             foreach (var device in devices) {
                 if (device is GVirConfig.DomainDisk) {
                     var disk = device as GVirConfig.DomainDisk;
                     if (disk.get_guest_device_type () == GVirConfig.DomainDiskGuestDeviceType.CDROM) {
-                        cdrom_device = disk;
-                    }
+                        disk.set_source ("");
 
-                    if (disk.get_guest_device_type () == GVirConfig.DomainDiskGuestDeviceType.DISK) {
-                        var volume = Boxes.libvirt_broker.get_storage_volume (config.name);
-                        var info = volume.get_info ();
-                        os_is_installed = info.allocation >= Osinfo.MEBIBYTES;
+                        break;
                     }
                 }
-            }
-
-            if (os_is_installed && cdrom_device != null) {
-                cdrom_device.set_startup_policy (GVirConfig.DomainDiskStartupPolicy.OPTIONAL);
-                cdrom_device.set_source ("");
-
-                debug ("Ejecting cdrom virtual device");
-
-                string? metadata = get_metadata ();
-                metadata = metadata.replace ("installing", "installed");
-                set_metadata (metadata);
             }
 
             config.set_devices (devices);
             domain.set_config (config);
         } catch (GLib.Error error) {
             warning ("Failed to eject cdrom device: %s", error.message);
+        }
+    }
+
+    private bool os_is_installed () {
+        try {
+            string path = Path.build_filename (Environment.get_user_data_dir (),
+                                               "images",
+                                               domain.get_name () + ".qcow2");
+            var file = GLib.File.new_for_path (path);
+            var info = file.query_info ("unix::blocks", 0);
+            var blocks = info.get_attribute_uint64 ("unix::blocks");
+
+            return (blocks > 82696);
+        } catch (GLib.Error error) {
+            warning ("Failed to detect OS install in machine disk: %s", error.message);
+        }
+
+        return false;
+    }
+
+    /** Adds metadata to the libvirt domain config and re-adds cdrom device if
+     * an operating system has not been installed in the disk. */
+    public async void initial_setup (Virt.SourceMedia source_media) {
+        try {
+            GVirConfig.Domain config = domain.get_config (GVir.DomainXMLFlags.INACTIVE);
+
+            bool installed = !source_media.is_installer_media;
+            add_metadata (config, {
+                "os-state", installed ? "installed" : "installing",
+            });
+
+            /* virt-install ejects the cdrom device on the fist boot. Let's re-add it
+             * since there's no OS installed yet on the machine default disk. */
+            if (!installed) {
+                add_cdrom_device (config, yield source_media.get_path ());
+            }
+
+            domain.set_config (config);
+        } catch (GLib.Error error) {
+            warning ("Failed to re-add cdrom device: %s", error.message);
+        }
+    }
+
+    /** Detects whether an operating system has been installed in the machine
+     * disk. Also updates the machine metadata and ejects the cdrom (installation media). */
+    public void finish_installation () {
+        if (get_metadata_property ("os-state") == "installed") {
+            /* Machine is marked as "installed". Nothing to do. */
+            return;
+        }
+
+        if (os_is_installed()) {
+            eject_cdrom ();
+
+            var metadata = get_metadata ();
+            set_metadata (metadata.replace ("installing", "installed"));
         }
     }
 }

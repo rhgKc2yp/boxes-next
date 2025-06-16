@@ -70,12 +70,13 @@ public class Boxes.Assistant : Adw.Dialog {
 
         try {
             yield Boxes.libvirt_broker.create_vm (vm_creator);
-        } catch (GLib.Error error) {
+        } catch (Boxes.VMCreationError error) {
             warning ("Failed to create virtual machine: %s", error.message);
+            // TODO: propagate this error to the UI
             create_button.visible = sensitive = true;
         }
 
-        close ();
+        vm_creator.created.connect (force_close);
     }
 
     [GtkCallback]

@@ -29,7 +29,8 @@
  * virtual machine being created.
  *
  * Once the source media file has been detected and user preferences have been gathered,
- * {@link Virt.VMCreator.create} can create a virtual machine.
+ * {@link Libvirt.VMCreator.create} uses [[https://linux.die.net/man/1/virt-install|virt-install]]
+ * to create a Libvirt virtual machine.
  *
  * @see Virt.Machine
  * @see Virt.SourceMedia
@@ -37,7 +38,6 @@
  *
  */
 public class Virt.VMCreator: GLib.Object {
-    private GVirConfig.Domain config;
     public Virt.SourceMedia? source_media { get; private set; }
 
     public Osinfo.Os? os { get; set; }
@@ -51,6 +51,9 @@ public class Virt.VMCreator: GLib.Object {
 
     public bool use_uefi;
 
+    /** Emitted when the broker has successfully created a VM from this VMCreator. */
+    public signal void created ();
+
     public VMCreator (Virt.SourceMedia source_media) {
         this.source_media = source_media;
 
@@ -59,44 +62,28 @@ public class Virt.VMCreator: GLib.Object {
         load_recommended_resources ();
     }
 
-    public async GVirConfig.Domain create () throws GLib.Error {
-        config = new GVirConfig.Domain () {
-            name = domain_name,
-            memory = ram_memory / Osinfo.KIBIBYTES,
-        };
-        config.set_virt_type (GVirConfig.DomainVirtType.KVM);
+    public async void create () throws Boxes.VMCreationError {
+        string[] args = build_args ();
 
-        config.set_features ({
-         "acpi",
-        });
+        try {
+            string path = yield source_media.get_path ();
+            if (source_media.is_installer_media) {
+                debug ("Source media is an installer media. Booting from installation cdrom...");
 
-        set_cpu_config ();
+                //args += ("--disk=%s,device=cdrom").printf (path);
+                args += ("--cdrom=%s").printf (path);
+                args += ("--disk=,size=%llu").printf (disk_size / Osinfo.GIBIBYTES);
+            } else {
+                debug ("Source media is a VM. Starting import...");
 
-        set_domain_os ();
+                args += "--import";
+                args += ("--disk=%s").printf (path);
+            }
 
-        string source_path = yield source_media.get_path ();
-        if (source_media.is_installer_media) {
-            add_cdrom_device (source_path);
+            yield run_virt_install (args);
+        } catch (GLib.Error error) {
+            throw new Boxes.VMCreationError.FAILED_TO_GET_SOURCE_MEDIA_PATH (error.message);
         }
-        add_disk (source_path);
-
-        add_input_device (GVirConfig.DomainInputDeviceType.MOUSE);
-        add_input_device (GVirConfig.DomainInputDeviceType.KEYBOARD);
-        add_input_device (GVirConfig.DomainInputDeviceType.TABLET);
-
-        add_video_device ();
-
-        add_network_device ();
-
-        add_graphics_device ();
-
-        add_metadata ({
-            "osinfo-os-id", os.get_id (),
-            "installation-state", "installing",
-        });
-
-        return config;
-
     }
 
     public void load_recommended_resources () {
@@ -107,112 +94,35 @@ public class Virt.VMCreator: GLib.Object {
         disk_size = resources.storage;
     }
 
-    private void set_domain_os () {
-        var domain_os = new GVirConfig.DomainOs ();
-        domain_os.set_os_type (GVirConfig.DomainOsType.HVM);
-
-        if (use_uefi) {
-            domain_os.set_firmware (GVirConfig.DomainOsFirmware.EFI);
-            domain_os.enable_firmware_feature ("secure-boot", false);
-        }
-
-        var boot_devices = new GLib.List<GVirConfig.DomainOsBootDevice> ();
-        boot_devices.append (GVirConfig.DomainOsBootDevice.CDROM);
-        boot_devices.append (GVirConfig.DomainOsBootDevice.HD);
-        domain_os.set_boot_devices (boot_devices);
-        domain_os.enable_boot_menu (true);
-
-        config.set_os (domain_os);
-    }
-
-    private void set_cpu_config () {
-        var cpu = new GVirConfig.DomainCpu ();
-        cpu.set_mode (GVirConfig.DomainCpuMode.HOST_PASSTHROUGH);
-        config.set_cpu (cpu);
-    }
-
-    private void add_input_device (GVirConfig.DomainInputDeviceType device_type) {
-        var input = new GVirConfig.DomainInput ();
-
-        input.set_device_type (device_type);
-        input.set_bus (device_type == GVirConfig.DomainInputDeviceType.TABLET ?
-                       GVirConfig.DomainInputBus.USB : GVirConfig.DomainInputBus.PS2);
-
-        config.add_device (input);
-    }
-
-    private int8 dev_index = 0;
-    private void add_cdrom_device (string source) {
-        var disk = new GVirConfig.DomainDisk ();
-        disk.set_type (GVirConfig.DomainDiskType.FILE);
-        disk.set_source (source);
-        disk.set_target_bus (GVirConfig.DomainDiskBus.SATA);
-        disk.set_guest_device_type (GVirConfig.DomainDiskGuestDeviceType.CDROM);
-
-        var dev_letter_str = ((char) (dev_index + 97)).to_string ();
-        disk.set_target_dev ("vd" + dev_letter_str);
-        dev_index++;
-
-        config.add_device (disk);
-    }
-
-    private void add_disk (string source_media_path) {
-        string path = source_media_path;
-        if (source_media.is_installer_media) {
-            path = Boxes.libvirt_broker.get_storage_pool_path (domain_name);
-        }
-
-        var disk = new GVirConfig.DomainDisk ();
-        disk.set_type (GVirConfig.DomainDiskType.FILE);
-        disk.set_guest_device_type (GVirConfig.DomainDiskGuestDeviceType.DISK);
-        disk.set_source (path);
-
-        var driver = new GVirConfig.DomainDiskDriver ();
-        driver.set_name ("qemu");
-        driver.set_format (GVirConfig.DomainDiskFormat.QCOW2);
-        driver.set_cache (GVirConfig.DomainDiskCacheType.WRITEBACK);
-        driver.set_discard (GVirConfig.DomainDiskDriverDiscard.UNMAP); // virtio
-        disk.set_driver (driver);
-
-        // virtio
-        disk.set_target_bus (GVirConfig.DomainDiskBus.SATA); // q35 machine type
-        var dev_letter_str = ((char) (dev_index + 97)).to_string ();
-        disk.set_target_dev ("sd" + dev_letter_str);
-        dev_index++;
-
-        config.add_device (disk);
-    }
-
-    private void add_video_device () {
-        var video = new GVirConfig.DomainVideo ();
-        video.set_model (GVirConfig.DomainVideoModel.VIRTIO);
-
-        config.add_device (video);
-    }
-
-    private void add_network_device () {
-        var iface = new GVirConfig.DomainInterfaceUser ();
-        iface.set_model ("virtio");
-
-        config.add_device (iface);
-    }
-
-    private void add_graphics_device () {
-        config.add_device (new GVirConfig.DomainGraphicsDBus ());
-    }
-
-    private void add_metadata (string[] metadata) {
-        string version_tag = "version-" + Config.VERSION.replace (".", "-");
-        string? xml_string = "<%s>".printf (version_tag);
-        for (int i = 0; i < metadata.length; i += 2) {
-            xml_string += GLib.Markup.printf_escaped ("<%s>%s</%s>", metadata[i], metadata[i+1], metadata[i]);
-        }
-
-        xml_string += "</%s>". printf (version_tag);
+    private async void run_virt_install (string[] args) throws Boxes.VMCreationError {
         try {
-            config.set_custom_xml (xml_string, "boxes", "https://gnomeboxes.org/xmlns");
+            if (!Process.spawn_async (null, args, null, SpawnFlags.SEARCH_PATH, null, null)) {
+                warning ("Failed to launch virt-install with: %s", string.join (" ", args));
+            }
         } catch (GLib.Error error) {
-            warning ("Failed to store OS metadata: %s", error.message);
+            throw new Boxes.VMCreationError.FAILED_TO_SPAWN_VIRT_INSTALL (error.message);
         }
     }
+
+    private string[] build_args () {
+        string[] args = {};
+
+        args += "virt-install";
+        args += "--connect=qemu:///session";
+        args += "--memory=" + (ram_memory / Osinfo.MEBIBYTES).to_string ();
+        args += "--vcpus=2";
+        args += "--graphics=dbus";
+        args += ("--boot=uefi=%s,cdrom,hd,menu=on").printf (use_uefi ? "on" : "off");
+
+        /* Let virt-install do the Osinfo Os detection and fallback to linux2022. */
+        args += "--osinfo";
+        args += "detect=on,name=" + os.get_short_id ();
+
+        return args;
+    }
+}
+
+public errordomain Boxes.VMCreationError {
+    FAILED_TO_SPAWN_VIRT_INSTALL,
+    FAILED_TO_GET_SOURCE_MEDIA_PATH,
 }

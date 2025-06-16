@@ -48,7 +48,6 @@ public class Virt.Broker: GLib.Object {
 
         yield connection.open_async (cancellable);
         yield connection.fetch_domains_async (cancellable);
-        yield connection.fetch_storage_pools_async (cancellable);
         yield ensure_storage_pool ();
 
         model = new GLib.ListStore (typeof (Virt.Machine));
@@ -89,6 +88,11 @@ public class Virt.Broker: GLib.Object {
 
     private void post_install_setup (Virt.Machine machine) {
         machine.title = current_vm_creation.title;
+
+        machine.config.initial_setup.begin (current_vm_creation.source_media);
+        current_vm_creation.created ();
+
+        current_vm_creation = null;
     }
 
     private void remove_machine (GVir.Domain domain) {
@@ -110,28 +114,10 @@ public class Virt.Broker: GLib.Object {
         return found_machine;
     }
 
-    public async void create_vm (Virt.VMCreator vm_creator) throws GLib.Error {
+    public async void create_vm (Virt.VMCreator vm_creator) throws Boxes.VMCreationError {
         this.current_vm_creation = vm_creator;
 
-        vm_creator.domain_name = get_vm_name ();
-
-        if (vm_creator.source_media.is_installer_media) {
-            yield create_volume ();
-        }
-
-        GVirConfig.Domain config = yield vm_creator.create ();
-        connection.create_domain (config);
-    }
-
-    private string get_vm_name () {
-        string base_name = current_vm_creation.title.replace (" ", "-");
-        string domain_name = base_name;
-
-        for (int i = 2; get_machine_by_name (domain_name) != null; i++) {
-            domain_name = "%s-%d".printf (base_name, i);
-        }
-
-        return domain_name;
+        yield vm_creator.create ();
     }
 
     private delegate void MachineForeachFunc (Virt.Machine machine, uint position);
@@ -162,112 +148,47 @@ public class Virt.Broker: GLib.Object {
         return resources;
     }
 
-    public GVir.StorageVol? get_storage_volume (string domain_name) {
-        GVir.StoragePool? pool = get_storage_pool ();
-        if (pool == null)
-            return null;
-
-        return pool.get_volume (domain_name);
-    }
-
-    public string get_storage_pool_path (string? filename = null) {
-        return Path.build_filename (Environment.get_user_data_dir (), "gnome-boxes",
-                                    "images", filename);
-    }
-
     private GVir.StoragePool? get_storage_pool () {
-        return connection.find_storage_pool_by_name ("gnome-boxes");
+        return connection.find_storage_pool_by_name ("default");
     }
 
-    private async void create_volume () {
-        var volume = new GVirConfig.StorageVol ();
-        volume.set_name (current_vm_creation.domain_name);
-        volume.set_capacity (current_vm_creation.disk_size);
+    public GVir.StorageVol? get_storage_volume (string domain_name) {
+        GVir.StoragePool pool = get_storage_pool ();
 
-        var target = new GVirConfig.StorageVolTarget ();
-        target.set_format ("qcow2");
-        target.set_compat ("1.1");
-
-        target.set_permissions (get_storage_permissions ());
-        volume.set_target (target);
-
-        try {
-            yield ensure_storage_pool ();
-            GVir.StoragePool? pool = get_storage_pool ();
-
-            pool.create_volume (volume);
-        } catch (GLib.Error error) {
-            critical ("Failed to create volume: %s", error.message);
-        }
+        return pool.get_volume (domain_name + ".qcow2");
     }
 
     public async void delete_storage_volume (string domain_name) {
-        var pool = get_storage_pool ();
-        GVir.StorageVol? volume = pool.get_volume (domain_name);
+        yield ensure_storage_pool ();
 
+        GVir.StorageVol? volume = get_storage_volume (domain_name);
         if (volume == null)
             return;
 
         try {
             volume.delete (0);
         } catch (GLib.Error error) {
-            warning ("Failed to delete storage volune: %s", error.message);
+            warning ("Failed to delete storage volume: %s", error.message);
         }
     }
 
-    private async GVir.StoragePool create_storage_pool () throws GLib.Error {
-        string pool_path = get_storage_pool_path ();
+    private async void ensure_storage_pool () {
+        try {
+            yield connection.fetch_storage_pools_async (null);
 
-        var pool_config = new GVirConfig.StoragePool ();
-        pool_config.set_pool_type (GVirConfig.StoragePoolType.DIR);
-        pool_config.set_name ("gnome-boxes");
-
-        var source = new GVirConfig.StoragePoolSource ();
-        source.set_directory (pool_path);
-        pool_config.set_source (source);
-
-        var target = new GVirConfig.StoragePoolTarget ();
-        target.set_path (pool_path);
-        target.set_permissions (get_storage_permissions ());
-        pool_config.set_target (target);
-
-        GVir.StoragePool pool = connection.create_storage_pool (pool_config, 0);
-
-        yield pool.build_async (0, null);
-
-        return pool;
-    }
-
-    private async void ensure_storage_pool () throws GLib.Error {
-        GVir.StoragePool? pool = get_storage_pool ();
-        if (pool == null) {
-            try {
-                pool = yield create_storage_pool ();
-            } catch (GLib.Error error) {
-                warning ("Failed to create storage pool: %s", error.message);
-
+            GVir.StoragePool? pool = get_storage_pool ();
+            if (pool == null) {
+                warning ("Failed to find storage pool");
                 return;
             }
-        }
 
-        try {
             if (pool.get_info ().state == GVir.StoragePoolState.INACTIVE)
                 yield pool.start_async (0, null);
+            yield pool.refresh_async (null);
+            pool.set_autostart (true);
         } catch (GLib.Error error) {
             warning ("Failed to get storage pool info: %s", error.message);
         }
-
-        yield pool.refresh_async (null);
-        pool.set_autostart (true);
-    }
-
-    private GVirConfig.StoragePermissions get_storage_permissions () {
-        var permissions = new GVirConfig.StoragePermissions ();
-        permissions.set_owner ((uint) Posix.getuid ());
-        permissions.set_group ((uint) Posix.getgid ());
-        permissions.set_mode (744);
-
-        return permissions;
     }
 }
 

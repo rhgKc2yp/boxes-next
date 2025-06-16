@@ -116,7 +116,7 @@ public class Virt.Machine: GLib.Object {
     public Machine (GVir.Domain domain) {
         this.domain = domain;
         domain.started.connect (update_domain_state);
-        domain.stopped.connect (() => { update_domain_state (); stopped (); });
+        domain.stopped.connect (on_machine_stopped_cb);
 
         config = new Virt.VMConfigurator (domain);
     }
@@ -177,13 +177,15 @@ public class Virt.Machine: GLib.Object {
         try {
             if (is_running)
                 domain.stop (0);
+
+            stopped ();
         } catch (GLib.Error error) {
             /* No warning cause this can easily fail for legitimate reasons (already stopped, for example) */
             debug (error.message);
         }
 
-        yield Boxes.libvirt_broker.delete_storage_volume (name);
-
+        /* This will only delete disks created by Boxes. */
+        Boxes.libvirt_broker.delete_storage_volume.begin (name);
         domain.delete (GVir.DomainDeleteFlags.SAVED_STATE |
                        GVir.DomainDeleteFlags.SNAPSHOTS_METADATA |
                        GVir.DomainDeleteFlags.REMOVE_NVRAM);
@@ -216,6 +218,14 @@ public class Virt.Machine: GLib.Object {
         } catch (GLib.Error error) {
             warning ("Failed to get domain information: '%s'", this.title);
         }
+    }
+
+    private void on_machine_stopped_cb () {
+        update_domain_state ();
+
+        config.finish_installation ();
+
+        stopped ();
     }
 }
 
