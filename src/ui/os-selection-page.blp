@@ -1,0 +1,32 @@
+using Gtk 4.0;
+using Adw 1;
+
+template $BoxesOsSelectionPage: Adw.NavigationPage {
+  title: _("Select Operating System");
+
+  Adw.ToolbarView {
+    [top]
+    Adw.HeaderBar {}
+
+    content: ScrolledWindow {
+      Adw.PreferencesPage {
+        Adw.PreferencesGroup {
+          SearchEntry search_entry {
+            search-changed => $filter_list();
+          }
+        }
+
+        Adw.PreferencesGroup {
+          ListBox list_box {
+            selection-mode: single;
+            row-activated => $on_os_selected_cb();
+
+            styles [
+              "boxed-list",
+            ]
+          }
+        }
+      }
+    };
+  }
+}

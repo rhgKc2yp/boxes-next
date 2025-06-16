@@ -1,0 +1,104 @@
+using Gtk 4.0;
+using Adw 1;
+
+template $BoxesAssistant: Adw.Dialog {
+  title: _("Create a Virtual Machine");
+  content-width: 360;
+
+  Adw.NavigationView navigation {
+    Adw.NavigationPage {
+      title: bind template.title;
+
+      child: Adw.ToolbarView {
+        [top]
+        Adw.HeaderBar {}
+
+        content: Adw.PreferencesPage {
+          Adw.PreferencesGroup {
+            Adw.EntryRow name_row {
+              title: _("Name");
+            }
+          }
+
+          Adw.PreferencesGroup {
+            title: _("Operating System");
+
+            $BoxesOsRow os_row {
+              action-name: "navigation.push";
+              action-target: "'os-selection-page'";
+
+              [suffix]
+              Image {
+                icon-name: "go-next-symbolic";
+              }
+            }
+          }
+
+          Adw.PreferencesGroup {
+            title: _("Resources");
+
+            $BoxesRamRow ram_row {}
+
+            $BoxesDiskRow disk_row {}
+          }
+
+          Adw.PreferencesGroup {
+            Adw.ActionRow {
+              title: _("Firmware");
+
+              [suffix]
+              Adw.ToggleGroup firmware_toggle_group {
+                active-name: "uefi";
+                valign: center;
+
+                Adw.Toggle {
+                  label: _("UEFI");
+                  name: "uefi";
+                }
+
+                Adw.Toggle {
+                  label: _("Legacy BIOS");
+                  name: "bios";
+                }
+              }
+            }
+          }
+
+          Adw.PreferencesGroup {
+            Adw.ButtonRow create_button {
+              title: _("Create Virtual Machine");
+              activated => $create();
+
+              styles [
+                "suggested-action",
+              ]
+            }
+
+            Adw.ButtonRow {
+              visible: bind create_button.visible inverted;
+
+              Box {
+                halign: center;
+
+                Adw.Spinner {}
+
+                Label {
+                  label: _("Creating Virtual Machine");
+
+                  styles [
+                    "title",
+                  ]
+                }
+              }
+            }
+          }
+        };
+      };
+    }
+
+    $BoxesOsSelectionPage os_selection_page {
+      tag: "os-selection-page";
+      os-selected => $on_os_selected();
+    }
+  }
+}

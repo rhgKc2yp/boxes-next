@@ -1,0 +1,63 @@
+using Gtk 4.0;
+using Adw 1;
+
+template $BoxesCollection: Adw.NavigationPage {
+  title: _("Boxes");
+  can-pop: false;
+  tag: "collection-page";
+
+  Adw.ToolbarView {
+    [top]
+    Adw.HeaderBar {
+      show-back-button: false;
+
+      [start]
+      Button {
+        icon-name: "document-new-symbolic";
+        clicked => $on_add_button_clicked();
+      }
+
+      [end]
+      $BoxesGlobalMenu global_menu {}
+    }
+
+    content: ScrolledWindow {
+      Stack stack {
+        StackPage {
+          name: "empty-state";
+
+          child: Adw.StatusPage {
+            icon-name: "org.gnome.BoxesDevel-symbolic";
+            title: _("Create a New Box");
+
+            Button {
+              label: _("New Box");
+              halign: center;
+              clicked => $on_add_button_clicked();
+
+              styles [
+                "pill",
+                "suggested-action",
+              ]
+            }
+          };
+        }
+
+        StackPage {
+          name: "collection-view";
+
+          child: GridView grid_view {
+            single-click-activate: true;
+            activate => $on_item_activated();
+
+            model: NoSelection selection {};
+
+            factory: BuilderListItemFactory {
+              resource: "/org/gnome/Boxes/collection-item.ui";
+            };
+          };
+        }
+      }
+    };
+  }
+}

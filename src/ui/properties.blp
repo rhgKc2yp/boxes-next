@@ -1,0 +1,35 @@
+using Gtk 4.0;
+using Adw 1;
+
+template $BoxesProperties: Adw.Dialog {
+  title: _("Properties");
+  content-width: 360;
+
+  Adw.ToolbarView {
+    [top]
+    Adw.HeaderBar {}
+
+    content: Adw.ViewStack stack {
+      Adw.ViewStackPage resources_page {
+        title: _("_Resources");
+        use-underline: true;
+        icon-name: "preferences-system-symbolic";
+
+        child: Adw.PreferencesPage {
+          Adw.PreferencesGroup {
+            Adw.EntryRow name_row {
+              title: _("_Name");
+              use-underline: true;
+            }
+          }
+
+          Adw.PreferencesGroup {
+            $BoxesRamRow ram_row {}
+
+            $BoxesDiskRow disk_row {}
+          }
+        };
+      }
+    };
+  }
+}

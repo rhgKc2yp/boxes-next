@@ -1,0 +1,16 @@
+using Gtk 4.0;
+using Adw 1;
+
+template $BoxesConsolePage: Adw.NavigationPage {
+  title: _("Virtual Machine Console");
+  showing => $on_console_page_showing_cb();
+
+  Adw.ToolbarView {
+    [top]
+    Adw.HeaderBar {}
+
+    content: $VteTerminal terminal {
+      child-exited => $on_child_exited_cb();
+    };
+  }
+}

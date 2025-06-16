@@ -1,0 +1,55 @@
+using Gtk 4.0;
+
+template ListItem {
+  child: Box {
+    margin-start: 12;
+    margin-end: 12;
+    margin-top: 12;
+    margin-bottom: 12;
+    spacing: 12;
+
+    styles [
+      "card",
+      "machine",
+    ]
+
+    Image thumbnail {
+      valign: center;
+      width-request: 64;
+      height-request: 64;
+      resource: bind template.item as <$VirtMachine>.logo;
+
+      styles []
+    }
+
+    Box {
+      orientation: vertical;
+      valign: center;
+      hexpand: true;
+
+      Label {
+        halign: start;
+
+        styles [
+          "heading",
+        ]
+
+        label: bind template.item as <$VirtMachine>.title;
+      }
+
+      Label {
+        halign: start;
+        label: bind template.item as <$VirtMachine>.state;
+
+        styles [
+          "caption",
+          "dimmed",
+        ]
+      }
+    }
+
+    $BoxesMachineActionsMenu {
+      machine: bind template.item;
+    }
+  };
+}

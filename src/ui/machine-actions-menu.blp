@@ -1,0 +1,60 @@
+using Gtk 4.0;
+using Adw 1;
+
+template $BoxesMachineActionsMenu: Adw.Bin {
+  child: MenuButton {
+    valign: center;
+    tooltip-text: _("Options");
+
+    popover: PopoverMenu {
+      menu-model: machine-actions-menu;
+    };
+
+    child: Image {
+      resource: "/org/gnome/Boxes/sliders-horizontal-symbolic.svg";
+    };
+
+    styles [
+      "flat",
+    ]
+  };
+}
+
+menu machine-actions-menu {
+  section {
+    item {
+      label: _("Open in _New Window");
+      action: "machine-actions.open-in-new-window";
+    }
+
+    item {
+      label: _("Shut Down");
+      action: "machine-actions.force_shutdown";
+    }
+
+    item {
+      label: _("Properties");
+      action: "machine-actions.open-properties";
+    }
+  }
+
+  section {
+    item {
+      label: _("_Delete…");
+      action: "machine-actions.delete";
+    }
+  }
+}
+
+Adw.AlertDialog delete_machine_dialog {
+  heading: _("Delete Virtual Machine?");
+  body: _("All virtual machine data will be lost.");
+  default-response: "cancel";
+  close-response: "cancel";
+  response::delete => $on_delete_virtual_machine_response_cb();
+
+  responses [
+    cancel: _("_Cancel"),
+    delete: _("_Delete") destructive,
+  ]
+}

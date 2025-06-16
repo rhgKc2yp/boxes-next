@@ -1,0 +1,31 @@
+using Gtk 4.0;
+using Adw 1;
+
+template $BoxesWindow: Adw.ApplicationWindow {
+  default-width: 980;
+  default-height: 640;
+
+  content: Adw.ToolbarView {
+    content: Adw.NavigationView navigation {
+      Adw.NavigationPage {
+        title: _("Boxes");
+        tag: "loading-page";
+
+        Adw.ToolbarView {
+          [top]
+          Adw.HeaderBar {}
+
+          content: Spinner {
+            halign: center;
+            valign: center;
+            spinning: true;
+          };
+        }
+      }
+
+      $BoxesConsolePage console_page {
+        tag: "console-page";
+      }
+    };
+  };
+}

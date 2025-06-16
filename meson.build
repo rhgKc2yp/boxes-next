@@ -7,6 +7,7 @@ project('gnome-boxes', ['c', 'vala'],
 i18n = import('i18n')
 gnome = import('gnome')
 valac = meson.get_compiler('vala')
+blueprint_compiler = find_program('blueprint-compiler')
 
 src_dir = join_paths(meson.project_source_root(), 'src')
 

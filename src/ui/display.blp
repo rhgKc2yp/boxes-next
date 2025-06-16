@@ -1,0 +1,33 @@
+using Gtk 4.0;
+using Adw 1;
+
+template $BoxesDisplay: Adw.NavigationPage {
+  tag: "display";
+  title: _("Connecting…");
+
+  Adw.ToolbarView {
+    [top]
+    Adw.HeaderBar {
+      [end]
+      $BoxesGlobalMenu {}
+
+      [end]
+      $BoxesMachineActionsMenu machine_actions_menu {}
+    }
+
+    content: Overlay {
+      [overlay]
+      Label size_label {
+        visible: false;
+
+        styles [
+          "boxes-display-size-label",
+          "osd",
+          "title-1",
+        ]
+      }
+
+      child: $MksDisplay mks_display {};
+    };
+  }
+}

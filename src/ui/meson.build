@@ -12,7 +12,36 @@ sources += files(
   'window.vala',
 )
 
+blueprints = custom_target(
+  input: files(
+    'assistant.blp',
+    'collection.blp',
+    'collection-item.blp',
+    'console-page.blp',
+    'display.blp',
+    'error-page.blp',
+    'global-menu.blp',
+    'machine-actions-menu.blp',
+    'memory-row.blp',
+    'os-row.blp',
+    'os-selection-page.blp',
+    'properties.blp',
+    'window.blp',
+  ),
+  output: '.',
+  command: [
+    blueprint_compiler,
+    'batch-compile',
+    '@OUTPUT@',
+    '@CURRENT_SOURCE_DIR@',
+    '@INPUT@',
+  ],
+)
+
 gresource = gnome.compile_resources('gnome-boxes-resources',
   'gnome-boxes.gresource.xml',
-  c_name: 'gnome_boxes'
+  c_name: 'gnome_boxes',
+  export: true,
+  dependencies: blueprints,
+  source_dir: meson.current_build_dir(),
 )

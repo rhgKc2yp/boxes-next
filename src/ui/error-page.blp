@@ -1,0 +1,16 @@
+using Gtk 4.0;
+using Adw 1;
+
+template $BoxesErrorPage: Adw.NavigationPage {
+  Adw.ToolbarView {
+    [top]
+    Adw.HeaderBar headerbar {
+      [end]
+      $BoxesGlobalMenu {}
+    }
+
+    content: Adw.StatusPage status_page {
+      icon-name: "computer-fail-symbolic";
+    };
+  }
+}
