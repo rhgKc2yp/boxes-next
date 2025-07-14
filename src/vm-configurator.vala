@@ -176,90 +176,6 @@ public class Virt.VMConfigurator: GLib.Object {
         }
     }
 
-    public string? get_os_logo () {
-        string? metadata = get_metadata ("http://libosinfo.org/xmlns/libvirt/domain/1.0");
-        string distro = "generic-os-logo";
-
-        if (metadata == null)
-            return null;
-
-        Xml.Doc* doc = Xml.Parser.parse_memory (metadata, metadata.length);
-        Xml.Node *root = doc->get_root_element ();
-
-        for (Xml.Node* child = root->children; child != null; child = child->next) {
-            string name = (string) child->name;
-            string? id = child->get_prop ("id");
-
-            if (name == "os") {
-                Osinfo.Db db = Boxes.app.get_osinfo_db ();
-                Osinfo.Os os = db.get_os (id);
-
-                distro = os.get_distro () ?? distro;
-            }
-        }
-
-        return "/org/gnome/Boxes/%s.svg".printf (distro);
-    }
-
-    public string? get_metadata (string xmlns = "https://gnomeboxes.org/xmlns") {
-        string? metadata = null;
-        try {
-            GVirConfig.Domain config = domain.get_config (GVir.DomainXMLFlags.INACTIVE);
-            metadata = config.get_custom_xml (xmlns);
-        } catch (GLib.Error error) {
-            warning ("Failed to get config metadata: %s", error.message);
-        }
-
-        return metadata;
-
-    }
-
-    private void add_metadata (GVirConfig.Domain config, string[] metadata) {
-        string version_tag = "version-" + Config.VERSION.replace (".", "-");
-        string? xml_string = "<%s>".printf (version_tag);
-        for (int i = 0; i < metadata.length; i += 2) {
-            xml_string += GLib.Markup.printf_escaped ("<%s>%s</%s>", metadata[i], metadata[i+1], metadata[i]);
-        }
-
-        xml_string += "</%s>". printf (version_tag);
-
-        try {
-            config.set_custom_xml (xml_string, "boxes", "https://gnomeboxes.org/xmlns");
-        } catch (GLib.Error error) {
-            warning ("Failed to store OS metadata: %s", error.message);
-        }
-    }
-
-    public void set_metadata (string metadata) {
-        try {
-            GVirConfig.Domain config = domain.get_config (GVir.DomainXMLFlags.INACTIVE);
-            config.set_custom_xml (metadata, "boxes", "https://gnomeboxes.org/xmlns");
-
-            domain.set_config (config);
-        } catch (GLib.Error error) {
-            warning ("Failed to set config metadata: %s", error.message);
-        }
-    }
-
-    public string? get_metadata_property (string key) {
-        string? metadata = get_metadata ();
-        if (metadata == null)
-            return null;
-
-        Xml.Doc* doc = Xml.Parser.parse_memory (metadata, metadata.length);
-        Xml.Node *root = doc->get_root_element ();
-
-        for (Xml.Node* child = root->children; child != null; child = child->next) {
-            string name = (string) child->name;
-
-            if (name == key) {
-                return child->get_content ();
-            }
-        }
-
-        return null;
-    }
-
     private static void add_cdrom_device (GVirConfig.Domain config, string path) {
         GLib.List<GVirConfig.DomainDevice> devices = config.get_devices ();
         foreach (GVirConfig.DomainDevice device in devices) {
@@ -324,7 +240,7 @@ public class Virt.VMConfigurator: GLib.Object {
             GVirConfig.Domain config = domain.get_config (GVir.DomainXMLFlags.INACTIVE);
 
             bool installed = !source_media.is_installer_media;
-            add_metadata (config, {
+            Virt.MachineMetadata.add_metadata (config, {
                 "os-state", installed ? "installed" : "installing",
             });
 
@@ -351,9 +267,38 @@ public class Virt.VMConfigurator: GLib.Object {
         if (os_is_installed()) {
             eject_cdrom ();
 
-            var metadata = get_metadata ();
-            set_metadata (metadata.replace ("installing", "installed"));
+            try {
+                GVirConfig.Domain config = domain.get_config (GVir.DomainXMLFlags.INACTIVE);
+
+                var metadata = Virt.MachineMetadata.get_metadata (config);
+                Virt.MachineMetadata.set_metadata (config, metadata.replace ("installing", "installed"));
+            } catch (GLib.Error error) {
+                warning ("Failed to set VM metadata: %s", error.message);
+            }
         }
+    }
+
+    public string? get_metadata_property (string property) {
+        try {
+            GVirConfig.Domain config = domain.get_config (GVir.DomainXMLFlags.INACTIVE);
+            return Virt.MachineMetadata.get_metadata_property (config, property);
+        } catch (GLib.Error error) {
+            warning ("Failed to get metadata for property '%s': %s", property, error.message);
+        }
+
+        return null;
+    }
+
+    public string? get_os_logo () {
+        try {
+            GVirConfig.Domain config = domain.get_config (GVir.DomainXMLFlags.INACTIVE);
+
+            return Virt.MachineMetadata.get_os_logo (config);
+        } catch (GLib.Error error) {
+            warning ("Failed to get operating system logo: %s", error.message);
+        }
+
+        return null;
     }
 }
 

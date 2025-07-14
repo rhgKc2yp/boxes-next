@@ -8,6 +8,7 @@ sources += files(
   'source-media.vala',
   'vm-configurator.vala',
   'vm-creator.vala',
+  'vm-metadata.vala',
   'application.vala',
 )
 
