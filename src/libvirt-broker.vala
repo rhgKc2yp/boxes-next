@@ -74,7 +74,9 @@ public class Virt.Broker: GLib.Object {
             return null;
         }
 
+        ensure_storage_pool.begin ();
         model.append (machine);
+
         return machine;
     }
 
