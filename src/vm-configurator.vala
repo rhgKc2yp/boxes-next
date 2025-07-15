@@ -28,55 +28,54 @@
 public class Virt.VMConfigurator: GLib.Object {
     private GVir.Domain domain;
 
+    private GVirConfig.Domain _config;
+    private GVirConfig.Domain config {
+        get {
+            try {
+                if (_config == null)
+                    _config = domain.get_config (GVir.DomainXMLFlags.INACTIVE);
+            } catch (GLib.Error error) {
+                warning ("Failed to load domain config: %s", error.message);
+            }
+
+            return _config;
+        }
+    }
+
+    private void save_config () {
+        try {
+            domain.set_config (_config);
+            _config = null;
+        } catch (GLib.Error error) {
+            critical ("Failed to save domain config: %s", error.message);
+        }
+    }
+
     public VMConfigurator (GVir.Domain domain) {
         this.domain = domain;
     }
 
     public string get_machine_title () {
-        try {
-            GVirConfig.Domain config = domain.get_config (GVir.DomainXMLFlags.INACTIVE);
-            return config.get_title ();
-        } catch (GLib.Error error) {
-            warning ("Failed to fetch machine title, fallback to domain name: %s", error.message);
-        }
-
-        return domain.get_name ();
+        return config.get_title ();
     }
 
     public void update_machine_title (string title) {
-        try {
-            GVirConfig.Domain config = domain.get_config (GVir.DomainXMLFlags.INACTIVE);
-            config.set_title (title);
-            domain.set_config (config);
-        } catch (GLib.Error error) {
-            critical ("Failed to update machine title: %s", error.message);
-        }
+        config.set_title (title);
+        save_config ();
     }
 
     public double get_ram () {
-        double ram = 0;
-        try {
-            GVirConfig.Domain config = domain.get_config (GVir.DomainXMLFlags.INACTIVE);
-            ram = (double)config.get_memory (); // TODO: is it current_memory?
-        } catch (GLib.Error error) {
-            critical ("Failed to obtain virtual machine memory: %s", error.message);
-        }
-
-        return ram;
+        return (double)config.get_memory ();
     }
 
     public void set_ram (double value) {
-        try {
-            GVirConfig.Domain config = domain.get_config (GVir.DomainXMLFlags.INACTIVE);
-            config.memory = (uint64)value / Osinfo.KIBIBYTES;
+        uint64 memory = (uint64)value / Osinfo.KIBIBYTES;
+        config.set_memory (memory);
 
-            if (config.get_class ().find_property ("current-memory") != null)
-                config.set ("current-memory", config.memory);
+        if (config.get_class ().find_property ("current-memory") != null)
+            config.set ("current-memory", memory);
 
-            domain.set_config (config);
-        } catch (GLib.Error error) {
-            critical (error.message);
-        }
+        save_config ();
     }
 
     public double get_disk_size () {
@@ -139,41 +138,35 @@ public class Virt.VMConfigurator: GLib.Object {
     public void migrate_from_spice () throws Boxes.VMConfiguratorError.SPICE_MIGRATION {
         GLib.List<GVirConfig.DomainDevice> new_devices = null;
 
-        try {
-            GVirConfig.Domain config = domain.get_config (GVir.DomainXMLFlags.INACTIVE);
-            var devices = config.get_devices ();
-
-            foreach (var device in devices) {
-                if (device is GVirConfig.DomainGraphicsSpice ||
-                    device is GVirConfig.DomainChannel ||
-                    device is GVirConfig.DomainChardevSourceSpiceVmc ||
-                    device is GVirConfig.DomainRedirdev ||
-                    device is GVirConfig.DomainControllerUsb ||
-                    device is GVirConfig.DomainSound) {
-                    continue;
-                }
-
-                if (device is GVirConfig.DomainVideo) {
-                    var video = device as GVirConfig.DomainVideo;
-                    video.set_model (GVirConfig.DomainVideoModel.VIRTIO);
-                }
-
-                var device_xml = device.to_xml ();
-                if (device_xml.has_prefix ("<audio"))
-                    continue;
-
-                new_devices.prepend (device);
+        var devices = config.get_devices ();
+        foreach (var device in devices) {
+            if (device is GVirConfig.DomainGraphicsSpice ||
+                device is GVirConfig.DomainChannel ||
+                device is GVirConfig.DomainChardevSourceSpiceVmc ||
+                device is GVirConfig.DomainRedirdev ||
+                device is GVirConfig.DomainControllerUsb ||
+                device is GVirConfig.DomainSound) {
+                continue;
             }
 
-            var dbus_display = new GVirConfig.DomainGraphicsDBus ();
-            new_devices.prepend (dbus_display);
-            new_devices.reverse ();
+            if (device is GVirConfig.DomainVideo) {
+                var video = device as GVirConfig.DomainVideo;
+                video.set_model (GVirConfig.DomainVideoModel.VIRTIO);
+            }
 
-            config.set_devices (new_devices);
-            domain.set_config (config);
-        } catch (GLib.Error error) {
-            throw new Boxes.VMConfiguratorError.SPICE_MIGRATION ("Failed to migrate display config from SPICE: %s", error.message);
+            var device_xml = device.to_xml ();
+            if (device_xml.has_prefix ("<audio"))
+                continue;
+
+            new_devices.prepend (device);
         }
+
+        var dbus_display = new GVirConfig.DomainGraphicsDBus ();
+        new_devices.prepend (dbus_display);
+        new_devices.reverse ();
+
+        config.set_devices (new_devices);
+        save_config ();
     }
 
     private static void add_cdrom_device (GVirConfig.Domain config, string path) {
@@ -194,26 +187,21 @@ public class Virt.VMConfigurator: GLib.Object {
     }
 
     private void eject_cdrom () {
-        try {
-            GVirConfig.Domain config = domain.get_config (GVir.DomainXMLFlags.INACTIVE);
-            GLib.List<GVirConfig.DomainDevice> devices = config.get_devices ();
+        GLib.List<GVirConfig.DomainDevice> devices = config.get_devices ();
 
-            foreach (var device in devices) {
-                if (device is GVirConfig.DomainDisk) {
-                    var disk = device as GVirConfig.DomainDisk;
-                    if (disk.get_guest_device_type () == GVirConfig.DomainDiskGuestDeviceType.CDROM) {
-                        disk.set_source ("");
+        foreach (var device in devices) {
+            if (device is GVirConfig.DomainDisk) {
+                var disk = device as GVirConfig.DomainDisk;
+                if (disk.get_guest_device_type () == GVirConfig.DomainDiskGuestDeviceType.CDROM) {
+                    disk.set_source ("");
 
-                        break;
-                    }
+                    break;
                 }
             }
-
-            config.set_devices (devices);
-            domain.set_config (config);
-        } catch (GLib.Error error) {
-            warning ("Failed to eject cdrom device: %s", error.message);
         }
+
+        config.set_devices (devices);
+        save_config ();
     }
 
     private bool os_is_installed () {
@@ -236,24 +224,18 @@ public class Virt.VMConfigurator: GLib.Object {
     /** Adds metadata to the libvirt domain config and re-adds cdrom device if
      * an operating system has not been installed in the disk. */
     public async void initial_setup (Virt.SourceMedia source_media) {
-        try {
-            GVirConfig.Domain config = domain.get_config (GVir.DomainXMLFlags.INACTIVE);
+        bool installed = !source_media.is_installer_media;
+        Virt.MachineMetadata.add_metadata (config, {
+            "os-state", installed ? "installed" : "installing",
+        });
 
-            bool installed = !source_media.is_installer_media;
-            Virt.MachineMetadata.add_metadata (config, {
-                "os-state", installed ? "installed" : "installing",
-            });
-
-            /* virt-install ejects the cdrom device on the fist boot. Let's re-add it
-             * since there's no OS installed yet on the machine default disk. */
-            if (!installed) {
-                add_cdrom_device (config, yield source_media.get_path ());
-            }
-
-            domain.set_config (config);
-        } catch (GLib.Error error) {
-            warning ("Failed to re-add cdrom device: %s", error.message);
+        /* virt-install ejects the cdrom device on the fist boot. Let's re-add it
+         * since there's no OS installed yet on the machine default disk. */
+        if (!installed) {
+            add_cdrom_device (config, yield source_media.get_path ());
         }
+
+        save_config ();
     }
 
     /** Detects whether an operating system has been installed in the machine
@@ -267,38 +249,17 @@ public class Virt.VMConfigurator: GLib.Object {
         if (os_is_installed()) {
             eject_cdrom ();
 
-            try {
-                GVirConfig.Domain config = domain.get_config (GVir.DomainXMLFlags.INACTIVE);
-
-                var metadata = Virt.MachineMetadata.get_metadata (config);
-                Virt.MachineMetadata.set_metadata (config, metadata.replace ("installing", "installed"));
-            } catch (GLib.Error error) {
-                warning ("Failed to set VM metadata: %s", error.message);
-            }
+            var metadata = Virt.MachineMetadata.get_metadata (config);
+            Virt.MachineMetadata.set_metadata (config, metadata.replace ("installing", "installed"));
         }
     }
 
     public string? get_metadata_property (string property) {
-        try {
-            GVirConfig.Domain config = domain.get_config (GVir.DomainXMLFlags.INACTIVE);
-            return Virt.MachineMetadata.get_metadata_property (config, property);
-        } catch (GLib.Error error) {
-            warning ("Failed to get metadata for property '%s': %s", property, error.message);
-        }
-
-        return null;
+        return Virt.MachineMetadata.get_metadata_property (config, property);
     }
 
     public string? get_os_logo () {
-        try {
-            GVirConfig.Domain config = domain.get_config (GVir.DomainXMLFlags.INACTIVE);
-
-            return Virt.MachineMetadata.get_os_logo (config);
-        } catch (GLib.Error error) {
-            warning ("Failed to get operating system logo: %s", error.message);
-        }
-
-        return null;
+        return Virt.MachineMetadata.get_os_logo (config);
     }
 }
 
