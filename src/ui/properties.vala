@@ -67,7 +67,16 @@ public class Boxes.Properties : Adw.Dialog {
     private void setup_cdrom_device_row () {
         var path = machine.config.get_cdrom_device_path ();
         eject_button.visible = path != null;
-        cdrom_row.set_title (path ?? _("No CD/DVD Image"));
+
+        if (path == null) {
+            cdrom_row.set_title (_("No CD/DVD Image"));
+
+            return;
+        }
+
+        GLib.File file = GLib.File.new_for_path (path);
+        cdrom_row.set_title (file.get_basename ());
+        cdrom_row.set_tooltip_text (path);
     }
 
     [GtkCallback]
