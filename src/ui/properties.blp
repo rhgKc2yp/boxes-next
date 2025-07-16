@@ -3,11 +3,17 @@ using Adw 1;
 
 template $BoxesProperties: Adw.Dialog {
   title: _("Properties");
-  content-width: 360;
+  content-width: 600;
+  content-height: 338;
 
   Adw.ToolbarView {
     [top]
-    Adw.HeaderBar {}
+    Adw.HeaderBar {
+      title-widget: Adw.ViewSwitcher {
+        stack: stack;
+        policy: wide;
+      };
+    }
 
     content: Adw.ViewStack stack {
       Adw.ViewStackPage resources_page {
@@ -27,6 +33,45 @@ template $BoxesProperties: Adw.Dialog {
             $BoxesRamRow ram_row {}
 
             $BoxesDiskRow disk_row {}
+          }
+        };
+      }
+
+      Adw.ViewStackPage devices_page {
+        title: _("Devices");
+        use-underline: true;
+        icon-name: "input-mouse-symbolic";
+
+        child: Adw.PreferencesPage {
+          Adw.PreferencesGroup {
+            Adw.ComboRow boot_devices_row {
+              title: _("_Startup Device");
+              use-underline: true;
+
+              notify::selected => $on_boot_device_changed_cb();
+            }
+          }
+
+          Adw.PreferencesGroup {
+            title: _("CDROM");
+            Adw.ActionRow cdrom_row {
+              [suffix]
+              Button eject_button {
+                icon-name: "media-eject-symbolic";
+                valign: center;
+                tooltip-text: _("Eject CDROM Device");
+
+                clicked => $on_eject_cdrom_button_clicked_cb();
+              }
+
+              [suffix]
+              Button {
+                label: _("Select");
+                valign: center;
+
+                clicked => $on_select_cdrom_file_clicked();
+              }
+            }
           }
         };
       }

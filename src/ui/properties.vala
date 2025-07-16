@@ -36,18 +36,71 @@ public class Boxes.Properties : Adw.Dialog {
     private unowned Boxes.RamRow ram_row;
     [GtkChild]
     private unowned Boxes.DiskRow disk_row;
+    [GtkChild]
+    private unowned Adw.ComboRow boot_devices_row;
+
+    [GtkChild]
+    private unowned Adw.ActionRow cdrom_row;
+    [GtkChild]
+    private unowned Gtk.Button eject_button;
 
     public Properties (Virt.Machine machine) {
         this.machine = machine;
 
-        machine.bind_property ("title", this, "title", GLib.BindingFlags.DEFAULT | GLib.BindingFlags.SYNC_CREATE);
         machine.bind_property ("title", name_row, "text", GLib.BindingFlags.BIDIRECTIONAL | GLib.BindingFlags.SYNC_CREATE);
-
-        title = machine.title;
-
         machine.bind_property ("ram_memory", ram_row, "value",
                                GLib.BindingFlags.BIDIRECTIONAL | GLib.BindingFlags.SYNC_CREATE);
         machine.bind_property ("disk_size", disk_row, "value",
                                GLib.BindingFlags.BIDIRECTIONAL | GLib.BindingFlags.SYNC_CREATE);
+
+        setup_boot_devices_row ();
+        setup_cdrom_device_row ();
+    }
+
+    private void setup_boot_devices_row () {
+        var expression = new Gtk.PropertyExpression (typeof (Virt.BootOption), null, "title");
+        boot_devices_row.set_expression (expression);
+
+        boot_devices_row.set_model (machine.config.get_bootable_devices ());
+    }
+
+    private void setup_cdrom_device_row () {
+        var path = machine.config.get_cdrom_device_path ();
+        eject_button.visible = path != null;
+        cdrom_row.set_title (path ?? _("No CD/DVD Image"));
+    }
+
+    [GtkCallback]
+    private void on_boot_device_changed_cb () {
+        var selected = (Virt.BootOption)boot_devices_row.get_selected_item ();
+        machine.config.set_boot_device (selected.device);
+    }
+
+    [GtkCallback]
+    private async void on_select_cdrom_file_clicked () {
+        var file_dialog = new Gtk.FileDialog ();
+
+        var filter = new Gtk.FileFilter ();
+        file_dialog.set_default_filter (filter);
+        foreach (string mime_type in Boxes.installer_media_content_types)
+            filter.add_mime_type (mime_type);
+        foreach (string mime_type in Boxes.disk_media_content_types)
+            filter.add_mime_type (mime_type);
+
+        try {
+            var file = yield file_dialog.open (Boxes.main_window, null);
+            string path = file.get_path ();
+            machine.config.add_cdrom_device (path);
+
+            setup_cdrom_device_row ();
+        } catch (GLib.Error error) {
+            warning ("Failed to select CDROM device file: %s", error.message);
+        }
+    }
+
+    [GtkCallback]
+    private void on_eject_cdrom_button_clicked_cb () {
+        machine.config.eject_cdrom ();
+        setup_cdrom_device_row ();
     }
 }

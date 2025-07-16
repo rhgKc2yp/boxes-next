@@ -169,7 +169,24 @@ public class Virt.VMConfigurator: GLib.Object {
         save_config ();
     }
 
-    private static void add_cdrom_device (GVirConfig.Domain config, string path) {
+    public string? get_cdrom_device_path () {
+        GLib.List<GVirConfig.DomainDevice> devices;
+
+        devices = config.get_devices ();
+        foreach (GVirConfig.DomainDevice device in devices) {
+            if (device is GVirConfig.DomainDisk) {
+                var disk = device as GVirConfig.DomainDisk;
+
+                if (disk.get_guest_device_type () == GVirConfig.DomainDiskGuestDeviceType.CDROM) {
+                    return disk.get_source ();
+                }
+            }
+        }
+
+        return null;
+    }
+
+    public void add_cdrom_device (string path) {
         GLib.List<GVirConfig.DomainDevice> devices = config.get_devices ();
         foreach (GVirConfig.DomainDevice device in devices) {
             if (device is GVirConfig.DomainDisk) {
@@ -184,9 +201,10 @@ public class Virt.VMConfigurator: GLib.Object {
         }
 
         config.set_devices (devices);
+        save_config ();
     }
 
-    private void eject_cdrom () {
+    public void eject_cdrom () {
         GLib.List<GVirConfig.DomainDevice> devices = config.get_devices ();
 
         foreach (var device in devices) {
@@ -225,16 +243,15 @@ public class Virt.VMConfigurator: GLib.Object {
      * an operating system has not been installed in the disk. */
     public async void initial_setup (Virt.SourceMedia source_media) {
         bool installed = !source_media.is_installer_media;
-        Virt.MachineMetadata.add_metadata (config, {
-            "os-state", installed ? "installed" : "installing",
-        });
-
         /* virt-install ejects the cdrom device on the fist boot. Let's re-add it
          * since there's no OS installed yet on the machine default disk. */
         if (!installed) {
-            add_cdrom_device (config, yield source_media.get_path ());
+            add_cdrom_device (yield source_media.get_path ());
         }
 
+        Virt.MachineMetadata.add_metadata (config, {
+            "os-state", installed ? "installed" : "installing",
+        });
         save_config ();
     }
 
@@ -260,6 +277,63 @@ public class Virt.VMConfigurator: GLib.Object {
 
     public string? get_os_logo () {
         return Virt.MachineMetadata.get_os_logo (config);
+    }
+
+    public GLib.ListStore get_bootable_devices () {
+        GLib.ListStore list = new GLib.ListStore (typeof (Virt.BootOption));;
+
+        var os = config.get_os ();
+        var boot_devices = os.get_boot_devices ();
+        foreach (var device in boot_devices) {
+            /* We don't setup nor offer Floppy Drive neither Network boot. */
+            if (device == GVirConfig.DomainOsBootDevice.FD ||
+                device == GVirConfig.DomainOsBootDevice.NETWORK)
+                continue;
+
+            list.append (new Virt.BootOption (device));
+        }
+
+        return list;
+    }
+
+    public void set_boot_device (GVirConfig.DomainOsBootDevice device) {
+        GVirConfig.DomainOs? os;
+        try {
+            /* Let's copy all the DomainOs properties. */
+            os = new GVirConfig.DomainOs.from_xml (config.get_os ().to_xml ());
+        } catch (GLib.Error error) {
+            warning ("Failed to get domain OS information: %s", error.message);
+            return;
+        }
+
+        var boot_devices = os.get_boot_devices ();
+        boot_devices.remove (device);
+        boot_devices.prepend (device);
+        os.set_boot_devices (boot_devices);
+
+        config.set_os (os);
+        save_config ();
+    }
+}
+
+/**
+ * Maps a boot device option to a translatable string.
+ **/
+public class Virt.BootOption: GLib.Object {
+    public GVirConfig.DomainOsBootDevice device;
+    public string title { get; set; }
+
+    public BootOption (GVirConfig.DomainOsBootDevice device) {
+        this.device = device;
+
+        if (device == GVirConfig.DomainOsBootDevice.CDROM)
+            title = _("CDROM");
+        else if (device == GVirConfig.DomainOsBootDevice.HD)
+            title = _("Hard Drive");
+    }
+
+    public string to_string () {
+        return title;
     }
 }
 
