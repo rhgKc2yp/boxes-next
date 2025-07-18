@@ -151,7 +151,48 @@ public class Virt.Broker: GLib.Object {
     }
 
     private GVir.StoragePool? get_storage_pool () {
-        return connection.find_storage_pool_by_name ("default");
+        GVir.StoragePool? pool = connection.find_storage_pool_by_name ("default");
+        if (pool != null)
+            return pool;
+
+        return create_default_storage_pool ();
+    }
+
+    private GVir.StoragePool? create_default_storage_pool () {
+        GVirConfig.StoragePool pool_config = new GVirConfig.StoragePool ();
+        pool_config.set_pool_type (GVirConfig.StoragePoolType.DIR);
+        pool_config.set_name ("default");
+
+        var source = new GVirConfig.StoragePoolSource ();
+        string path = Path.build_filename (Environment.get_user_data_dir (), "images");
+        source.set_directory (path);
+        pool_config.set_source (source);
+
+        var target = new GVirConfig.StoragePoolTarget ();
+        target.set_path (path);
+        var permissions = get_default_permissions ();
+        target.set_permissions (permissions);
+        pool_config.set_target (target);
+
+        GVir.StoragePool? pool = null;
+        try {
+            pool = connection.create_storage_pool (pool_config, 0);
+            pool.build_async.begin (0, Boxes.app.cancellable);
+        } catch (GLib.Error error) {
+            critical ("Failed to create storage pool: %s", error.message);
+        }
+
+        return pool;
+    }
+
+    private static GVirConfig.StoragePermissions get_default_permissions () {
+        var permissions = new GVirConfig.StoragePermissions ();
+
+        permissions.set_owner ((uint) Posix.getuid ());
+        permissions.set_group ((uint) Posix.getgid ());
+        permissions.set_mode (744);
+
+        return permissions;
     }
 
     public GVir.StorageVol? get_storage_volume (string domain_name) {
