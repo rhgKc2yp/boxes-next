@@ -66,6 +66,12 @@ public class Boxes.Application : Adw.Application {
         activate_async.begin ();
     }
 
+    protected override void startup () {
+        set_resource_base_path ("/org/gnome/Boxes/");
+
+        base.startup ();
+    }
+
     protected override int command_line (GLib.ApplicationCommandLine command_line) {
         string[] args = command_line.get_arguments ();
         string[] virsh_list = {
