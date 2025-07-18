@@ -75,7 +75,13 @@ public class Boxes.Application : Adw.Application {
 
         for (int i = 1; i < args.length; i++) {
             if (args[i] == "list") {
-                GLib.Process.spawn_sync (null, virsh_list, null, GLib.SpawnFlags.SEARCH_PATH, null, null, null, out exit_status);
+                try {
+                    GLib.Process.spawn_sync (null, virsh_list, null, GLib.SpawnFlags.SEARCH_PATH, null, null, null, out exit_status);
+                } catch (GLib.Error error) {
+                    printerr ("Failed to spawn virsh: %s", error.message);
+
+                    return -1;
+                }
 
                 return exit_status;
             }
