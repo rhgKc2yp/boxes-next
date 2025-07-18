@@ -29,14 +29,7 @@ public class Virt.MachineMetadata: GLib.Object {
     public const string OSINFO_XMLNS = "http://libosinfo.org/xmlns/libvirt/domain/1.0";
 
     public static string? get_metadata (GVirConfig.Domain config, string xmlns = BOXES_XMLNS) {
-        string? metadata = null;
-        try {
-            metadata = config.get_custom_xml (xmlns);
-        } catch (GLib.Error error) {
-            warning ("Failed to get config metadata: %s", error.message);
-        }
-
-        return metadata;
+        return config.get_custom_xml (xmlns);
     }
 
     public static string? get_os_logo (GVirConfig.Domain config) {
