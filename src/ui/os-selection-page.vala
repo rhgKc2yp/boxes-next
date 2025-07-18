@@ -60,6 +60,9 @@ public class Boxes.OsSelectionPage : Adw.NavigationPage {
                release_date = os.get_release_date (),
             }, search_results_sort_func);
 
+            if (os.get_variant_list ().get_length () == 1)
+                continue;
+
             foreach (var variant_entity in os.get_variant_list ().get_elements ()) {
                 var variant = variant_entity as Osinfo.OsVariant;
                 var search_result = new Boxes.OsSearchResult () {
