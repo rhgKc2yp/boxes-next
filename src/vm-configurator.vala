@@ -177,10 +177,15 @@ public class Virt.VMConfigurator: GLib.Object {
     }
 
     public string? get_cdrom_device_path () {
-        GLib.List<GVirConfig.DomainDevice> devices;
+        var devices = new GLib.List<GVirConfig.DomainDevice> ();
 
-        GVirConfig.Domain config = domain.get_config (GVir.DomainXMLFlags.INACTIVE);
-        devices = config.get_devices ();
+        try {
+            GVirConfig.Domain config = domain.get_config (GVir.DomainXMLFlags.INACTIVE);
+            devices = config.get_devices ();
+        } catch (GLib.Error error) {
+            warning ("Failed to load domain config: %s", error.message);
+        }
+
         foreach (GVirConfig.DomainDevice device in devices) {
             if (device is GVirConfig.DomainDisk) {
                 var disk = device as GVirConfig.DomainDisk;
@@ -350,16 +355,21 @@ public class Virt.VMConfigurator: GLib.Object {
     public GLib.ListStore get_bootable_devices () {
         GLib.ListStore list = new GLib.ListStore (typeof (Virt.BootOption));;
 
-        GVirConfig.Domain config = domain.get_config (GVir.DomainXMLFlags.INACTIVE);
-        var os = config.get_os ();
-        var boot_devices = os.get_boot_devices ();
-        foreach (var device in boot_devices) {
-            /* We don't setup nor offer Floppy Drive neither Network boot. */
-            if (device == GVirConfig.DomainOsBootDevice.FD ||
-                device == GVirConfig.DomainOsBootDevice.NETWORK)
-                continue;
+        try {
+            GVirConfig.Domain config = domain.get_config (GVir.DomainXMLFlags.INACTIVE);
 
-            list.append (new Virt.BootOption (device));
+            var os = config.get_os ();
+            var boot_devices = os.get_boot_devices ();
+            foreach (var device in boot_devices) {
+                /* We don't setup nor offer Floppy Drive neither Network boot. */
+                if (device == GVirConfig.DomainOsBootDevice.FD ||
+                    device == GVirConfig.DomainOsBootDevice.NETWORK)
+                    continue;
+
+                list.append (new Virt.BootOption (device));
+            }
+        } catch (GLib.Error error) {
+            warning ("Failed to load list of bootable devices: %s", error.message);
         }
 
         return list;
