@@ -69,11 +69,14 @@ public class Boxes.OsSelectionPage : Adw.NavigationPage {
                     name = variant.name,
                     id = os.id,
                     release_date = os.get_release_date (),
+                    variant_id = variant.id,
                 };
 
                 search_results.insert_sorted (search_result, search_results_sort_func);
             }
         }
+
+        search_results.sort (sort_desktops_first);
     }
 
     private static int search_results_sort_func (Boxes.OsSearchResult result_a, Boxes.OsSearchResult result_b) {
@@ -83,6 +86,22 @@ public class Boxes.OsSelectionPage : Adw.NavigationPage {
             return 1;
 
         return result_b.release_date.compare (result_a.release_date);
+    }
+
+    private static int sort_desktops_first (Boxes.OsSearchResult result_a, Boxes.OsSearchResult result_b) {
+        const string[] desktop_variant_ids = { "workstation", "desktop" };
+
+        if (result_a.variant_id in desktop_variant_ids)
+            return -1;
+        if (result_b.variant_id in desktop_variant_ids)
+            return 1;
+
+        if (result_a.name == "GNOME OS")
+            return -1;
+        if (result_b.name == "GNOME OS")
+            return 1;
+
+        return 0;
     }
 
     [GtkCallback]
@@ -129,7 +148,20 @@ public class Boxes.OsSelectionPage : Adw.NavigationPage {
 }
 
 private class Boxes.OsSearchResult {
-    public string name;
+    private string _name;
+    public string name {
+        get {
+            return _name;
+        }
+
+        set {
+            /* libosinfo has OS entries with version set to "unknown" to handle
+             * the detection of medias with unreleased OSes.
+             * We don't want that to leak to the user interface. */
+            _name = value.replace (" Unknown", "");
+        }
+    }
     public string id;
     public GLib.Date? release_date;
+    public string variant_id;
 }
