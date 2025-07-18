@@ -55,7 +55,7 @@ index 00000000..95927544
 +      </minimum>
 +
 +      <recommended>
-+        <ram>3147483648</ram>
++        <ram>4294967296</ram>
 +        <storage>21474836480</storage>
 +      </recommended>
 +    </resources>
