@@ -86,7 +86,7 @@ public class Virt.VMCreator: GLib.Object {
         }
     }
 
-    public void load_recommended_resources () {
+    private void load_recommended_resources () {
         Osinfo.ResourcesList resources_list = os.get_recommended_resources ();
         var resources = resources_list.get_nth (0) as Osinfo.Resources;
 

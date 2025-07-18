@@ -82,8 +82,6 @@ public class Boxes.Assistant : Adw.Dialog {
     [GtkCallback]
     private void on_os_selected (Osinfo.Os os) {
         vm_creator.os = os_row.os = os;
-        vm_creator.title = os.get_name ();
-        vm_creator.load_recommended_resources ();
 
         navigation.pop ();
     }
