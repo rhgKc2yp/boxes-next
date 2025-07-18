@@ -37,6 +37,22 @@ public class Boxes.MachineActionsMenu : Adw.Bin {
                         (Gtk.WidgetActionActivateFunc) open_properties);
         install_action ("machine-actions.delete", null,
                         (Gtk.WidgetActionActivateFunc) delete_machine);
+
+        notify["machine"].connect (sync_shutdown_action_with_machine_state);
+        sync_shutdown_action_with_machine_state ();
+    }
+
+    private void sync_shutdown_action_with_machine_state () {
+        bool shutdown_enabled = false;
+        if (machine != null) {
+            shutdown_enabled = machine.is_running;
+
+            machine.notify["is-running"].connect (() => {
+                action_set_enabled ("machine-actions.force_shutdown", machine.is_running);
+            });
+        }
+
+        action_set_enabled ("machine-actions.force_shutdown", shutdown_enabled);
     }
 
     private void open_in_new_window () {
