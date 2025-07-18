@@ -196,6 +196,7 @@ public class Virt.Machine: GLib.Object {
 
     public void force_shutdown () {
         debug ("Force shutdown '%s'", this.title);
+        stopped ();
 
         try {
             this.domain.stop (0);
