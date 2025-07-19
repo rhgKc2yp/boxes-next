@@ -13,7 +13,12 @@ template $BoxesCollection: Adw.NavigationPage {
 
       [start]
       Button {
-        icon-name: "document-new-symbolic";
+        styles [
+          "flat",
+        ]
+
+        label: _("_Open");
+        use-underline: true;
         clicked => $on_add_button_clicked();
       }
 
