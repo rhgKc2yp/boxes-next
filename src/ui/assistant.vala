@@ -34,7 +34,8 @@ public class Boxes.Assistant : Adw.Dialog {
 
     [GtkChild]
     private unowned Adw.EntryRow name_row;
-
+    [GtkChild]
+    private unowned Gtk.Label duplicate_name_label;
     [GtkChild]
     private unowned Boxes.RamRow ram_row;
     [GtkChild]
@@ -84,5 +85,16 @@ public class Boxes.Assistant : Adw.Dialog {
         vm_creator.os = os_row.os = os;
 
         navigation.pop ();
+    }
+
+    [GtkCallback]
+    private void detect_duplicate_machine_title () {
+        Boxes.libvirt_broker.foreach_machine ((machine) => {
+            string title = name_row.text.chomp ();
+            bool duplicate = machine.title == title;
+
+            create_button.sensitive = !duplicate;
+            duplicate_name_label.visible = duplicate;
+        });
     }
 }

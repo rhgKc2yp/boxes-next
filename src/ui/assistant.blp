@@ -17,6 +17,19 @@ template $BoxesAssistant: Adw.Dialog {
           Adw.PreferencesGroup {
             Adw.EntryRow name_row {
               title: _("Name");
+
+              changed => $detect_duplicate_machine_title();
+            }
+
+            Gtk.Label duplicate_name_label {
+              styles [
+                "caption",
+              ]
+
+              visible: false;
+              halign: start;
+              margin-top: 10;
+              label: _("A machine with this title already exists.");
             }
           }
 

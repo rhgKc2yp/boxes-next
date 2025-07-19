@@ -122,8 +122,8 @@ public class Virt.Broker: GLib.Object {
         yield vm_creator.create ();
     }
 
-    private delegate void MachineForeachFunc (Virt.Machine machine, uint position);
-    private void foreach_machine (MachineForeachFunc foreach_func) {
+    public delegate void MachineForeachFunc (Virt.Machine machine, uint position);
+    public void foreach_machine (MachineForeachFunc foreach_func) {
         for (int idx = 0; idx < model.get_n_items (); idx++) {
             Virt.Machine machine = model.get_item (idx) as Virt.Machine;
 
