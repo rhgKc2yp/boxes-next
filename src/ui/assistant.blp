@@ -2,7 +2,7 @@ using Gtk 4.0;
 using Adw 1;
 
 template $BoxesAssistant: Adw.Dialog {
-  title: _("Create a Virtual Machine");
+  title: _("Create a Box");
   content-width: 360;
 
   Adw.NavigationView navigation {
@@ -29,7 +29,7 @@ template $BoxesAssistant: Adw.Dialog {
               visible: false;
               halign: start;
               margin-top: 10;
-              label: _("A machine with this title already exists.");
+              label: _("A box with this title already exists.");
             }
           }
 
@@ -75,7 +75,7 @@ template $BoxesAssistant: Adw.Dialog {
 
           Adw.PreferencesGroup {
             Adw.ButtonRow create_button {
-              title: _("Create Virtual Machine");
+              title: _("Create");
               activated => $create();
 
               styles [
