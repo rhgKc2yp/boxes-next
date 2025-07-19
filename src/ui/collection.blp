@@ -28,6 +28,10 @@ template $BoxesCollection: Adw.NavigationPage {
 
     content: ScrolledWindow {
       Stack stack {
+        styles [
+          "view",
+        ]
+
         StackPage {
           name: "empty-state";
 
@@ -52,6 +56,12 @@ template $BoxesCollection: Adw.NavigationPage {
           name: "collection-view";
 
           child: GridView grid_view {
+            margin-start: 30;
+            margin-end: 30;
+            margin-top: 30;
+            margin-bottom: 30;
+            max-columns: 3;
+            halign: center;
             single-click-activate: true;
             activate => $on_item_activated();
 
