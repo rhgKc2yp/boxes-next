@@ -74,16 +74,27 @@ template $BoxesAssistant: Adw.Dialog {
           }
 
           Adw.PreferencesGroup {
-            Adw.ButtonRow create_button {
-              title: _("Create");
-              activated => $create();
+            styles [
+              "transparent"
+            ]
 
+            halign: center;
+            Adw.ButtonRow create_button {
               styles [
+                "pill",
                 "suggested-action",
               ]
+
+              title: _("Create");
+
+              activated => $create();
             }
 
-            Adw.ButtonRow {
+            Adw.ButtonRow creating_button {
+              styles [
+                "pill",
+              ]
+
               visible: bind create_button.visible inverted;
 
               Box {
@@ -92,7 +103,7 @@ template $BoxesAssistant: Adw.Dialog {
                 Adw.Spinner {}
 
                 Label {
-                  label: _("Creating Virtual Machine");
+                  label: _("Create");
 
                   styles [
                     "title",
@@ -110,4 +121,11 @@ template $BoxesAssistant: Adw.Dialog {
       os-selected => $on_os_selected();
     }
   }
+}
+
+SizeGroup {
+  widgets [
+    create_button,
+    creating_button,
+  ]
 }
