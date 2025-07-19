@@ -86,6 +86,8 @@ public class Boxes.Window : Adw.ApplicationWindow {
                 title = _("Failed to Open Display"),
                 description = error.message,
             });
+
+            return;
         }
 
         try {
