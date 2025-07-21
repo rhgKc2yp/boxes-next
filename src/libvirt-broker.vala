@@ -221,8 +221,13 @@ public class Virt.Broker: GLib.Object {
 
             GVir.StoragePool? pool = get_storage_pool ();
             if (pool == null) {
-                warning ("Failed to find storage pool");
-                return;
+                pool = create_default_storage_pool ();
+                if (pool != null) {
+                    yield ensure_storage_pool ();
+                    return;
+                }
+
+                critical ("Failed to load storage pool");
             }
 
             if (pool.get_info ().state == GVir.StoragePoolState.INACTIVE)
