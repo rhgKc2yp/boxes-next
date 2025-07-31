@@ -385,7 +385,7 @@
                     "buildsystem": "simple",
                     "builddir": true,
                     "build-commands": [
-                        "make",
+                        "make -j$(nproc)",
                         "osinfo-db-import --dir /app/share/osinfo/ osinfo-db-*.tar.xz"
                     ],
                     "sources": [
