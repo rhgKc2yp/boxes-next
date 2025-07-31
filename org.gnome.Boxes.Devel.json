@@ -21,7 +21,11 @@
     ],
     "build-options" : {
         "append-path" : "/usr/lib/sdk/vala/bin",
-        "prepend-ld-library-path" : "/usr/lib/sdk/vala/lib"
+        "prepend-ld-library-path" : "/usr/lib/sdk/vala/lib",
+        "env" : {
+            "CC" : "ccache gcc",
+            "CXX" : "ccache g++"
+        }
     },
     "cleanup" : [
         "/include",
