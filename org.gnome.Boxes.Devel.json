@@ -15,7 +15,6 @@
         "--device=kvm",
         "--socket=wayland",
         "--socket=session-bus",
-        "--own-name=org.qemu",
         "--filesystem=home",
         "--filesystem=xdg-run/gvfsd"
     ],
