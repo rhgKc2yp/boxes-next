@@ -13,3 +13,7 @@ Follow the steps in the [Getting the app to build](https://welcome.gnome.org/en/
 ## Developer Documentation
 
 The Boxes developer documentation is published as GitLab Pages in $DOCS_GITLAB_PAGES_URL.
+
+## Design
+
+Boxes is designed by the GNOME design team and its user interface is based on the mockups at https://gitlab.gnome.org/Teams/Design/app-mockups/-/tree/master/boxes
