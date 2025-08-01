@@ -27,6 +27,7 @@
 public class Virt.MachineMetadata: GLib.Object {
     public const string BOXES_XMLNS = "https://gnomeboxes.org/xmlns";
     public const string OSINFO_XMLNS = "http://libosinfo.org/xmlns/libvirt/domain/1.0";
+    private const string GENERIC_OS_LOGO = "generic-os-logo";
 
     public static string? get_metadata (GVirConfig.Domain config, string xmlns = BOXES_XMLNS) {
         return config.get_custom_xml (xmlns);
@@ -34,7 +35,7 @@ public class Virt.MachineMetadata: GLib.Object {
 
     public static string? get_os_logo (GVirConfig.Domain config) {
         string? metadata = get_metadata (config, OSINFO_XMLNS);
-        string distro = "generic-os-logo";
+        string distro = GENERIC_OS_LOGO;
 
         if (metadata == null)
             return null;
@@ -57,7 +58,15 @@ public class Virt.MachineMetadata: GLib.Object {
             }
         }
 
-        return "/org/gnome/Boxes/%s.svg".printf (distro);
+        string logo_path = "/org/gnome/Boxes/%s.svg".printf (distro);
+
+        try {
+            GLib.resources_lookup_data (logo_path, GLib.ResourceLookupFlags.NONE);
+        } catch (GLib.Error error) {
+            logo_path = "/org/gnome/Boxes/%s.svg".printf (GENERIC_OS_LOGO);
+        }
+
+        return logo_path;
     }
 
     public static void add_metadata (GVirConfig.Domain config, string[] metadata) {
