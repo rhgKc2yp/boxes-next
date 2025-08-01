@@ -50,7 +50,10 @@ public class Virt.MachineMetadata: GLib.Object {
                 Osinfo.Db db = Boxes.app.get_osinfo_db ();
                 Osinfo.Os os = db.get_os (id);
 
-                distro = os.get_distro () ?? distro;
+                if (os != null)
+                    distro = os.get_distro () ?? distro;
+                else
+                    warning ("Cannot find os with id: '%s'", id);
             }
         }
 
