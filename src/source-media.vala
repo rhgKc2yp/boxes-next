@@ -65,9 +65,21 @@ public class Virt.SourceMedia: GLib.Object {
                                                                null); // FIXME: cancellable
         string? host_path = file_info.get_attribute_string (ATTRIBUTE_HOST_PATH);
         if (host_path != null)
-            return host_path;
+            return sanitize_host_path (host_path);
 
         return file.get_path ();
+    }
+
+    /* Early portal versions added a "\\x00" suffix, trim it if present.
+     * Based on https://gitlab.gnome.org/GNOME/gnome-text-editor/-/commit/2ed1721
+     * See also https://github.com/flatpak/xdg-desktop-portal/pull/1597
+     **/
+    private string sanitize_host_path (string path) {
+        if (path.has_suffix ("\\x00")) {
+            return path.substring (0, path.length - 4);
+        }
+
+        return path;
     }
 
     private bool media_matches_content_type (bool installed) {
