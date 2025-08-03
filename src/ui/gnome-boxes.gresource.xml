@@ -17,6 +17,5 @@
     <file preprocess="xml-stripblanks">gtk/help-overlay.ui</file>
 
     <file>style.css</file>
-    <file>icons/scalable/actions/sliders-horizontal-symbolic.svg</file>
   </gresource>
 </gresources>
