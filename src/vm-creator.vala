@@ -72,7 +72,7 @@ public class Virt.VMCreator: GLib.Object {
 
                 //args += ("--disk=%s,device=cdrom").printf (path);
                 args += ("--cdrom=%s").printf (path);
-                args += ("--disk=,size=%llu").printf (disk_size / Osinfo.GIBIBYTES);
+                args += ("--disk=,size=%" + uint64.FORMAT).printf (disk_size / Osinfo.GIBIBYTES);
             } else {
                 debug ("Source media is a VM. Starting import...");
 
