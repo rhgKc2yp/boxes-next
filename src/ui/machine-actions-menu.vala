@@ -28,7 +28,7 @@ public class Boxes.MachineActionsMenu : Adw.Bin {
     [GtkChild]
     private unowned Adw.AlertDialog delete_machine_dialog;
 
-    construct {
+    static construct {
         install_action ("machine-actions.open-in-new-window", null,
                         (Gtk.WidgetActionActivateFunc) open_in_new_window);
         install_action ("machine-actions.force_shutdown", null,
@@ -37,7 +37,9 @@ public class Boxes.MachineActionsMenu : Adw.Bin {
                         (Gtk.WidgetActionActivateFunc) open_properties);
         install_action ("machine-actions.delete", null,
                         (Gtk.WidgetActionActivateFunc) delete_machine);
+    }
 
+    construct {
         notify["machine"].connect (sync_shutdown_action_with_machine_state);
         sync_shutdown_action_with_machine_state ();
     }
