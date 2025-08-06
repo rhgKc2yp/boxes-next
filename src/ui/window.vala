@@ -39,6 +39,11 @@ public class Boxes.Window : Adw.ApplicationWindow {
 
         var css_provider = new Gtk.CssProvider ();
         css_provider.load_from_resource ("/org/gnome/Boxes/style.css");
+
+	/*
+	 * warning: `Gtk.StyleContext' has been deprecated since 4.10 is a vala bug.
+	 * Refer https://gitlab.gnome.org/GNOME/vala/-/issues/1429.
+	 */
         Gtk.StyleContext.add_provider_for_display (get_display (),
                                                    css_provider,
                                                    Gtk.STYLE_PROVIDER_PRIORITY_APPLICATION);
