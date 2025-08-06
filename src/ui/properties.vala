@@ -58,7 +58,7 @@ public class Boxes.Properties : Adw.Dialog {
     }
 
     private void setup_boot_devices_row () {
-        var expression = new Gtk.PropertyExpression (typeof (Virt.BootOption), null, "title");
+        Gtk.Expression expression = new Gtk.PropertyExpression (typeof (Virt.BootOption), null, "title");
         boot_devices_row.set_expression (expression);
 
         boot_devices_row.set_model (machine.config.get_bootable_devices ());
