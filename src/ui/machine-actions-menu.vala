@@ -55,22 +55,22 @@ public class Boxes.MachineActionsMenu : Adw.Bin {
         action_set_enabled ("machine-actions.force_shutdown", shutdown_enabled);
     }
 
-    private void open_in_new_window () {
+    private void open_in_new_window (string action_name, Variant? param) {
         Boxes.Window new_window = new Boxes.Window (Boxes.app);
 
         new_window.present ();
         new_window.connect_to_display.begin (machine, false);
     }
 
-    private void force_shutdown () {
+    private void force_shutdown (string action_name, Variant? param) {
         machine.force_shutdown ();
     }
 
-    private void open_properties () {
+    private void open_properties (string action_name, Variant? param) {
         Boxes.main_window.open_machine_properties (machine);
     }
 
-    private void delete_machine () {
+    private void delete_machine (string action_name, Variant? param) {
         delete_machine_dialog.present (Boxes.app.active_window);
     }
 

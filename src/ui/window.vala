@@ -129,7 +129,7 @@ public class Boxes.Window : Adw.ApplicationWindow {
         properties_dialog.present (Boxes.app.active_window);
     }
 
-    private void show_console () {
+    private void show_console (string action_name, Variant? param) {
         navigation.push (console_page);
 
         console_page.child_exited.connect (() => {
