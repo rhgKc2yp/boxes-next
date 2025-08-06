@@ -97,7 +97,7 @@ public class Virt.VMCreator: GLib.Object {
     private async void run_virt_install (string[] args) throws Boxes.VMCreationError {
         try {
             if (!Process.spawn_async (null, args, null, SpawnFlags.SEARCH_PATH, null, null)) {
-                warning ("Failed to launch virt-install with: %s", string.join (" ", args));
+                warning ("Failed to launch virt-install with: %s", string.joinv (" ", args));
             }
         } catch (GLib.Error error) {
             throw new Boxes.VMCreationError.FAILED_TO_SPAWN_VIRT_INSTALL (error.message);
