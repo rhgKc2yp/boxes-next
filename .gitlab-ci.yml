@@ -1,0 +1,32 @@
+include:
+  - project: "gnome/citemplates"
+    file: "templates/default-rules.yml"
+  - project: "gnome/citemplates"
+    file: "flatpak/flatpak_ci_initiative.yml"
+  - component: "gitlab.gnome.org/GNOME/citemplates/release-service@master"
+    inputs:
+      dist-job-name: "flatpak"
+
+variables:
+  MANIFEST_PATH: "org.gnome.Boxes.Devel.json"
+  MESON_ARGS: "-Dprofile=devel"
+  FLATPAK_MODULE: "gnome-boxes"
+  APP_ID: "org.gnome.BoxesDevel"
+  RUNTIME_REPO: "https://nightly.gnome.org/gnome-nightly.flatpakrepo"
+  BUNDLE: "org.gnome.BoxesDevel.flatpak"
+
+flatpak:
+  image: "quay.io/gnome_infrastructure/gnome-runtime-images:gnome-master"
+  extends: ".flatpak@x86_64"
+
+flatpak-aarch64:
+  image: "quay.io/gnome_infrastructure/gnome-runtime-images:gnome-master"
+  extends: ".flatpak@aarch64"
+
+nightly:
+  extends: ".publish_nightly"
+  needs: ["flatpak"]
+
+nightly-aarch64:
+  extends: ".publish_nightly"
+  needs: ["flatpak-aarch64"]
