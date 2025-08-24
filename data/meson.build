@@ -6,14 +6,15 @@ desktop_file = i18n.merge_file(
     output: 'org.gnome.Boxes.desktop.desktop.in',
     configuration: desktop_conf
   ),
-  output: '@0@'.format(application_id),
+  output: '@0@.desktop'.format(application_id),
   type: 'desktop',
   po_dir: '../po',
   install: true,
   install_dir: join_paths(get_option('datadir'), 'applications')
 )
 
-desktop_utils = find_program('desktop-file-validate', required: false)
+desktop_utils = find_program('desktop-file-validate', required: true)
+
 if desktop_utils.found()
   test('Validate desktop file', desktop_utils, args: [desktop_file])
 endif
