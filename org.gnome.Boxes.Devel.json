@@ -455,7 +455,7 @@
                 {
                     "type": "git",
                     "url": "https://gitlab.gnome.org/gnome/blueprint-compiler",
-                    "branch": "main"
+                    "tag": "0.18.0"
                 }
            ]
         },
