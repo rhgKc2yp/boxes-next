@@ -362,7 +362,7 @@
                     "name": "cdrkit",
                     "buildsystem": "cmake-ninja",
                     "config-opts": [
-                        "-DCMAKE_POLICY_VERSION_MINIMUM=4"
+                        "-DCMAKE_POLICY_VERSION_MINIMUM=4.1"
                     ],
                     "sources": [
                         {
