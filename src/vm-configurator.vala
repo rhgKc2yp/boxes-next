@@ -282,8 +282,10 @@ public class Virt.VMConfigurator: GLib.Object {
         return false;
     }
 
-    /** Adds metadata to the libvirt domain config and re-adds cdrom device if
-     * an operating system has not been installed in the disk. */
+    /**
+     * Adds metadata to the libvirt domain config and re-adds cdrom device if
+     * an operating system has not been installed in the disk.
+     */
     public async void initial_setup (Virt.SourceMedia source_media) {
         try {
             GVirConfig.Domain config = domain.get_config (GVir.DomainXMLFlags.INACTIVE);
@@ -306,8 +308,10 @@ public class Virt.VMConfigurator: GLib.Object {
         }
     }
 
-    /** Detects whether an operating system has been installed in the machine
-     * disk. Also updates the machine metadata and ejects the cdrom (installation media). */
+    /**
+     * Detects whether an operating system has been installed in the machine
+     * disk. Also updates the machine metadata and ejects the cdrom (installation media).
+     */
     public void finish_installation () {
         if (get_metadata_property ("os-state") == "installed") {
             /* Machine is marked as "installed". Nothing to do. */
