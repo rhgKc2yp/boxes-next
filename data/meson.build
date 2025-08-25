@@ -19,17 +19,17 @@ if desktop_utils.found()
   test('Validate desktop file', desktop_utils, args: [desktop_file])
 endif
 
-appstream_file = i18n.merge_file(
-        input: 'org.gnome.Boxes.appdata.xml.in',
-       output: '@0@.appdata.xml'.format(application_id),
+metainfo_file = i18n.merge_file(
+        input: 'org.gnome.Boxes.metainfo.xml.in',
+       output: '@0@.metainfo.xml'.format(application_id),
        po_dir: '../po',
       install: true,
-  install_dir: join_paths(get_option('datadir'), 'appdata')
+  install_dir: join_paths(get_option('datadir'), 'metainfo')
 )
 
 appstream_util = find_program('appstream-util', required: false)
 if appstream_util.found()
-  test('Validate appstream file', appstream_util, args: ['validate', appstream_file])
+  test('Validate metainfo file', appstream_util, args: ['validate', metainfo_file])
 endif
 
 install_data('org.gnome.Boxes.gschema.xml',
