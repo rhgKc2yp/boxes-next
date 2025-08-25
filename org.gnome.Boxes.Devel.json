@@ -252,8 +252,8 @@
             "sources": [
                 {
                     "type": "archive",
-                    "url": "https://download.qemu.org/qemu-8.1.1.tar.xz",
-                    "sha256": "37ce2ef5e500fb752f681117c68b45118303ea49a7e26bd54080ced54fab7def"
+                    "url": "https://download.qemu.org/qemu-10.1.0-rc4.tar.xz",
+                    "sha256": "2e4af5b78f97808ddf726ecc0f0a9f1467e1c3929bcd13a563e2bb498440cf8a"
                 }
             ],
             "modules": [
@@ -303,6 +303,21 @@
                             "type": "archive",
                             "url": "https://spice-space.org/download/usbredir/usbredir-0.13.0.tar.xz",
                             "sha256": "4ba6faa02c0ae6deeb4c53883d66ab54b3a5899bead42ce4ded9568b9a7dc46e"
+                        }
+                    ]
+                },
+                {
+                    "name": "dtc",
+                    "buildsystem": "meson",
+                    "config-opts": [
+                      "-Dtools=false",
+                      "-Dtests=false"
+                    ],
+                    "sources": [
+                        {
+                            "type": "archive",
+                            "url": "https://www.kernel.org/pub/software/utils/dtc/dtc-1.7.2.tar.xz",
+                            "sha256": "92d8ca769805ae1f176204230438fe52808f4e1c7944053c9eec0e649b237539"
                         }
                     ]
                 }
