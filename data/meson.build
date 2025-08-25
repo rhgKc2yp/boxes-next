@@ -54,5 +54,17 @@ if compile_schemas.found()
        args: ['--strict', '--dry-run', meson.current_source_dir()])
 endif
 
+dbus_conf = configuration_data()
+dbus_conf.set('appid', application_id)
+dbus_conf.set('bindir', join_paths(get_option('prefix'), get_option('bindir')))
+dbus_conf.set('libexecdir', join_paths(get_option('prefix'), get_option('libexecdir')))
+configure_file(
+  input: 'org.gnome.Boxes.service.in',
+  output: '@0@.service'.format(application_id),
+  configuration: dbus_conf,
+  install: true,
+  install_dir: join_paths(get_option('datadir'), 'dbus-1', 'services')
+)
+
 subdir('icons')
 subdir('logos')
