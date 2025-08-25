@@ -464,17 +464,6 @@
             ]
         },
         {
-           "name": "blueprint-compiler",
-           "buildsystem": "meson",
-           "sources" : [
-                {
-                    "type": "git",
-                    "url": "https://gitlab.gnome.org/gnome/blueprint-compiler",
-                    "tag": "0.18.0"
-                }
-           ]
-        },
-        {
             "name" : "gnome-boxes",
             "builddir" : true,
             "buildsystem" : "meson",
