@@ -21,6 +21,7 @@ endif
 
 metainfo_conf = configuration_data()
 metainfo_conf.set('appid', application_id)
+metainfo_conf.set('version', meson.project_version())
 metainfo_file = i18n.merge_file(
         input: configure_file(
           input: 'org.gnome.Boxes.metainfo.xml.in',
