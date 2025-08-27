@@ -6,10 +6,13 @@ include:
   - component: "gitlab.gnome.org/GNOME/citemplates/release-service@master"
     inputs:
       dist-job-name: "flatpak"
+  - component: "gitlab.gnome.org/GNOME/citemplates/basic-deploy-docs@master"
+    inputs:
+      docs-job-name: "flatpak"
 
 variables:
   MANIFEST_PATH: "org.gnome.Boxes.Devel.json"
-  MESON_ARGS: "-Dprofile=devel"
+  MESON_ARGS: "-Dprofile=devel -Ddocs=enabled"
   FLATPAK_MODULE: "gnome-boxes"
   APP_ID: "org.gnome.BoxesDevel"
   RUNTIME_REPO: "https://nightly.gnome.org/gnome-nightly.flatpakrepo"
