@@ -142,15 +142,11 @@ public class Boxes.Application : Adw.Application {
     }
 
     private void on_about_action () {
-        var about = new Adw.AboutDialog () {
-            application_name = "Boxes",
-            application_icon = Config.APPLICATION_ID,
-            developer_name = "The GNOME Project",
-            version = Config.VERSION,
-            developers = { "Felipe Borges" },
-            artists = { "Jakub Steiner" },
-            copyright = "© 2024 Red Hat, Inc",
-        };
+        var about = new Adw.AboutDialog.from_appdata ("/org/gnome/Boxes/appdata", null);
+
+        about.developers = { "Felipe Borges" };
+        about.artists = { "Jakub Steiner" };
+        about.copyright = "© 2024 Red Hat, Inc";
 
         about.present (this.active_window);
     }

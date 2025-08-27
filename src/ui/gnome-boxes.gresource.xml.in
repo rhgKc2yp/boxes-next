@@ -17,5 +17,6 @@
     <file preprocess="xml-stripblanks">gtk/help-overlay.ui</file>
 
     <file>style.css</file>
+    <file alias="appdata" compressed="true" preprocess="xml-stripblanks">./../../data/@appid@.metainfo.xml</file>
   </gresource>
 </gresources>

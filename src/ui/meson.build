@@ -38,8 +38,14 @@ blueprints = custom_target(
   ],
 )
 
+gresource_conf = configuration_data()
+gresource_conf.set('appid', application_id)
 gresource = gnome.compile_resources('gnome-boxes-resources',
-  'gnome-boxes.gresource.xml',
+  configure_file(
+    input: 'gnome-boxes.gresource.xml.in',
+    output: 'gnome-boxes.gresource.xml',
+    configuration: gresource_conf,
+  ),
   c_name: 'gnome_boxes',
   export: true,
   dependencies: blueprints,
