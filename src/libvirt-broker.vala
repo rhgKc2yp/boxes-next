@@ -19,7 +19,7 @@
  */
 
 /**
- * Manages our connection with the Libvirt daemon
+ * Manages our connection with the Libvirt daemon. Creates and deletes virtual machines.
  *
  * //Virt.Broker// establishes a connection with the
  * [[https://libvirt.org/uri.html|Libvirt user-session mode daemon]] using
@@ -43,6 +43,9 @@ public class Virt.Broker: GLib.Object {
 
     private Virt.VMCreator? current_vm_creation;
 
+    /**
+     * Connects to the Libvirt daemon and fetches the available virtual machines.
+     */
     public async void open_connection (GLib.Cancellable? cancellable) throws GLib.Error {
         connection = new GVir.Connection ("qemu:///session");
 
@@ -88,7 +91,10 @@ public class Virt.Broker: GLib.Object {
         post_install_setup (machine);
     }
 
-    private void post_install_setup (Virt.Machine machine) {
+    /**
+     * Updates the VM title and calls {@link Virt.VMConfigurator.initial_setup}.
+     */
+    protected void post_install_setup (Virt.Machine machine) {
         machine.title = current_vm_creation.title;
 
         machine.config.initial_setup.begin (current_vm_creation.source_media);
@@ -116,6 +122,12 @@ public class Virt.Broker: GLib.Object {
         return found_machine;
     }
 
+    /**
+     * Takes a reference to the {@link Virt.VMCreator} and calls {@link VMCreator.create}
+     *
+     * The reference to the {@link VMCreator} is needed for the
+     * {@link Virt.Broker.post_install_setup} tasks.
+     */
     public async void create_vm (Virt.VMCreator vm_creator) throws Boxes.VMCreationError {
         this.current_vm_creation = vm_creator;
 
@@ -240,6 +252,9 @@ public class Virt.Broker: GLib.Object {
     }
 }
 
+/**
+ * The available memory and storage resources in the host system.
+ */
 public class Virt.Resources {
     public uint64 memory;
     public uint64 available_disk_space;

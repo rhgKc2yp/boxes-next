@@ -18,6 +18,9 @@
  * SPDX-License-Identifier: GPL-3.0-or-later
  */
 
+/**
+ * Reusable page for showing error messages to the user.
+ */
 [GtkTemplate (ui = "/org/gnome/Boxes/error-page.ui")]
 public class Boxes.ErrorPage : Adw.NavigationPage {
     [GtkChild]

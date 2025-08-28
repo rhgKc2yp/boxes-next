@@ -18,6 +18,14 @@
  * SPDX-License-Identifier: GPL-3.0-or-later
  */
 
+
+/**
+ * A window wraps the toplevel widgets, such as the {@link Boxes.Collection} and {@link Boxes.Display}.
+ *
+ * Only the first {@link Boxes.Window} instance shows the {@link Boxes.Collection}
+ * page. Additional window instances are for the "Open in a new window" use-case,
+ * which packs a {@link Boxes.Display} widget and no "go back" button.
+ */
 [GtkTemplate (ui = "/org/gnome/Boxes/window.ui")]
 public class Boxes.Window : Adw.ApplicationWindow {
     [GtkChild]
@@ -79,6 +87,9 @@ public class Boxes.Window : Adw.ApplicationWindow {
         });
     }
 
+    /**
+     *  Calls {@link Virt.Machine.open_display} and displays its errors as {@link Boxes.ErrorPage}.
+     */
     public async void connect_to_display (Virt.Machine machine, bool is_main_window = true) {
         machine.stopped.connect (() => {
             pop_display (is_main_window);

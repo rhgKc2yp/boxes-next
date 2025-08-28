@@ -22,8 +22,20 @@
  */
 
 /**
- * The page where a machine is configured before creation
+ * Is the dialog for creating a new box
  *
+ * It allows for setting properties such as the name, operating system, memory,
+ * maximum disk size, and preferred firmware, before creating a virtual machine.
+ *
+ * Selecting a good {@link Osinfo.Os} is essential for the optimal performance of
+ * the virtual machine. When Libosinfo fails to detect the operating system of
+ * a bootable media, we rely on the user selecting the best option.
+ *
+ * A {@link Boxes.Assistant} is created with a {@link Virt.SourceMedia} which it uses to
+ * initialise its {@link Virt.VMCreator} object.
+ *
+ * The widget properties in the Boxes.Assistant dialog are binded to {@link Virt.VMCreator}
+ * properties.
  */
 [GtkTemplate (ui = "/org/gnome/Boxes/assistant.ui")]
 public class Boxes.Assistant : Adw.Dialog {
@@ -32,23 +44,36 @@ public class Boxes.Assistant : Adw.Dialog {
     [GtkChild]
     private unowned Adw.NavigationView navigation;
 
+    /**
+     * The virtual machine human readable title displayed on the user interface.
+     */
     [GtkChild]
-    private unowned Adw.EntryRow name_row;
+    protected unowned Adw.EntryRow name_row;
     [GtkChild]
     private unowned Gtk.Label duplicate_name_label;
-    [GtkChild]
-    private unowned Boxes.RamRow ram_row;
-    [GtkChild]
-    private unowned Boxes.DiskRow disk_row;
 
     [GtkChild]
-    private unowned Boxes.OsRow os_row;
-
+    protected unowned Boxes.RamRow ram_row;
     [GtkChild]
-    private unowned Adw.ButtonRow create_button;
+    protected unowned Boxes.DiskRow disk_row;
 
+    /**
+     * Opens {@link Boxes.OsSelectionPage}.
+     */
     [GtkChild]
-    private unowned Adw.ToggleGroup firmware_toggle_group;
+    protected unowned Boxes.OsRow os_row;
+
+    /**
+     * Calls {@link Virt.Broker.create_vm} with the chosen user preferences.
+     */
+    [GtkChild]
+    protected unowned Adw.ButtonRow create_button;
+
+    /**
+     * Allows choosing between UEFI (preferred) and BIOS (legacy) firmware.
+     */
+    [GtkChild]
+    protected unowned Adw.ToggleGroup firmware_toggle_group;
 
     public Assistant (Virt.SourceMedia source_media) {
         vm_creator = new Virt.VMCreator (source_media);

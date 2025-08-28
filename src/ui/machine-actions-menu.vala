@@ -21,6 +21,9 @@
  * SPDX-License-Identifier: GPL-3.0-or-later
  */
 
+/**
+ * It is the menu of actions for a single box
+ */
 [GtkTemplate (ui = "/org/gnome/Boxes/machine-actions-menu.ui")]
 public class Boxes.MachineActionsMenu : Adw.Bin {
     public unowned Virt.Machine machine { get; set; }

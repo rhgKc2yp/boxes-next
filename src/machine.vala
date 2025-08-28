@@ -121,6 +121,13 @@ public class Virt.Machine: GLib.Object {
         config = new Virt.VMConfigurator (domain);
     }
 
+    /**
+     * Starts the virtual machine and creates the {@link GLib.DBusConnection} connection
+     * for {@link Mks.Session}.
+     *
+     * The dbus display sock address is resolved at runtime, therefore we need
+     * to start the guest first.
+     */
     public async void open_display () throws Boxes.MachineError {
         try {
             GVirConfig.DomainGraphics device = config.get_display_device ();

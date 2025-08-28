@@ -21,8 +21,13 @@
  * SPDX-License-Identifier: GPL-3.0-or-later
  */
 
+/**
+ * The base class for {@link Boxes.RamRow} and {@link Boxes.DiskRow}.
+ *
+ * Handles size format parsing.
+ */
 [GtkTemplate (ui = "/org/gnome/Boxes/memory-row.ui")]
-public class Boxes.MemoryRow : Adw.ActionRow {
+public abstract class Boxes.MemoryRow : Adw.ActionRow {
     [GtkChild]
     protected unowned Gtk.SpinButton spin_button;
 
@@ -76,6 +81,9 @@ public class Boxes.MemoryRow : Adw.ActionRow {
     }
 }
 
+/**
+ * Uses {@link Virt.Resources} to query for the maximum memory ram available.
+ */
 public class Boxes.RamRow : Boxes.MemoryRow {
     construct {
         Virt.Resources host = Boxes.libvirt_broker.get_host_resources ();
@@ -88,6 +96,10 @@ public class Boxes.RamRow : Boxes.MemoryRow {
     }
 }
 
+/**
+ * Uses {@link Virt.Resources} to cap the maximum disk size to the available disk space.
+ *
+ */
 public class Boxes.DiskRow : Boxes.MemoryRow {
     construct {
         Virt.Resources host = Boxes.libvirt_broker.get_host_resources ();

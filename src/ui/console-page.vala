@@ -21,6 +21,17 @@
  * SPDX-License-Identifier: GPL-3.0-or-later
  */
 
+/**
+ * Spawns [[https://www.libvirt.org/manpages/virsh.html|virsh]] in a {@link Vte.Terminal}
+ *
+ * This console makes it easier to debug and perform unsupported operations in
+ * the virtual machines.
+ *
+ * It is particularly useful because the Boxes Flatpak
+ * container bundles its libvirt daemon, making //virsh// hard to access from
+ * outside the container.
+ *
+ */
 [GtkTemplate (ui = "/org/gnome/Boxes/console-page.ui")]
 public class Boxes.ConsolePage : Adw.NavigationPage {
     [GtkChild]
@@ -28,6 +39,9 @@ public class Boxes.ConsolePage : Adw.NavigationPage {
 
     private bool opened = false;
 
+    /**
+     * Emitted when the terminal detects that //virsh// has exited.
+     */
     public signal void child_exited ();
 
     private void spawn_virsh () {

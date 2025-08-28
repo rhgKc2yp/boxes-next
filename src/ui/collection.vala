@@ -99,6 +99,9 @@ public class Boxes.Collection : Adw.NavigationPage {
     }
 }
 
+/**
+ * It is the top level menu that handles the app and window actions
+ */
 [GtkTemplate (ui = "/org/gnome/Boxes/global-menu.ui")]
 public class Boxes.GlobalMenu : Adw.Bin {
 }

@@ -21,6 +21,9 @@
  * SPDX-License-Identifier: GPL-3.0-or-later
  */
 
+/**
+ * Shows the selected operating system name and its logo
+ */
 [GtkTemplate (ui = "/org/gnome/Boxes/os-row.ui")]
 public class Boxes.OsRow : Adw.ActionRow {
     public Osinfo.Os os { get; set; }
