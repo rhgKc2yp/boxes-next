@@ -271,6 +271,15 @@ public class Virt.VMConfigurator: GLib.Object {
                                                "images",
                                                domain.get_name () + ".qcow2");
             var file = GLib.File.new_for_path (path);
+
+            /* Handle disks from the Boxes SPICE version. */
+            if (!file.query_exists (Boxes.app.cancellable)) {
+                path = Path.build_filename (Environment.get_user_data_dir (),
+                                            "gnome-boxes", "images",
+                                            domain.get_name ());
+                file = GLib.File.new_for_path (path);
+            }
+
             var info = file.query_info ("unix::blocks", 0);
             var blocks = info.get_attribute_uint64 ("unix::blocks");
 
