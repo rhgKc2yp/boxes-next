@@ -327,7 +327,22 @@ public class Virt.VMConfigurator: GLib.Object {
             return;
         }
 
-        if (os_is_installed()) {
+        /* Empty metadata means the VM was created with the Boxes SPICE version.
+         * Let's recreate the metadata. */
+        string? property = get_metadata_property ("os-state");
+        if (property == null) {
+            try {
+                GVirConfig.Domain config = domain.get_config (GVir.DomainXMLFlags.INACTIVE);
+                Virt.MachineMetadata.add_metadata (config, {
+                    "os-state", "installed",
+                 });
+                 domain.set_config (config);
+            } catch (GLib.Error error) {
+                warning ("Failed to migrate metadata from SPICE VM: %s", error.message);
+            }
+        }
+
+        if (os_is_installed ()) {
             eject_cdrom ();
 
             try {
