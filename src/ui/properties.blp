@@ -16,7 +16,7 @@ template $BoxesProperties: Adw.Dialog {
     }
 
     content: Adw.ViewStack stack {
-      Adw.ViewStackPage resources_page {
+      Adw.ViewStackPage {
         title: _("_Resources");
         use-underline: true;
         icon-name: "preferences-system-symbolic";
@@ -29,7 +29,7 @@ template $BoxesProperties: Adw.Dialog {
             }
           }
 
-          Adw.PreferencesGroup {
+          Adw.PreferencesGroup memory_group {
             $BoxesRamRow ram_row {}
 
             $BoxesDiskRow disk_row {}
@@ -37,7 +37,7 @@ template $BoxesProperties: Adw.Dialog {
         };
       }
 
-      Adw.ViewStackPage devices_page {
+      Adw.ViewStackPage {
         title: _("Devices");
         use-underline: true;
         icon-name: "input-mouse-symbolic";

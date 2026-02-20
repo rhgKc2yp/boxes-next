@@ -33,6 +33,8 @@ public class Boxes.Properties : Adw.Dialog {
     private unowned Adw.EntryRow name_row;
 
     [GtkChild]
+    private unowned Adw.PreferencesGroup memory_group;
+    [GtkChild]
     private unowned Boxes.RamRow ram_row;
     [GtkChild]
     private unowned Boxes.DiskRow disk_row;
@@ -55,6 +57,9 @@ public class Boxes.Properties : Adw.Dialog {
 
         setup_boot_devices_row ();
         setup_cdrom_device_row ();
+
+        if (machine.is_running)
+           memory_group.description = _("Changes to the settings below take effect after you restart your box."); 
     }
 
     private void setup_boot_devices_row () {
