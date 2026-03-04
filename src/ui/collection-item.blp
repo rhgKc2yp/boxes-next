@@ -2,53 +2,71 @@ using Gtk 4.0;
 
 template ListItem {
   child: Box {
+    orientation: vertical;
     spacing: 12;
+    width-request: 260;
+    hexpand: false;
+    margin-top: 6;
+    margin-bottom: 6;
+    margin-start: 6;
+    margin-end: 6;
 
     styles [
       "card",
       "machine",
     ]
 
-    Image thumbnail {
-      valign: center;
-      pixel-size: 48;
-      width-request: 64;
-      height-request: 64;
-      resource: bind template.item as <$VirtMachine>.logo;
-
-      styles []
-    }
-
     Box {
-      orientation: vertical;
-      valign: center;
+      orientation: horizontal;
+      spacing: 12;
+      margin-top: 6;
+      margin-bottom: 6;
+      margin-start: 12;
+      margin-end: 12;
       hexpand: true;
 
-      Label {
-        halign: start;
-        wrap: true;
-        lines: 3;
-
-        styles [
-          "heading",
-        ]
-
-        label: bind template.item as <$VirtMachine>.title;
+      Image thumbnail {
+        pixel-size: 48;
+        width-request: 48;
+        height-request: 48;
+        resource: bind template.item as <$VirtMachine>.logo;
       }
 
-      Label {
-        halign: start;
-        label: bind template.item as <$VirtMachine>.state;
+      Box {
+        orientation: vertical;
+        spacing: 2;
+        hexpand: true;
+        valign: center;
 
-        styles [
-          "caption",
-          "dimmed",
-        ]
+        Label {
+          wrap: true;
+          lines: 2;
+          ellipsize: middle;
+          xalign: 0;
+
+          styles [
+            "heading",
+          ]
+
+          label: bind template.item as <$VirtMachine>.title;
+        }
+
+        Label {
+          label: bind template.item as <$VirtMachine>.state;
+          halign: start;
+
+          styles [
+            "caption",
+            "dimmed",
+          ]
+        }
       }
-    }
 
-    $BoxesMachineActionsMenu {
-      machine: bind template.item;
+      $BoxesMachineActionsMenu {
+        machine: bind template.item;
+        halign: end;
+        valign: start;
+      }
     }
   };
 }
