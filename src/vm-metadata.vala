@@ -33,6 +33,15 @@ public class Virt.MachineMetadata: GLib.Object {
         return config.get_custom_xml (xmlns);
     }
 
+    public static void set_os (GVirConfig.Domain config, Osinfo.Os os) {
+        string xml = "<osinfo><os id=\"%s\"/></osinfo>".printf (Markup.escape_text (os.id));
+        try {
+            config.set_custom_xml (xml, "osinfo", OSINFO_XMLNS);
+        } catch (GLib.Error error) {
+            warning ("Failed to set OS metadata: %s", error.message);
+        }
+    }
+
     public static string? get_os_logo (GVirConfig.Domain config) {
         string? metadata = get_metadata (config, OSINFO_XMLNS);
         string distro = GENERIC_OS_LOGO;

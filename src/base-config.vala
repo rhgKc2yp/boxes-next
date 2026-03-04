@@ -19,6 +19,8 @@ public class Virt.BaseConfig: GLib.Object {
             title = title,
         };
 
+        Virt.MachineMetadata.set_os (domain, os);
+
         domain.set_virt_type (GVirConfig.DomainVirtType.KVM);
 
         add_cpu ();
