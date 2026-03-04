@@ -80,32 +80,10 @@ public class Virt.VMConfigurator: GLib.Object {
     }
 
     public double get_disk_size () {
-        try {
-            GVir.StorageVol? volume = Boxes.libvirt_broker.get_storage_volume (domain.get_name ());
-            if (volume == null)
-                return 0;
-
-            GVir.StorageVolInfo volume_info = volume.get_info ();
-
-            return volume_info.capacity;
-        } catch (GLib.Error error) {
-            warning ("Failed to get disk size for '%s': %s", domain.get_name (), error.message);
-        }
-
         return 0;
     }
 
     public void set_disk_size (uint64 disk_size) {
-        try {
-            GVir.StorageVol? volume = Boxes.libvirt_broker.get_storage_volume (domain.get_name ());
-            if (volume == null)
-                return;
-
-            volume.resize (disk_size, GVir.StorageVolResizeFlags.SHRINK);
-
-        } catch (GLib.Error error) {
-            warning ("Failed to set disk size for '%s': %s", domain.get_name (), error.message);
-        }
     }
 
     public string get_dbus_graphics_sock_address () throws Boxes.VMConfiguratorError {
@@ -295,7 +273,7 @@ public class Virt.VMConfigurator: GLib.Object {
      * Adds metadata to the libvirt domain config and re-adds cdrom device if
      * an operating system has not been installed in the disk.
      */
-    public async void initial_setup (Virt.SourceMedia source_media) {
+    public void initial_setup (Virt.SourceMedia source_media) {
         try {
             GVirConfig.Domain config = domain.get_config (GVir.DomainXMLFlags.INACTIVE);
 
@@ -308,7 +286,7 @@ public class Virt.VMConfigurator: GLib.Object {
             /* virt-install ejects the cdrom device on the fist boot. Let's re-add it
              * since there's no OS installed yet on the machine default disk. */
             if (!installed) {
-                add_cdrom_device (yield source_media.get_path ());
+                add_cdrom_device (source_media.get_path ());
             } else {
                 create_cdrom_device ();
             }

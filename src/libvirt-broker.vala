@@ -41,7 +41,7 @@ public class Virt.Broker: GLib.Object {
 
     private GVir.Connection connection;
 
-    private Virt.VMCreator? current_vm_creation;
+    private Virt.StorageManager storage_manager;
 
     /**
      * Connects to the Libvirt daemon and fetches the available virtual machines.
@@ -51,13 +51,15 @@ public class Virt.Broker: GLib.Object {
 
         yield connection.open_async (cancellable);
         yield connection.fetch_domains_async (cancellable);
-        yield ensure_storage_pool ();
+
+        storage_manager = new Virt.StorageManager (connection);
+        yield storage_manager.ensure_storage_pool (cancellable);
 
         model = new GLib.ListStore (typeof (Virt.Machine));
         GLib.List? domains = connection.get_domains ();
 
         domains.foreach ((domain) => { add_machine (domain as GVir.Domain); });
-        connection.domain_added.connect (domain_added);
+        connection.domain_added.connect ((domain) => add_machine (domain as GVir.Domain));
         connection.domain_removed.connect ((domain) => { remove_machine (domain as GVir.Domain); });
     }
 
@@ -77,37 +79,20 @@ public class Virt.Broker: GLib.Object {
             return null;
         }
 
-        ensure_storage_pool.begin ();
         model.append (machine);
 
         return machine;
     }
 
-    private void domain_added (GVir.Domain domain) {
-        Virt.Machine? machine = add_machine (domain);
-        if (machine == null)
-            return;
-
-        post_install_setup (machine);
-    }
-
-    /**
-     * Updates the VM title and calls {@link Virt.VMConfigurator.initial_setup}.
-     */
-    protected void post_install_setup (Virt.Machine machine) {
-        machine.title = current_vm_creation.title;
-
-        machine.config.initial_setup.begin (current_vm_creation.source_media);
-        current_vm_creation.created ();
-
-        current_vm_creation = null;
-    }
-
     private void remove_machine (GVir.Domain domain) {
+        string domain_name = domain.get_name ();
+
         foreach_machine ((machine, position) => {
-            if (machine.name == domain.get_name ())
+            if (machine.name == domain_name)
                 model.remove (position);
         });
+
+        storage_manager.delete_volume (domain_name);
     }
 
     public Virt.Machine? get_machine_by_name (string name) {
@@ -129,9 +114,20 @@ public class Virt.Broker: GLib.Object {
      * {@link Virt.Broker.post_install_setup} tasks.
      */
     public async void create_vm (Virt.VMCreator vm_creator) throws Boxes.VMCreationError {
-        this.current_vm_creation = vm_creator;
+        try {
+            storage_manager.create_volume (vm_creator.domain_name, vm_creator.disk_size);
+        } catch (GLib.Error error) {
+            throw new Boxes.VMCreationError.FAILED_TO_CREATE_STORAGE_VOLUME (error.message);
+        }
 
-        yield vm_creator.create ();
+        GVirConfig.Domain config = yield vm_creator.create_domain_config ();
+
+        try {
+            connection.create_domain (config);
+        } catch (GLib.Error error) {
+            throw new Boxes.VMCreationError.FAILED_TO_CREATE_DOMAIN (error.message);
+        }
+
     }
 
     public delegate void MachineForeachFunc (Virt.Machine machine, uint position);
@@ -151,10 +147,7 @@ public class Virt.Broker: GLib.Object {
                 resources.memory = node.memory;
             }
 
-            GVir.StoragePool pool = get_storage_pool ();
-            GVir.StoragePoolInfo pool_info = pool.get_info ();
-
-            resources.available_disk_space = pool_info.available;
+            resources.disk = storage_manager.get_available_storage_space ();
         } catch (GLib.Error error) {
             critical (error.message);
         }
@@ -162,93 +155,12 @@ public class Virt.Broker: GLib.Object {
         return resources;
     }
 
-    private GVir.StoragePool? get_storage_pool () {
-        GVir.StoragePool? pool = connection.find_storage_pool_by_name ("default");
-        if (pool != null)
-            return pool;
+    public string get_storage_pool_path (string? filename = null) {
+        return Path.build_filename (Environment.get_user_data_dir (),
+                                    "gnome-boxes",
+                                    "images",
+                                    filename);
 
-        return create_default_storage_pool ();
-    }
-
-    private GVir.StoragePool? create_default_storage_pool () {
-        GVirConfig.StoragePool pool_config = new GVirConfig.StoragePool ();
-        pool_config.set_pool_type (GVirConfig.StoragePoolType.DIR);
-        pool_config.set_name ("default");
-
-        var source = new GVirConfig.StoragePoolSource ();
-        string path = Path.build_filename (Environment.get_user_data_dir (), "images");
-        source.set_directory (path);
-        pool_config.set_source (source);
-
-        var target = new GVirConfig.StoragePoolTarget ();
-        target.set_path (path);
-        var permissions = get_default_permissions ();
-        target.set_permissions (permissions);
-        pool_config.set_target (target);
-
-        GVir.StoragePool? pool = null;
-        try {
-            pool = connection.create_storage_pool (pool_config, 0);
-            pool.build_async.begin (0, Boxes.app.cancellable);
-        } catch (GLib.Error error) {
-            critical ("Failed to create storage pool: %s", error.message);
-        }
-
-        return pool;
-    }
-
-    private static GVirConfig.StoragePermissions get_default_permissions () {
-        var permissions = new GVirConfig.StoragePermissions ();
-
-        permissions.set_owner ((uint) Posix.getuid ());
-        permissions.set_group ((uint) Posix.getgid ());
-        permissions.set_mode (744);
-
-        return permissions;
-    }
-
-    public GVir.StorageVol? get_storage_volume (string domain_name) {
-        GVir.StoragePool pool = get_storage_pool ();
-
-        return pool.get_volume (domain_name + ".qcow2");
-    }
-
-    public async void delete_storage_volume (string domain_name) {
-        yield ensure_storage_pool ();
-
-        GVir.StorageVol? volume = get_storage_volume (domain_name);
-        if (volume == null)
-            return;
-
-        try {
-            volume.delete (0);
-        } catch (GLib.Error error) {
-            warning ("Failed to delete storage volume: %s", error.message);
-        }
-    }
-
-    private async void ensure_storage_pool () {
-        try {
-            yield connection.fetch_storage_pools_async (null);
-
-            GVir.StoragePool? pool = get_storage_pool ();
-            if (pool == null) {
-                pool = create_default_storage_pool ();
-                if (pool != null) {
-                    yield ensure_storage_pool ();
-                    return;
-                }
-
-                critical ("Failed to load storage pool");
-            }
-
-            if (pool.get_info ().state == GVir.StoragePoolState.INACTIVE)
-                yield pool.start_async (0, null);
-            yield pool.refresh_async (null);
-            pool.set_autostart (true);
-        } catch (GLib.Error error) {
-            warning ("Failed to get storage pool info: %s", error.message);
-        }
     }
 }
 
@@ -257,5 +169,5 @@ public class Virt.Broker: GLib.Object {
  */
 public class Virt.Resources {
     public uint64 memory;
-    public uint64 available_disk_space;
+    public uint64 disk;
 }

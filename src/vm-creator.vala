@@ -47,12 +47,13 @@ public class Virt.VMCreator: GLib.Object {
     public uint64 disk_size { get; set; }
 
     public string title { get; set; }
-    public string domain_name;
+    public string domain_name {
+        owned get {
+            return title.down ().replace (" ", "-");
+        }
+    }
 
     public bool use_uefi;
-
-    /** Emitted when the broker has successfully created a VM from this VMCreator. */
-    public signal void created ();
 
     public VMCreator (Virt.SourceMedia source_media) {
         this.source_media = source_media;
@@ -60,30 +61,6 @@ public class Virt.VMCreator: GLib.Object {
         os = source_media.get_os ();
         title = os.get_name ();
         load_recommended_resources ();
-    }
-
-    public async void create () throws Boxes.VMCreationError {
-        string[] args = build_args ();
-
-        try {
-            string path = yield source_media.get_path ();
-            if (source_media.is_installer_media) {
-                debug ("Source media is an installer media. Booting from installation cdrom...");
-
-                //args += ("--disk=%s,device=cdrom").printf (path);
-                args += ("--cdrom=%s").printf (path);
-                args += ("--disk=,size=%" + uint64.FORMAT).printf (disk_size / Osinfo.GIBIBYTES);
-            } else {
-                debug ("Source media is a VM. Starting import...");
-
-                args += "--import";
-                args += ("--disk=%s").printf (path);
-            }
-
-            yield run_virt_install (args);
-        } catch (GLib.Error error) {
-            throw new Boxes.VMCreationError.FAILED_TO_GET_SOURCE_MEDIA_PATH (error.message);
-        }
     }
 
     private void load_recommended_resources () {
@@ -94,35 +71,25 @@ public class Virt.VMCreator: GLib.Object {
         disk_size = resources.storage;
     }
 
-    private async void run_virt_install (string[] args) throws Boxes.VMCreationError {
-        try {
-            if (!Process.spawn_async (null, args, null, SpawnFlags.SEARCH_PATH, null, null)) {
-                warning ("Failed to launch virt-install with: %s", string.joinv (" ", args));
-            }
-        } catch (GLib.Error error) {
-            throw new Boxes.VMCreationError.FAILED_TO_SPAWN_VIRT_INSTALL (error.message);
-        }
-    }
+    public async GVirConfig.Domain create_domain_config () throws Boxes.VMCreationError {
+        var resources  = new Virt.Resources () {
+            memory = ram_memory,
+            disk = disk_size,
+        };
 
-    private string[] build_args () {
-        string[] args = {};
-
-        args += "virt-install";
-        args += "--connect=qemu:///session";
-        args += "--memory=" + (ram_memory / Osinfo.MEBIBYTES).to_string ();
-        args += "--vcpus=2";
-        args += "--graphics=dbus";
-        args += ("--boot=uefi=%s,cdrom,hd,menu=on").printf (use_uefi ? "on" : "off");
-
-        /* Let virt-install do the Osinfo Os detection and fallback to linux2022. */
-        args += "--osinfo";
-        args += "detect=on,name=" + os.get_short_id ();
-
-        return args;
+        var base_config = new Virt.BaseConfig (domain_name,
+                                               title,
+                                               os,
+                                               resources,
+                                               use_uefi,
+                                               source_media);
+        return base_config.domain;
     }
 }
 
 public errordomain Boxes.VMCreationError {
+    FAILED_TO_CREATE_DOMAIN,
+    FAILED_TO_CREATE_STORAGE_VOLUME,
     FAILED_TO_SPAWN_VIRT_INSTALL,
     FAILED_TO_GET_SOURCE_MEDIA_PATH,
 }

@@ -2,10 +2,12 @@ sources = files()
 subdir('ui')
 
 sources += files(
+  'base-config.vala',
   'libvirt-broker.vala',
   'machine.vala',
   'main.vala',
   'source-media.vala',
+  'storage-manager.vala',
   'vm-configurator.vala',
   'vm-creator.vala',
   'vm-metadata.vala',

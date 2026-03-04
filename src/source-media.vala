@@ -32,6 +32,7 @@
 
 public class Virt.SourceMedia: GLib.Object {
     private GLib.File file;
+    private string real_path;
 
     public bool is_supported {
         get {
@@ -57,17 +58,28 @@ public class Virt.SourceMedia: GLib.Object {
         this.file = file;
     }
 
+    public string get_path () {
+        if (real_path != null)
+            return real_path;
+
+        try {
+            real_path = resolve_real_path ();
+        } catch (GLib.Error e) {
+            real_path = file.get_path () ?? "";
+        }
+        return real_path;
+    }
+
     private const string ATTRIBUTE_HOST_PATH = "xattr::document-portal.host-path";
-    public async string get_path () throws GLib.Error {
-        GLib.FileInfo file_info = yield file.query_info_async (ATTRIBUTE_HOST_PATH,
-                                                               GLib.FileQueryInfoFlags.NONE,
-                                                               0,
-                                                               null); // FIXME: cancellable
+    private string resolve_real_path () throws GLib.Error {
+        GLib.FileInfo file_info = file.query_info (ATTRIBUTE_HOST_PATH,
+                                                   GLib.FileQueryInfoFlags.NONE,
+                                                   null);
         string? host_path = file_info.get_attribute_string (ATTRIBUTE_HOST_PATH);
         if (host_path != null)
             return sanitize_host_path (host_path);
 
-        return file.get_path ();
+        return file.get_path () ?? "";
     }
 
     /* Early portal versions added a "\\x00" suffix, trim it if present.
@@ -107,7 +119,7 @@ public class Virt.SourceMedia: GLib.Object {
             Osinfo.Db db = Boxes.app.get_osinfo_db ();
 
             if (is_installer_media) {
-                Osinfo.Media media = Osinfo.Media.create_from_location (file.get_path (), null);
+                Osinfo.Media media = Osinfo.Media.create_from_location (get_path (), null);
 
                 if (db.identify_media (media))
                     return media.get_os ();

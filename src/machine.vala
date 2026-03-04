@@ -192,7 +192,6 @@ public class Virt.Machine: GLib.Object {
         }
 
         /* This will only delete disks created by Boxes. */
-        Boxes.libvirt_broker.delete_storage_volume.begin (name);
         domain.delete (GVir.DomainDeleteFlags.SAVED_STATE |
                        GVir.DomainDeleteFlags.SNAPSHOTS_METADATA |
                        GVir.DomainDeleteFlags.REMOVE_NVRAM);

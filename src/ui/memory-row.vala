@@ -104,7 +104,7 @@ public class Boxes.DiskRow : Boxes.MemoryRow {
     construct {
         Virt.Resources host = Boxes.libvirt_broker.get_host_resources ();
 
-        uint64 available_disk_space = host.available_disk_space;
+        uint64 available_disk_space = host.disk;
         Gtk.Adjustment adjustment = spin_button.get_adjustment ();
 
         adjustment.step_increment = (int64)Osinfo.GIBIBYTES;

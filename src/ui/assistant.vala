@@ -102,7 +102,7 @@ public class Boxes.Assistant : Adw.Dialog {
             create_button.visible = sensitive = true;
         }
 
-        vm_creator.created.connect (force_close);
+        force_close ();
     }
 
     [GtkCallback]
