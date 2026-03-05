@@ -34,6 +34,8 @@ public class Virt.SourceMedia: GLib.Object {
     private GLib.File file;
     private string real_path;
 
+    public Osinfo.Os os;
+
     public bool is_supported {
         get {
             return is_installer_media || is_disk_media;
@@ -56,6 +58,8 @@ public class Virt.SourceMedia: GLib.Object {
 
     public SourceMedia (GLib.File file) {
         this.file = file;
+
+        os = get_os ();
     }
 
     public string get_path () {
@@ -113,7 +117,7 @@ public class Virt.SourceMedia: GLib.Object {
         return false;
     }
 
-    public Osinfo.Os? get_os () {
+    private Osinfo.Os? get_os () {
         Osinfo.Os? os = null;
         try {
             Osinfo.Db db = Boxes.app.get_osinfo_db ();
