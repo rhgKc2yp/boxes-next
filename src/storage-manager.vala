@@ -101,7 +101,7 @@ public class Virt.StorageManager: GLib.Object {
 
             GVir.StorageVolInfo volume_info = volume.get_info ();
 
-            return volume_info.capacity;
+            return (double)volume_info.capacity;
         } catch (GLib.Error error) {
             warning ("Failed to get disk size for '%s': %s", domain_name, error.message);
         }

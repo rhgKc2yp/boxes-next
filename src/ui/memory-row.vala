@@ -98,7 +98,6 @@ public class Boxes.RamRow : Boxes.MemoryRow {
 
 /**
  * Uses {@link Virt.Resources} to cap the maximum disk size to the available disk space.
- *
  */
 public class Boxes.DiskRow : Boxes.MemoryRow {
     construct {

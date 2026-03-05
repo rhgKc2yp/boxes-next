@@ -42,9 +42,8 @@ public class Virt.VMCreator: GLib.Object {
 
     public Osinfo.Os? os { get; set; }
 
-    /** The amount of ''memory'' available to the VM being created. */
-    public uint64 ram_memory { get; set; }
-    public uint64 disk_size { get; set; }
+    public double ram_memory { get; set; }
+    public double disk_size { get; set; }
 
     public string title { get; set; }
     public string domain_name {
@@ -67,14 +66,14 @@ public class Virt.VMCreator: GLib.Object {
         Osinfo.ResourcesList resources_list = os.get_recommended_resources ();
         var resources = resources_list.get_nth (0) as Osinfo.Resources;
 
-        ram_memory = resources.ram;
-        disk_size = resources.storage;
+        ram_memory = (double)resources.ram;
+        disk_size = (double)resources.storage;
     }
 
     public async GVirConfig.Domain create_domain_config () throws Boxes.VMCreationError {
         var resources  = new Virt.Resources () {
-            memory = ram_memory,
-            disk = disk_size,
+            memory = (uint64)ram_memory,
+            disk = (uint64)disk_size,
         };
 
         var base_config = new Virt.BaseConfig (domain_name,

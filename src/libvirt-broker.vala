@@ -115,7 +115,7 @@ public class Virt.Broker: GLib.Object {
      */
     public async void create_vm (Virt.VMCreator vm_creator) throws Boxes.VMCreationError {
         try {
-            storage_manager.create_volume (vm_creator.domain_name, vm_creator.disk_size);
+            storage_manager.create_volume (vm_creator.domain_name, (uint64)vm_creator.disk_size);
         } catch (GLib.Error error) {
             throw new Boxes.VMCreationError.FAILED_TO_CREATE_STORAGE_VOLUME (error.message);
         }
