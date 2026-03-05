@@ -14,7 +14,7 @@ public class Virt.BaseConfig: GLib.Object {
 
         domain = new GVirConfig.Domain () {
             current_memory = resources.memory / Osinfo.KIBIBYTES,
-            memory = resources.disk / Osinfo.KIBIBYTES,
+            memory = resources.memory / Osinfo.KIBIBYTES,
             name = domain_name,
             title = title,
         };
