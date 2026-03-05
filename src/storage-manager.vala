@@ -21,7 +21,7 @@
 public class Virt.StorageManager: GLib.Object {
     private GVir.Connection connection;
 
-    private const string POOL_NAME = "gnome-boxes";
+    private const string POOL_NAME = "images";
     private GVir.StoragePool? pool;
 
     public StorageManager (GVir.Connection connection) {
@@ -33,7 +33,7 @@ public class Virt.StorageManager: GLib.Object {
 
         pool = connection.find_storage_pool_by_name (POOL_NAME);
         if (pool == null) {
-            /* If there's no "gnome-boes storage pool, we need to create one. */
+            /* If there's no $POOL_NAME storage pool, we need to create one. */
             pool = yield create_storage_pool ();
         }
 
@@ -71,7 +71,7 @@ public class Virt.StorageManager: GLib.Object {
     }
 
     private async GVir.StoragePool create_storage_pool () throws GLib.Error {
-        string pool_path = get_storage_pool_path ();
+        string pool_path = Boxes.get_disk_path ();
 
         var pool_config = new GVirConfig.StoragePool ();
         pool_config.set_pool_type (GVirConfig.StoragePoolType.DIR);
@@ -91,11 +91,6 @@ public class Virt.StorageManager: GLib.Object {
         yield pool.build_async (0, null);
 
         return pool;
-    }
-
-    public string get_storage_pool_path (string? filename = null) {
-        return Path.build_filename (Environment.get_user_data_dir (), "gnome-boxes", "images",
-                                    filename ?? filename + ".qcow2");
     }
 
     public uint64 get_available_storage_space () throws GLib.Error {

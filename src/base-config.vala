@@ -94,7 +94,7 @@ public class Virt.BaseConfig: GLib.Object {
     private void add_disk (bool is_installer_media, string source_path) {
         string path = source_path;
         if (is_installer_media) {
-            path = Boxes.libvirt_broker.get_storage_pool_path (domain_name);
+            path = Boxes.get_disk_path (domain_name);
         }
 
         var disk = new GVirConfig.DomainDisk ();

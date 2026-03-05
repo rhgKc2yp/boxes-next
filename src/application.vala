@@ -33,6 +33,10 @@ namespace Boxes {
         "application/x-qemu-disk",
         "application/x-raw-disk-image",
     };
+
+    string get_disk_path (string? filename = null) {
+        return Path.build_filename (Environment.get_user_data_dir (), "images", filename ?? filename);
+    }
 }
 
 public class Boxes.Application : Adw.Application {

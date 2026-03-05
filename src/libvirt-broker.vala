@@ -154,14 +154,6 @@ public class Virt.Broker: GLib.Object {
 
         return resources;
     }
-
-    public string get_storage_pool_path (string? filename = null) {
-        return Path.build_filename (Environment.get_user_data_dir (),
-                                    "gnome-boxes",
-                                    "images",
-                                    filename);
-
-    }
 }
 
 /**
