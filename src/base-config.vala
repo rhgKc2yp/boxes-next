@@ -19,7 +19,13 @@ public class Virt.BaseConfig: GLib.Object {
             title = title,
         };
 
+        /* Metadata */
         Virt.MachineMetadata.set_os (domain, os);
+        Virt.MachineMetadata.add_metadata (domain, {
+            /* "installing" means the installation media is going to boot first.
+             * "installed" means the disk will boot first. */
+            "os-state", source_media.is_installer_media ? "installing" : "installed",
+        });
 
         domain.set_virt_type (GVirConfig.DomainVirtType.KVM);
 

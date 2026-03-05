@@ -270,32 +270,6 @@ public class Virt.VMConfigurator: GLib.Object {
     }
 
     /**
-     * Adds metadata to the libvirt domain config and re-adds cdrom device if
-     * an operating system has not been installed in the disk.
-     */
-    public void initial_setup (Virt.SourceMedia source_media) {
-        try {
-            GVirConfig.Domain config = domain.get_config (GVir.DomainXMLFlags.INACTIVE);
-
-            bool installed = !source_media.is_installer_media;
-            Virt.MachineMetadata.add_metadata (config, {
-                "os-state", installed ? "installed" : "installing",
-            });
-            domain.set_config (config);
-
-            /* virt-install ejects the cdrom device on the fist boot. Let's re-add it
-             * since there's no OS installed yet on the machine default disk. */
-            if (!installed) {
-                add_cdrom_device (source_media.get_path ());
-            } else {
-                create_cdrom_device ();
-            }
-        } catch (GLib.Error error) {
-            warning ("Failed to re-add cdrom device: %s", error.message);
-        }
-    }
-
-    /**
      * Detects whether an operating system has been installed in the machine
      * disk. Also updates the machine metadata and ejects the cdrom (installation media).
      */
