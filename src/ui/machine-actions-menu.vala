@@ -43,21 +43,21 @@ public class Boxes.MachineActionsMenu : Adw.Bin {
     }
 
     construct {
-        notify["machine"].connect (sync_shutdown_action_with_machine_state);
-        sync_shutdown_action_with_machine_state ();
+        notify["machine"].connect (sync_actions_with_machine_state);
+        sync_actions_with_machine_state ();
     }
 
-    private void sync_shutdown_action_with_machine_state () {
-        bool shutdown_enabled = false;
-        if (machine != null) {
-            shutdown_enabled = machine.is_running;
+    private void sync_actions_with_machine_state () {
+        if (machine == null)
+            return;
 
-            machine.notify["is-running"].connect (() => {
-                action_set_enabled ("machine-actions.force_shutdown", machine.is_running);
-            });
-        }
+        machine.notify["is-running"].connect (update_actions_for_running_state);
+        update_actions_for_running_state ();
+    }
 
-        action_set_enabled ("machine-actions.force_shutdown", shutdown_enabled);
+    private void update_actions_for_running_state () {
+        action_set_enabled ("machine-actions.force_shutdown", machine.is_running);
+        action_set_enabled ("machine-actions.delete", !machine.is_running);
     }
 
     private void open_in_new_window (string action_name, Variant? param) {
