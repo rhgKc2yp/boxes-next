@@ -79,10 +79,6 @@ public class Virt.VMConfigurator: GLib.Object {
         }
     }
 
-    public double get_disk_size () {
-        return 0;
-    }
-
     public void set_disk_size (uint64 disk_size) {
     }
 

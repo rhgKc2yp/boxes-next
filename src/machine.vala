@@ -103,7 +103,7 @@ public class Virt.Machine: GLib.Object {
 
     public double disk_size {
         get {
-            return config.get_disk_size ();
+            return Boxes.libvirt_broker.storage_manager.get_disk_size (name);
         }
 
         set {

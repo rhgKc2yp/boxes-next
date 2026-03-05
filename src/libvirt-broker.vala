@@ -41,7 +41,7 @@ public class Virt.Broker: GLib.Object {
 
     private GVir.Connection connection;
 
-    private Virt.StorageManager storage_manager;
+    public Virt.StorageManager storage_manager;
 
     /**
      * Connects to the Libvirt daemon and fetches the available virtual machines.

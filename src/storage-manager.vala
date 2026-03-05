@@ -93,6 +93,22 @@ public class Virt.StorageManager: GLib.Object {
         return pool;
     }
 
+    public double get_disk_size (string domain_name) {
+        try {
+            GVir.StorageVol? volume = pool.get_volume (domain_name);
+            if (volume == null)
+                return 0;
+
+            GVir.StorageVolInfo volume_info = volume.get_info ();
+
+            return volume_info.capacity;
+        } catch (GLib.Error error) {
+            warning ("Failed to get disk size for '%s': %s", domain_name, error.message);
+        }
+
+        return 0;
+    }
+
     public uint64 get_available_storage_space () throws GLib.Error {
         GVir.StoragePoolInfo pool_info = pool.get_info ();
 
