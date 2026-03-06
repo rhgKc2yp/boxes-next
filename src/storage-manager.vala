@@ -44,7 +44,7 @@ public class Virt.StorageManager: GLib.Object {
         pool.set_autostart (true);
     }
 
-    public void create_volume (string domain_name, uint64 disk_size) throws GLib.Error {
+    public GVir.StorageVol create_volume (string domain_name, uint64 disk_size) throws GLib.Error {
         var volume = new GVirConfig.StorageVol ();
         volume.set_name (domain_name);
         volume.set_capacity (disk_size);
@@ -56,7 +56,7 @@ public class Virt.StorageManager: GLib.Object {
         target.set_permissions (get_storage_permissions ());
         volume.set_target (target);
 
-        pool.create_volume (volume);
+        return pool.create_volume (volume);
     }
 
     public void delete_volume (string domain_name) throws GLib.Error {

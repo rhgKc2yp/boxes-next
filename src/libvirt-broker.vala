@@ -114,8 +114,10 @@ public class Virt.Broker: GLib.Object {
      * {@link Virt.Broker.post_install_setup} tasks.
      */
     public async void create_vm (Virt.VMCreator vm_creator) throws Boxes.VMCreationError {
+        GVir.StorageVol? volume;
+
         try {
-            storage_manager.create_volume (vm_creator.domain_name, (uint64)vm_creator.disk_size);
+            volume = storage_manager.create_volume (vm_creator.domain_name, (uint64)vm_creator.disk_size);
         } catch (GLib.Error error) {
             throw new Boxes.VMCreationError.FAILED_TO_CREATE_STORAGE_VOLUME (error.message);
         }
@@ -125,6 +127,13 @@ public class Virt.Broker: GLib.Object {
         try {
             connection.create_domain (config);
         } catch (GLib.Error error) {
+            try {
+                /* Let's cleanup the created volume */
+                volume.delete (0);
+            } catch (GLib.Error error) {
+                warning ("Failed to delete volume for failed config: %s", error.message);
+            }
+
             throw new Boxes.VMCreationError.FAILED_TO_CREATE_DOMAIN (error.message);
         }
 
