@@ -169,9 +169,19 @@ public class Virt.VMCreator: GLib.Object {
         driver.set_discard (GVirConfig.DomainDiskDriverDiscard.UNMAP);
         disk.set_driver (driver);
 
-        disk.set_target_bus (GVirConfig.DomainDiskBus.SATA);
         var dev_letter_str = ((char) (dev_index + 97)).to_string ();
-        disk.set_target_dev ("sd" + dev_letter_str);
+        if (source_media.supports_virtio_disk) {
+            disk.set_target_bus (GVirConfig.DomainDiskBus.VIRTIO);
+            disk.set_target_dev ("vd" + dev_letter_str);
+        } else {
+            if (source_media.prefers_q35) {
+                disk.set_target_bus (GVirConfig.DomainDiskBus.SATA);
+                disk.set_target_dev ("sd" + dev_letter_str);
+            } else {
+                disk.set_target_bus (GVirConfig.DomainDiskBus.IDE);
+                disk.set_target_dev ("hd" + dev_letter_str);
+            }
+        }
         dev_index++;
 
         domain.add_device (disk);
@@ -190,7 +200,9 @@ public class Virt.VMCreator: GLib.Object {
 
     private void add_network_device () {
         var iface = new GVirConfig.DomainInterfaceUser ();
-        iface.set_model ("virtio");
+
+        if (source_media.supports_virtio_net)
+            iface.set_model ("virtio");
 
         domain.add_device (iface);
     }

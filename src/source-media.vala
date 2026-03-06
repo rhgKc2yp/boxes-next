@@ -35,6 +35,11 @@ public class Virt.SourceMedia: GLib.Object {
     private string real_path;
 
     public Osinfo.Os os;
+    private Osinfo.List preferred_os_devices {
+        owned get {
+            return os.get_all_devices (null) as Osinfo.List;
+        }
+    }
 
     public bool is_supported {
         get {
@@ -53,6 +58,24 @@ public class Virt.SourceMedia: GLib.Object {
     public bool is_disk_media {
         get {
             return media_matches_content_type (false);
+        }
+    }
+
+    public bool supports_virtio_disk {
+        get {
+            return supports ("virtio1.0-block") || supports ("virtio-block");
+        }
+    }
+
+    public bool supports_virtio_net {
+        get {
+            return supports ("virtio1.0-net") || supports ("virtio-net");
+        }
+    }
+
+    public bool prefers_q35 {
+        get {
+            return supports ("qemu-x36-q35") && supports_virtio_net;
         }
     }
 
@@ -135,5 +158,16 @@ public class Virt.SourceMedia: GLib.Object {
         }
 
         return os;
+    }
+
+    private bool supports (string prop_value) {
+        var filter = new Osinfo.Filter ();
+        filter.add_constraint (Osinfo.DEVICE_PROP_NAME, prop_value);
+
+        var filtered = preferred_os_devices.new_filtered (filter);
+        if (filtered.get_length () > 0)
+            return filtered.get_nth (0) is Osinfo.Device;
+
+        return false;
     }
 }
