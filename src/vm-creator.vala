@@ -146,6 +146,7 @@ public class Virt.VMCreator: GLib.Object {
         disk.set_source (source_path);
         disk.set_target_bus (GVirConfig.DomainDiskBus.SATA);
         disk.set_guest_device_type (GVirConfig.DomainDiskGuestDeviceType.CDROM);
+        disk.set_startup_policy (GVirConfig.DomainDiskStartupPolicy.OPTIONAL);
 
         var dev_letter_str = ((char) (dev_index + 97)).to_string ();
         disk.set_target_dev ("vd" + dev_letter_str);

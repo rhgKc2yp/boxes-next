@@ -171,6 +171,15 @@ public class Virt.Machine: GLib.Object {
     }
 
     public async void start () throws Boxes.MachineError {
+        /* Startup check list */
+
+        // The VM won't start if the backing file for the cdrom device is missing.
+        string? bootable_image_path = config.get_cdrom_device_path ();
+        if (bootable_image_path != null) {
+            if (!GLib.FileUtils.test (bootable_image_path, FileTest.EXISTS))
+                config.eject_cdrom ();
+        }
+
         var flags = GVir.DomainStartFlags.FORCE_BOOT | GVir.DomainStartFlags.AUTODESTROY;
         try {
             yield this.domain.start_async (flags, null);
