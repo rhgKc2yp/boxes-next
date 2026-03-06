@@ -63,8 +63,11 @@ public class Virt.VMCreator: GLib.Object {
 
     private void load_recommended_resources () {
         Osinfo.ResourcesList resources_list = os.get_recommended_resources ();
-        var resources = resources_list.get_nth (0) as Osinfo.Resources;
 
+        if (resources_list.get_length () == 0)
+            resources_list = os.get_minimum_resources ();
+
+        var resources = resources_list.get_nth (0) as Osinfo.Resources;
         ram_memory = (double)resources.ram;
         disk_size = (double)resources.storage;
     }
