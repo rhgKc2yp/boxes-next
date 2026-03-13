@@ -109,6 +109,20 @@ public class Virt.StorageManager: GLib.Object {
         return 0;
     }
 
+    public void set_disk_size (string domain_name, uint64 size) {
+        try {
+            GVir.StorageVol? volume = pool.get_volume (domain_name);
+            if (volume == null) {
+                return;
+            }
+
+            volume.resize (size, GVir.StorageVolResizeFlags.SHRINK);
+        } catch (GLib.Error error) {
+            warning ("Failed to resize: %s!\n", error.message);
+            // FIXME: propagate this to the UI
+        }
+    }
+
     public uint64 get_available_storage_space () throws GLib.Error {
         GVir.StoragePoolInfo pool_info = pool.get_info ();
 

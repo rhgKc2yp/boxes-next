@@ -79,9 +79,6 @@ public class Virt.VMConfigurator: GLib.Object {
         }
     }
 
-    public void set_disk_size (uint64 disk_size) {
-    }
-
     public string get_dbus_graphics_sock_address () throws Boxes.VMConfiguratorError {
         GVirConfig.DomainGraphics graphics_device = get_display_device ();
         var dbus_graphics_device = graphics_device as GVirConfig.DomainGraphicsDBus;

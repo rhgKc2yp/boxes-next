@@ -107,7 +107,7 @@ public class Virt.Machine: GLib.Object {
         }
 
         set {
-            config.set_disk_size ((uint64)value);
+            Boxes.libvirt_broker.storage_manager.set_disk_size (name, (uint64)value);
         }
     }
 
