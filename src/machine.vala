@@ -103,11 +103,11 @@ public class Virt.Machine: GLib.Object {
 
     public double disk_size {
         get {
-            return Boxes.libvirt_broker.storage_manager.get_disk_size (name);
+            return Boxes.libvirt_broker.storage_manager.get_disk_size (domain);
         }
 
         set {
-            Boxes.libvirt_broker.storage_manager.set_disk_size (name, (uint64)value);
+            Boxes.libvirt_broker.storage_manager.set_disk_size (domain, (uint64)value);
         }
     }
 
