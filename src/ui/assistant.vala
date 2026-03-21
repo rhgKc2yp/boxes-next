@@ -53,9 +53,14 @@ public class Boxes.Assistant : Adw.Dialog {
     private unowned Gtk.Label duplicate_name_label;
 
     [GtkChild]
-    protected unowned Boxes.RamRow ram_row;
+    protected unowned Adw.PreferencesGroup resources_group;
     [GtkChild]
-    protected unowned Boxes.DiskRow disk_row;
+    protected unowned Boxes.RamRow ram_row;
+    /*
+     * The disk row is created at runtime because there are two types, one for
+     * internal disks (that can be resized) and one for external (can't be resized).
+     */
+    protected Boxes.DiskRow disk_row;
 
     /**
      * Opens {@link Boxes.OsSelectionPage}.
@@ -83,10 +88,46 @@ public class Boxes.Assistant : Adw.Dialog {
 
         vm_creator.bind_property ("ram-memory", ram_row, "value",
                                   GLib.BindingFlags.BIDIRECTIONAL | GLib.BindingFlags.SYNC_CREATE);
-        vm_creator.bind_property ("disk-size", disk_row, "value",
-                                  GLib.BindingFlags.BIDIRECTIONAL | GLib.BindingFlags.SYNC_CREATE);
 
         os_row.os = vm_creator.os;
+        setup_disk_row (source_media);
+    }
+
+    private void setup_disk_row (Virt.SourceMedia source_media) {
+        if (source_media.is_installer_media) {
+            disk_row = new Boxes.DiskRow ();
+            resources_group.add (disk_row);
+            vm_creator.bind_property ("disk-size", disk_row, "value",
+                                      GLib.BindingFlags.BIDIRECTIONAL | GLib.BindingFlags.SYNC_CREATE);
+
+            return;
+        }
+
+        var external_disk_row = new Adw.ActionRow () {
+            title = _("Disk Image"),
+            subtitle = Path.get_basename (source_media.get_path ()),
+        };
+        var button = new Gtk.MenuButton () {
+            icon_name = "info-outline-symbolic",
+            valign = Gtk.Align.CENTER,
+        };
+        button.popover = new Gtk.Popover () {
+            child = new Gtk.Label (
+                _("Disk images can be resized in the virtual machine’s <b>Properties</b> after creation.")) {
+                use_markup = true,
+                wrap = true,
+                lines = 3,
+                max_width_chars = 30,
+                margin_start = 6,
+                margin_top = 6,
+                margin_end = 6,
+                margin_bottom = 6,
+            },
+        };
+        button.add_css_class ("flat");
+        external_disk_row.add_suffix (button);
+
+        resources_group.add (external_disk_row);
     }
 
     [GtkCallback]
