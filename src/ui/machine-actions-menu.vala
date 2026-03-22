@@ -37,7 +37,7 @@ public class Boxes.MachineActionsMenu : Adw.Bin {
     static construct {
         install_action ("machine-actions.open-in-new-window", null,
                         (Gtk.WidgetActionActivateFunc) open_in_new_window);
-        install_action ("machine-actions.force_shutdown", null,
+        install_action ("machine-actions.force-shutdown", null,
                         (Gtk.WidgetActionActivateFunc) force_shutdown);
         install_action ("machine-actions.open-properties", null,
                         (Gtk.WidgetActionActivateFunc) open_properties);
@@ -50,7 +50,7 @@ public class Boxes.MachineActionsMenu : Adw.Bin {
         delete_menu.append (_("_Delete…"), "machine-actions.delete");
 
         var common_menu = new GLib.Menu ();
-        common_menu.append (_("Shut Down"), "machine-actions.force_shutdown");
+        common_menu.append (_("Shut Down"), "machine-actions.force-shutdown");
         common_menu.append (_("Properties"), "machine-actions.open-properties");
 
         var menu = new GLib.Menu ();
@@ -75,7 +75,7 @@ public class Boxes.MachineActionsMenu : Adw.Bin {
     }
 
     private void update_actions_for_running_state () {
-        action_set_enabled ("machine-actions.force_shutdown", machine.is_running);
+        action_set_enabled ("machine-actions.force-shutdown", machine.is_running);
         action_set_enabled ("machine-actions.delete", !machine.is_running);
     }
 
