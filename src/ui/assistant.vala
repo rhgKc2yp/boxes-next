@@ -155,6 +155,11 @@ public class Boxes.Assistant : Adw.Dialog {
 
     [GtkCallback]
     private void validate_machine_title () {
+        /* Unknown OSes with default to 'Generic Linux 2024'. Let's fallback to
+         * the source media filename when that happens. */
+        if (name_row.text == "Generic Linux 2024")
+            name_row.text = Path.get_basename (vm_creator.source_media.get_path ());
+
         bool name_is_empty = name_row.text.length == 0;
         create_button.sensitive = !name_is_empty;
         name_error_label.visible = name_is_empty;
