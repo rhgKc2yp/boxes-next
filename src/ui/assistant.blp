@@ -18,10 +18,10 @@ template $BoxesAssistant: Adw.Dialog {
             Adw.EntryRow name_row {
               title: _("Name");
 
-              changed => $detect_duplicate_machine_title();
+              changed => $validate_machine_title();
             }
 
-            Gtk.Label duplicate_name_label {
+            Gtk.Label name_error_label {
               styles [
                 "caption",
               ]
@@ -29,7 +29,6 @@ template $BoxesAssistant: Adw.Dialog {
               visible: false;
               halign: start;
               margin-top: 10;
-              label: _("A box with this title already exists.");
             }
           }
 

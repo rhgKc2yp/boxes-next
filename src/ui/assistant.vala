@@ -50,7 +50,7 @@ public class Boxes.Assistant : Adw.Dialog {
     [GtkChild]
     protected unowned Adw.EntryRow name_row;
     [GtkChild]
-    private unowned Gtk.Label duplicate_name_label;
+    private unowned Gtk.Label name_error_label;
 
     [GtkChild]
     protected unowned Adw.PreferencesGroup resources_group;
@@ -154,13 +154,25 @@ public class Boxes.Assistant : Adw.Dialog {
     }
 
     [GtkCallback]
-    private void detect_duplicate_machine_title () {
+    private void validate_machine_title () {
+        bool name_is_empty = name_row.text.length == 0;
+        create_button.sensitive = !name_is_empty;
+        name_error_label.visible = name_is_empty;
+        if (name_is_empty) {
+            name_error_label.label = _("Box names cannot be empty.");
+            return;
+        }
+
+        /* Check for existing VMs with the same name. */
         Boxes.libvirt_broker.foreach_machine ((machine) => {
             string title = name_row.text.chomp ();
             bool duplicate = machine.title == title;
 
             create_button.sensitive = !duplicate;
-            duplicate_name_label.visible = duplicate;
+            name_error_label.visible = duplicate;
+
+            if (duplicate)
+                name_error_label.label = _("A box with this title already exists.");
         });
     }
 }
