@@ -38,6 +38,8 @@ public class Boxes.MachineActionsMenu : Adw.Bin {
                         (Gtk.WidgetActionActivateFunc) force_shutdown);
         install_action ("machine-actions.open-properties", null,
                         (Gtk.WidgetActionActivateFunc) open_properties);
+        install_action ("machine-actions.take-screenshot", null,
+                        (Gtk.WidgetActionActivateFunc) take_screenshot);
         install_action ("machine-actions.delete", null,
                         (Gtk.WidgetActionActivateFunc) delete_machine);
     }
@@ -57,6 +59,8 @@ public class Boxes.MachineActionsMenu : Adw.Bin {
 
     private void update_actions_for_running_state () {
         action_set_enabled ("machine-actions.force_shutdown", machine.is_running);
+        action_set_enabled ("machine-actions.take-screenshot", machine.is_running);
+
         action_set_enabled ("machine-actions.delete", !machine.is_running);
     }
 
@@ -73,6 +77,10 @@ public class Boxes.MachineActionsMenu : Adw.Bin {
 
     private void open_properties (string action_name, Variant? param) {
         Boxes.main_window.open_machine_properties (machine);
+    }
+
+    private void take_screenshot (string action_name, Variant? param) {
+        machine.request_screenshot ();
     }
 
     private void delete_machine (string action_name, Variant? param) {

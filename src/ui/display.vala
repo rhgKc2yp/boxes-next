@@ -60,6 +60,8 @@ public class Boxes.Display : Adw.NavigationPage {
             throw new Boxes.DisplayError.MKS_SESSION (error.message);
         }
 
+        machine.request_screenshot.connect (take_screenshot);
+
         machine_actions_menu.machine = machine;
 
         Boxes.app.active_window.notify["default-width"].connect (show_resize_overlay);
@@ -77,6 +79,32 @@ public class Boxes.Display : Adw.NavigationPage {
 
             return GLib.Source.REMOVE;
         });
+    }
+
+    private void take_screenshot () {
+        var paintable = new Gtk.WidgetPaintable (mks_display);
+        int width = mks_display.get_width ();
+        int height = mks_display.get_height ();
+
+        var snapshot = new Gtk.Snapshot ();
+        paintable.snapshot (snapshot, width, height);
+
+        var node = snapshot.to_node ();
+        if (node == null) {
+            warning ("Failed to take screenshot: empty snapshot");
+            return;
+        }
+
+        var renderer = get_native ().get_renderer ();
+        var texture = renderer.render_texture (node, null);
+
+        var now = new GLib.DateTime.now_local ();
+        string datetime_string = now.format ("%Y-%m-%d %H-%M-%S");
+        string path = Path.build_filename (Environment.get_home_dir (),
+                                           _("Pictures"),
+                                           _("Screenshots"),
+                                           _("Screenshot From %s.png").printf (datetime_string));
+        texture.save_to_png (path);
     }
 
     public override bool grab_focus () {
