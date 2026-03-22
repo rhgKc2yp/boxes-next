@@ -103,11 +103,26 @@ public class Boxes.Display : Adw.NavigationPage {
 
         var now = new GLib.DateTime.now_local ();
         string datetime_string = now.format ("%Y-%m-%d %H-%M-%S");
-        string path = Path.build_filename (Environment.get_home_dir (),
-                                           _("Pictures"),
-                                           _("Screenshots"),
+        string dir = Path.build_filename (Environment.get_home_dir (),
+                                          _("Pictures"),
+                                          _("Screenshots"));
+        DirUtils.create_with_parents (dir, 0755);
+        string path = Path.build_filename (dir,
                                            _("Screenshot From %s.png").printf (datetime_string));
         texture.save_to_png (path);
+
+        var clipboard = get_native ().get_display ().get_clipboard ();
+        clipboard.set_texture (texture);
+
+        var file = GLib.File.new_for_path (path);
+        var notification = new GLib.Notification (_("Screenshot captured"));
+        notification.set_body (_("You can paste the image from the clipboard"));
+        notification.set_icon (texture);
+        var file_uri = new GLib.Variant.string (file.get_uri ());
+        notification.add_button_with_target_value (_("Show in Files"),
+                                                   "app.show-in-files",
+                                                   file_uri);
+        Boxes.app.send_notification ("screenshot", notification);
     }
 
     private void update_machine_actions_menu () {

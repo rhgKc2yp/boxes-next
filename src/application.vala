@@ -57,6 +57,16 @@ public class Boxes.Application : Adw.Application {
         };
         this.add_action_entries (action_entries, this);
         this.set_accels_for_action ("app.quit", {"<primary>q"});
+
+        /* The "Show in Files" action is used for screenshot notifications. It
+         * allows opening the screenshot file in the default file manager. */
+        var show_in_files = new GLib.SimpleAction ("show-in-files", GLib.VariantType.STRING);
+        show_in_files.activate.connect ((param) => {
+            var file = GLib.File.new_for_uri (param.get_string ());
+            var launcher = new Gtk.FileLauncher (file);
+            launcher.open_containing_folder.begin (this.active_window, null);
+        });
+        this.add_action (show_in_files);
     }
 
     public override void activate () {
