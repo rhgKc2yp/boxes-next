@@ -34,7 +34,7 @@ public class Boxes.OsRow : Adw.ActionRow {
     construct {
         activatable = true;
         notify["os"].connect (() => {
-           title = os.name;
+           title = os.name.replace (" Unknown", "");
            logo.resource = "/org/gnome/Boxes/%s.svg".printf (os.distro);
            if (logo.resource == null)
                logo.icon_name = "media-optical-symbolic";
