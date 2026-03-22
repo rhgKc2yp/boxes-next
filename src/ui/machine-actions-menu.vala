@@ -27,6 +27,9 @@
 [GtkTemplate (ui = "/org/gnome/Boxes/machine-actions-menu.ui")]
 public class Boxes.MachineActionsMenu : Adw.Bin {
     public unowned Virt.Machine machine { get; set; }
+    public GLib.Menu display_menu = new GLib.Menu ();
+    public GLib.Menu collection_menu = new GLib.Menu ();
+    public GLib.Menu delete_menu = new GLib.Menu ();
 
     [GtkChild]
     private unowned Adw.AlertDialog delete_machine_dialog;
@@ -38,13 +41,27 @@ public class Boxes.MachineActionsMenu : Adw.Bin {
                         (Gtk.WidgetActionActivateFunc) force_shutdown);
         install_action ("machine-actions.open-properties", null,
                         (Gtk.WidgetActionActivateFunc) open_properties);
-        install_action ("machine-actions.take-screenshot", null,
-                        (Gtk.WidgetActionActivateFunc) take_screenshot);
         install_action ("machine-actions.delete", null,
                         (Gtk.WidgetActionActivateFunc) delete_machine);
     }
 
     construct {
+        collection_menu.append (_("Open in _New Window"), "machine-actions.open-in-new-window");
+        delete_menu.append (_("_Delete…"), "machine-actions.delete");
+
+        var common_menu = new GLib.Menu ();
+        common_menu.append (_("Shut Down"), "machine-actions.force_shutdown");
+        common_menu.append (_("Properties"), "machine-actions.open-properties");
+
+        var menu = new GLib.Menu ();
+        menu.append_section (null, display_menu);
+        menu.append_section (null, collection_menu);
+        menu.append_section (null, common_menu);
+        menu.append_section (null, delete_menu);
+
+        var menu_button = this.child as Gtk.MenuButton;
+        menu_button.menu_model = menu;
+
         notify["machine"].connect (sync_actions_with_machine_state);
         sync_actions_with_machine_state ();
     }
@@ -59,8 +76,6 @@ public class Boxes.MachineActionsMenu : Adw.Bin {
 
     private void update_actions_for_running_state () {
         action_set_enabled ("machine-actions.force_shutdown", machine.is_running);
-        action_set_enabled ("machine-actions.take-screenshot", machine.is_running);
-
         action_set_enabled ("machine-actions.delete", !machine.is_running);
     }
 
@@ -77,10 +92,6 @@ public class Boxes.MachineActionsMenu : Adw.Bin {
 
     private void open_properties (string action_name, Variant? param) {
         Boxes.main_window.open_machine_properties (machine);
-    }
-
-    private void take_screenshot (string action_name, Variant? param) {
-        machine.request_screenshot ();
     }
 
     private void delete_machine (string action_name, Variant? param) {

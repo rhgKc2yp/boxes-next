@@ -112,7 +112,6 @@ public class Virt.Machine: GLib.Object {
     }
 
     public signal void stopped ();
-    public signal void request_screenshot ();
 
     public Machine (GVir.Domain domain) {
         this.domain = domain;

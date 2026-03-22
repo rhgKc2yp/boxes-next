@@ -40,6 +40,11 @@ public class Boxes.Display : Adw.NavigationPage {
 
     private Virt.Machine machine;
 
+    static construct {
+        install_action ("display.take-screenshot", null,
+                        (Gtk.WidgetActionActivateFunc) take_screenshot_action);
+    }
+
     public Display (Virt.Machine machine) throws Boxes.DisplayError {
         this.machine = machine;
         machine.bind_property ("title", this, "title", GLib.BindingFlags.DEFAULT);
@@ -60,9 +65,7 @@ public class Boxes.Display : Adw.NavigationPage {
             throw new Boxes.DisplayError.MKS_SESSION (error.message);
         }
 
-        machine.request_screenshot.connect (take_screenshot);
-
-        machine_actions_menu.machine = machine;
+        update_machine_actions_menu ();
 
         Boxes.app.active_window.notify["default-width"].connect (show_resize_overlay);
         Boxes.app.active_window.notify["default-height"].connect (show_resize_overlay);
@@ -81,7 +84,7 @@ public class Boxes.Display : Adw.NavigationPage {
         });
     }
 
-    private void take_screenshot () {
+    private void take_screenshot_action (string action_name, Variant? param) {
         var paintable = new Gtk.WidgetPaintable (mks_display);
         int width = mks_display.get_width ();
         int height = mks_display.get_height ();
@@ -105,6 +108,15 @@ public class Boxes.Display : Adw.NavigationPage {
                                            _("Screenshots"),
                                            _("Screenshot From %s.png").printf (datetime_string));
         texture.save_to_png (path);
+    }
+
+    private void update_machine_actions_menu () {
+        machine_actions_menu.display_menu.append (_("Take Screenshot"),
+                                                  "display.take-screenshot");
+
+        machine_actions_menu.collection_menu.remove_all ();
+        machine_actions_menu.delete_menu.remove_all ();
+        machine_actions_menu.machine = machine;
     }
 
     public override bool grab_focus () {
