@@ -63,6 +63,12 @@ public class Virt.Machine: GLib.Object {
     public string state { get; private set; default = _("Powered Off"); }
     public bool is_running { get; private set; }
 
+    public bool is_internal {
+        get {
+            return Boxes.libvirt_broker.storage_manager.is_volume_internal (name);
+        }
+    }
+
     public bool is_installing {
         get {
             return config.get_metadata_property ("installation-state") == "installing";
@@ -207,6 +213,29 @@ public class Virt.Machine: GLib.Object {
 
         deleted ();
         base.dispose ();
+    }
+
+    public async void export (string destination_path) throws GLib.Error {
+        string source_path = Boxes.get_disk_path (name);
+        var source = GLib.File.new_for_path (source_path);
+        var destination = GLib.File.new_for_path (destination_path);
+
+        int64 current_bytes = 0;
+        int64 total_bytes = 0;
+        var timeout_id = GLib.Timeout.add_seconds (1, () => {
+            print ("Export progress: %s / %s bytes\n",
+                   current_bytes.to_string (), total_bytes.to_string ());
+            return GLib.Source.CONTINUE;
+        });
+
+        yield source.copy_async (destination, GLib.FileCopyFlags.OVERWRITE,
+                                 GLib.Priority.DEFAULT, null,
+                                 (current, total) => {
+            current_bytes = current;
+            total_bytes = total;
+        });
+
+        GLib.Source.remove (timeout_id);
     }
 
     public void force_shutdown () {

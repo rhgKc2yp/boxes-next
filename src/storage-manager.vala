@@ -83,6 +83,10 @@ public class Virt.StorageManager: GLib.Object {
         return pool.create_volume (volume);
     }
 
+    public bool is_volume_internal (string domain_name) {
+        return pool.get_volume (get_volume_name (domain_name)) != null;
+    }
+
     public void delete_volume (string domain_name) throws GLib.Error {
         GVir.StorageVol? volume = pool.get_volume (get_volume_name (domain_name));
 

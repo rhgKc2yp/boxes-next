@@ -41,13 +41,14 @@ public class Boxes.MachineActionsMenu : Adw.Bin {
                         (Gtk.WidgetActionActivateFunc) force_shutdown);
         install_action ("machine-actions.open-properties", null,
                         (Gtk.WidgetActionActivateFunc) open_properties);
+        install_action ("machine-actions.export", null,
+                        (Gtk.WidgetActionActivateFunc) export_machine);
         install_action ("machine-actions.delete", null,
                         (Gtk.WidgetActionActivateFunc) delete_machine);
     }
 
     construct {
         collection_menu.append (_("Open in _New Window"), "machine-actions.open-in-new-window");
-        delete_menu.append (_("_Delete…"), "machine-actions.delete");
 
         var common_menu = new GLib.Menu ();
         common_menu.append (_("Force Shutdown"), "machine-actions.force-shutdown");
@@ -70,12 +71,18 @@ public class Boxes.MachineActionsMenu : Adw.Bin {
         if (machine == null)
             return;
 
+        delete_menu.remove_all ();
+        if (machine.is_internal)
+            delete_menu.append ("Export…", "machine-actions.export");
+        delete_menu.append (_("_Delete…"), "machine-actions.delete");
+
         machine.notify["is-running"].connect (update_actions_for_running_state);
         update_actions_for_running_state ();
     }
 
     private void update_actions_for_running_state () {
         action_set_enabled ("machine-actions.force-shutdown", machine.is_running);
+        action_set_enabled ("machine-actions.export", !machine.is_running);
         action_set_enabled ("machine-actions.delete", !machine.is_running);
     }
 
@@ -92,6 +99,35 @@ public class Boxes.MachineActionsMenu : Adw.Bin {
 
     private void open_properties (string action_name, Variant? param) {
         Boxes.main_window.open_machine_properties (machine);
+    }
+
+    private void export_machine (string action_name, Variant? param) {
+        export_machine_to_file.begin ();
+    }
+
+    private async void export_machine_to_file () {
+        var file_dialog = new Gtk.FileDialog ();
+        file_dialog.set_initial_name (machine.name + ".qcow2");
+
+        var filter = new Gtk.FileFilter ();
+        filter.add_mime_type ("application/x-qemu-disk");
+        file_dialog.set_default_filter (filter);
+
+        try {
+            var file = yield file_dialog.save (Boxes.app.active_window,
+                                               Boxes.app.cancellable);
+            yield machine.export (file.get_path ());
+
+            var notification = new GLib.Notification (_("Box '%s' exported").printf (machine.name));
+            notification.set_body (machine.title);
+            var file_uri = new GLib.Variant.string (file.get_uri ());
+            notification.add_button_with_target_value ("Show in Files",
+                                                       "app.show-in-files",
+                                                       file_uri);
+            Boxes.app.send_notification ("export", notification);
+        } catch (GLib.Error error) {
+            warning ("Failed to export virtual machine: %s", error.message);
+        }
     }
 
     private void delete_machine (string action_name, Variant? param) {
