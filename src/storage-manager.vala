@@ -99,10 +99,6 @@ public class Virt.StorageManager: GLib.Object {
         pool_config.set_pool_type (GVirConfig.StoragePoolType.DIR);
         pool_config.set_name (pool_name);
 
-        var source = new GVirConfig.StoragePoolSource ();
-        source.set_directory (pool_path);
-        pool_config.set_source (source);
-
         var target = new GVirConfig.StoragePoolTarget ();
         target.set_path (pool_path);
         target.set_permissions (get_storage_permissions ());
