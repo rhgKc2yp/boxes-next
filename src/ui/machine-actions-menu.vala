@@ -50,7 +50,7 @@ public class Boxes.MachineActionsMenu : Adw.Bin {
         delete_menu.append (_("_Delete…"), "machine-actions.delete");
 
         var common_menu = new GLib.Menu ();
-        common_menu.append (_("Shut Down"), "machine-actions.force-shutdown");
+        common_menu.append (_("Force Shutdown"), "machine-actions.force-shutdown");
         common_menu.append (_("Properties"), "machine-actions.open-properties");
 
         var menu = new GLib.Menu ();
