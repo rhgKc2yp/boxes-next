@@ -83,8 +83,7 @@ public class Boxes.Assistant : Adw.Dialog {
     public Assistant (Virt.SourceMedia source_media) {
         vm_creator = new Virt.VMCreator (source_media);
 
-        vm_creator.bind_property ("title", name_row, "text",
-                                  GLib.BindingFlags.BIDIRECTIONAL | GLib.BindingFlags.SYNC_CREATE);
+        name_row.text = vm_creator.title;
 
         vm_creator.bind_property ("ram-memory", ram_row, "value",
                                   GLib.BindingFlags.BIDIRECTIONAL | GLib.BindingFlags.SYNC_CREATE);
@@ -159,6 +158,8 @@ public class Boxes.Assistant : Adw.Dialog {
          * the source media filename when that happens. */
         if (name_row.text == "Generic Linux 2024")
             name_row.text = Path.get_basename (vm_creator.source_media.get_path ());
+
+        vm_creator.title = name_row.text;
 
         bool name_is_empty = name_row.text.length == 0;
         create_button.sensitive = !name_is_empty;
