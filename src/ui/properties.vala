@@ -87,7 +87,9 @@ public class Boxes.Properties : Adw.Dialog {
     [GtkCallback]
     private void on_boot_device_changed_cb () {
         var selected = (Virt.BootOption)boot_devices_row.get_selected_item ();
-        machine.config.set_boot_device (selected.device);
+
+        if (selected != null)
+            machine.config.set_boot_device (selected.device);
     }
 
     [GtkCallback]

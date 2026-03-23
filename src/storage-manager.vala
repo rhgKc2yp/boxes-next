@@ -21,7 +21,7 @@
 public class Virt.StorageManager: GLib.Object {
     private GVir.Connection connection;
 
-    private const string POOL_NAME = "images";
+    private const string POOL_NAME = "default";
     private GVir.StoragePool? pool;
 
     public StorageManager (GVir.Connection connection) {
@@ -61,7 +61,7 @@ public class Virt.StorageManager: GLib.Object {
 
         yield start_storage_pool (external_pool);
 
-        GVir.StorageVol? volume = external_pool.get_volume (volume_name);
+        GVir.StorageVol? volume = external_pool.get_volume (get_volume_name (volume_name));
         if (volume == null)
             return;
 
@@ -70,7 +70,7 @@ public class Virt.StorageManager: GLib.Object {
 
     public GVir.StorageVol create_volume (Virt.VMCreator vm_creator) throws GLib.Error {
         var volume = new GVirConfig.StorageVol ();
-        volume.set_name (vm_creator.domain_name);
+        volume.set_name (get_volume_name (vm_creator.domain_name));
         volume.set_capacity ((uint64)vm_creator.disk_size);
 
         var target = new GVirConfig.StorageVolTarget ();
@@ -84,7 +84,7 @@ public class Virt.StorageManager: GLib.Object {
     }
 
     public void delete_volume (string domain_name) throws GLib.Error {
-        GVir.StorageVol? volume = pool.get_volume (domain_name);
+        GVir.StorageVol? volume = pool.get_volume (get_volume_name (domain_name));
 
         if (volume == null) {
             debug ("Domain not found in pool, likely the storage is not managed by us");
@@ -119,7 +119,7 @@ public class Virt.StorageManager: GLib.Object {
         string domain_name = domain.get_name ();
 
         try {
-            GVir.StorageVol? volume = pool.get_volume (domain_name);
+            GVir.StorageVol? volume = pool.get_volume (get_volume_name (domain_name));
             if (volume == null) {
                 return get_external_disk_size (domain);
             }
@@ -143,7 +143,7 @@ public class Virt.StorageManager: GLib.Object {
     public void set_disk_size (GVir.Domain domain, uint64 size) {
         string domain_name = domain.get_name ();
         try {
-            GVir.StorageVol? volume = pool.get_volume (domain_name);
+            GVir.StorageVol? volume = pool.get_volume (get_volume_name (domain_name));
             if (volume == null) {
                 volume = get_external_volume (domain);
             }
@@ -184,6 +184,10 @@ public class Virt.StorageManager: GLib.Object {
 
     private string encode_pool_name (string pool_path) {
         return GLib.Checksum.compute_for_string (GLib.ChecksumType.SHA256, pool_path, pool_path.length);
+    }
+
+    private static string get_volume_name (string domain_name) {
+        return domain_name + ".qcow2";
     }
 
     private GVirConfig.StoragePermissions get_storage_permissions () {

@@ -35,7 +35,8 @@ namespace Boxes {
     };
 
     string get_disk_path (string? filename = null) {
-        return Path.build_filename (Environment.get_user_data_dir (), "images", filename ?? filename);
+        return Path.build_filename (Environment.get_user_data_dir (), "images",
+                                    filename == null ? null : filename + ".qcow2");
     }
 }
 
