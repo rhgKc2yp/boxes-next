@@ -166,6 +166,12 @@ public class Virt.Broker: GLib.Object {
 
         return resources;
     }
+
+    public void close_connection () {
+        connection.close ();
+
+        debug ("Closing connection with libvirt daemon");
+    }
 }
 
 /**

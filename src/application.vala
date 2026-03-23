@@ -135,6 +135,8 @@ public class Boxes.Application : Adw.Application {
     public override void shutdown () {
         cancellable.cancel ();
 
+        Boxes.libvirt_broker.close_connection ();
+
         base.shutdown ();
     }
 
