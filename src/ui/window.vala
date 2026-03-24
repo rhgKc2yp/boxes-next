@@ -38,7 +38,7 @@ public class Boxes.Window : Adw.ApplicationWindow {
     public Window (Gtk.Application app) {
         Object (application: app);
 
-        if (app.application_id == "org.gnome.BoxesDevel") {
+        if (app.application_id.has_suffix (".Devel")) {
             add_css_class ("devel");
         }
 

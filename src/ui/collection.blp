@@ -35,8 +35,7 @@ template $BoxesCollection: Adw.NavigationPage {
         StackPage {
           name: "empty-state";
 
-          child: Adw.StatusPage {
-            icon-name: "org.gnome.BoxesDevel-symbolic";
+          child: Adw.StatusPage empty_state {
             title: _("Create a New Box");
 
             Button {

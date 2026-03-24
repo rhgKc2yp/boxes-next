@@ -26,7 +26,7 @@ dependencies = [
 
 application_id = 'org.gnome.Boxes'
 if get_option('profile') == 'devel'
-  application_id += 'Devel'
+  application_id += '.Devel'
 endif
 
 config = configuration_data()

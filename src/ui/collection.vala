@@ -31,8 +31,14 @@ public class Boxes.Collection : Adw.NavigationPage {
     private unowned Gtk.NoSelection selection;
     [GtkChild]
     private unowned Gtk.Stack stack;
+    [GtkChild]
+    private unowned Adw.StatusPage empty_state;
 
     public Virt.Machine selected_item { get; set; }
+
+    construct {
+        empty_state.icon_name = Config.APPLICATION_ID + "-symbolic";
+    }
 
     [GtkCallback]
     private async void on_add_button_clicked () {

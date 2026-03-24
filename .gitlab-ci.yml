@@ -14,9 +14,9 @@ variables:
   MANIFEST_PATH: "org.gnome.Boxes.Devel.json"
   MESON_ARGS: "-Dprofile=devel -Ddocs=enabled"
   FLATPAK_MODULE: "gnome-boxes"
-  APP_ID: "org.gnome.BoxesDevel"
+  APP_ID: "org.gnome.Boxes.Devel"
   RUNTIME_REPO: "https://nightly.gnome.org/gnome-nightly.flatpakrepo"
-  BUNDLE: "org.gnome.BoxesDevel.flatpak"
+  BUNDLE: "org.gnome.Boxes.Devel.flatpak"
 
 flatpak:
   image: "quay.io/gnome_infrastructure/gnome-runtime-images:gnome-master"
