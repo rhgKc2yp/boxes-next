@@ -167,7 +167,8 @@ public class Virt.StorageManager: GLib.Object {
         }
 
         string disk_path = disk.get_source ();
-        string pool_name = encode_pool_name (disk_path);
+        string dir_name = Path.get_dirname (disk_path);
+        string pool_name = encode_pool_name (dir_name);
         string disk_name = Path.get_basename (disk_path);
 
         var external_pool = connection.find_storage_pool_by_name (pool_name);
