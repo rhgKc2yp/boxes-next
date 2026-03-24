@@ -52,14 +52,38 @@ public class Boxes.Properties : Adw.Dialog {
         machine.bind_property ("title", name_row, "text", GLib.BindingFlags.BIDIRECTIONAL | GLib.BindingFlags.SYNC_CREATE);
         machine.bind_property ("ram_memory", ram_row, "value",
                                GLib.BindingFlags.BIDIRECTIONAL | GLib.BindingFlags.SYNC_CREATE);
-        machine.bind_property ("disk_size", disk_row, "value",
-                               GLib.BindingFlags.BIDIRECTIONAL | GLib.BindingFlags.SYNC_CREATE);
 
+        setup_disk_row ();
         setup_boot_devices_row ();
         setup_cdrom_device_row ();
 
         if (machine.is_running)
            memory_group.description = _("Changes to the settings below take effect after you restart your box."); 
+    }
+
+    private void setup_disk_row () {
+        if (machine.disk == null) {
+            disk_row.sensitive = false;
+
+            return;
+        }
+
+        try {
+            disk_row.value = machine.disk.get_capacity ();
+        } catch (GLib.Error error) {
+            warning ("Failed to get disk capacity: %s", error.message);
+            disk_row.sensitive = false;
+
+            return;
+        }
+
+        disk_row.notify["value"].connect (() => {
+            try {
+                machine.disk.set_capacity (disk_row.value);
+            } catch (GLib.Error error) {
+                warning ("Failed to set disk capacity: %s", error.message);
+            }
+        });
     }
 
     private void setup_boot_devices_row () {

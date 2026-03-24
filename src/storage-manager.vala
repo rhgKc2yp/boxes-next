@@ -83,8 +83,23 @@ public class Virt.StorageManager: GLib.Object {
         return pool.create_volume (volume);
     }
 
-    public bool is_volume_internal (string domain_name) {
-        return pool.get_volume (get_volume_name (domain_name)) != null;
+    public Virt.MachineDisk? get_machine_disk (GVir.Domain domain) {
+        string domain_name = domain.get_name ();
+
+        GVir.StorageVol? volume = pool.get_volume (get_volume_name (domain_name));
+        if (volume != null)
+            return new Virt.MachineDisk (volume, true);
+
+        try {
+            volume = get_external_volume (domain);
+
+            if (volume != null)
+                return new Virt.MachineDisk (volume, false);
+        } catch (GLib.Error error) {
+            warning ("Failed to resolve disk for '%s': %s", domain_name, error.message);
+        }
+
+        return null;
     }
 
     public void delete_volume (string domain_name) throws GLib.Error {
@@ -115,56 +130,24 @@ public class Virt.StorageManager: GLib.Object {
         return pool;
     }
 
-    public double get_disk_size (GVir.Domain domain) {
-        string domain_name = domain.get_name ();
-
-        try {
-            GVir.StorageVol? volume = pool.get_volume (get_volume_name (domain_name));
-            if (volume == null) {
-                return get_external_disk_size (domain);
-            }
-
-            GVir.StorageVolInfo volume_info = volume.get_info ();
-
-            return (double)volume_info.capacity;
-        } catch (GLib.Error error) {
-            warning ("Failed to get disk size for '%s': %s", domain_name, error.message);
-        }
-
-        return 0;
-    }
-
-    private double get_external_disk_size (GVir.Domain domain) throws GLib.Error {
-        GVir.StorageVol volume = get_external_volume (domain);
-        GVir.StorageVolInfo? vol_info = volume.get_info ();
-        return (double) vol_info.capacity;
-    }
-
-    public void set_disk_size (GVir.Domain domain, uint64 size) {
-        string domain_name = domain.get_name ();
-        try {
-            GVir.StorageVol? volume = pool.get_volume (get_volume_name (domain_name));
-            if (volume == null) {
-                volume = get_external_volume (domain);
-            }
-
-            volume.resize (size, GVir.StorageVolResizeFlags.SHRINK);
-        } catch (GLib.Error error) {
-            warning ("Failed to resize: %s!\n", error.message);
-            // FIXME: propagate this to the UI
-        }
-    }
-
     private GVir.StorageVol? get_external_volume (GVir.Domain domain) {
         GVirConfig.Domain domain_config = domain.get_config (0);
         GVirConfig.DomainDisk? disk = null;
 
         foreach (var device in domain_config.get_devices ()) {
-            if (device is GVirConfig.DomainDisk) {
-                disk = device as GVirConfig.DomainDisk;
-                break;
-            }
+            if (!(device is GVirConfig.DomainDisk))
+                continue;
+
+            var candidate = device as GVirConfig.DomainDisk;
+            if (candidate.get_guest_device_type () == GVirConfig.DomainDiskGuestDeviceType.CDROM)
+                continue;
+
+            disk = candidate;
+            break;
         }
+
+        if (disk == null)
+            return null;
 
         string disk_path = disk.get_source ();
         string dir_name = Path.get_dirname (disk_path);
@@ -172,6 +155,9 @@ public class Virt.StorageManager: GLib.Object {
         string disk_name = Path.get_basename (disk_path);
 
         var external_pool = connection.find_storage_pool_by_name (pool_name);
+        if (external_pool == null)
+            return null;
+
         external_pool.refresh ();
 
         return external_pool.get_volume (disk_name);

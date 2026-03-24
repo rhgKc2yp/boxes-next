@@ -65,7 +65,7 @@ public class Virt.Machine: GLib.Object {
 
     public bool is_internal {
         get {
-            return Boxes.libvirt_broker.storage_manager.is_volume_internal (name);
+            return disk != null && disk.is_internal;
         }
     }
 
@@ -107,15 +107,7 @@ public class Virt.Machine: GLib.Object {
         }
     }
 
-    public double disk_size {
-        get {
-            return Boxes.libvirt_broker.storage_manager.get_disk_size (domain);
-        }
-
-        set {
-            Boxes.libvirt_broker.storage_manager.set_disk_size (domain, (uint64)value);
-        }
-    }
+    public Virt.MachineDisk? disk;
 
     public signal void stopped ();
 
@@ -125,6 +117,7 @@ public class Virt.Machine: GLib.Object {
         domain.stopped.connect (on_machine_stopped_cb);
 
         config = new Virt.VMConfigurator (domain);
+        disk = Boxes.libvirt_broker.storage_manager.get_machine_disk (domain);
     }
 
     /**
@@ -271,6 +264,30 @@ public class Virt.Machine: GLib.Object {
         config.finish_installation ();
 
         stopped ();
+    }
+}
+
+public class Virt.MachineDisk : GLib.Object {
+    private GVir.StorageVol volume;
+    public bool is_internal { get; private set; }
+
+    public string get_path () throws GLib.Error {
+        return volume.get_path ();
+    }
+
+    public double get_capacity () throws GLib.Error {
+        GVir.StorageVolInfo info = volume.get_info ();
+
+        return (double) info.capacity;
+    }
+
+    public void set_capacity (double value) throws GLib.Error {
+        volume.resize ((uint64) value, GVir.StorageVolResizeFlags.SHRINK);
+    }
+
+    public MachineDisk (GVir.StorageVol volume, bool is_internal) {
+        this.volume = volume;
+        this.is_internal = is_internal;
     }
 }
 
