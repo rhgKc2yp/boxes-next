@@ -209,8 +209,7 @@ public class Virt.Machine: GLib.Object {
     }
 
     public async void export (string destination_path) throws GLib.Error {
-        string source_path = Boxes.get_disk_path (name);
-        var source = GLib.File.new_for_path (source_path);
+        var source = GLib.File.new_for_path (disk.get_path ());
         var destination = GLib.File.new_for_path (destination_path);
 
         int64 current_bytes = 0;
