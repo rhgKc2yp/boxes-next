@@ -48,10 +48,7 @@ public class Virt.StorageManager: GLib.Object {
         pool.set_autostart (true);
     }
 
-    public async void ensure_external_storage_pool (Virt.VMCreator vm_creator, GLib.Cancellable? cancellable) throws GLib.Error {
-        string disk_path = vm_creator.source_media.get_path ();
-
-        string volume_name = Path.get_basename (disk_path);
+    public async void ensure_external_storage_pool (string disk_path, GLib.Cancellable? cancellable) throws GLib.Error {
         string dir_name = Path.get_dirname (disk_path);
         string pool_name = encode_pool_name (dir_name);
 
@@ -60,18 +57,12 @@ public class Virt.StorageManager: GLib.Object {
             external_pool = yield create_storage_pool (pool_name, dir_name);
 
         yield start_storage_pool (external_pool);
-
-        GVir.StorageVol? volume = external_pool.get_volume (get_volume_name (volume_name));
-        if (volume == null)
-            return;
-
-        volume.resize ((uint64)vm_creator.disk_size, GVir.StorageVolResizeFlags.SHRINK);
     }
 
-    public GVir.StorageVol create_volume (Virt.VMCreator vm_creator) throws GLib.Error {
+    public GVir.StorageVol create_volume (string domain_name, uint64 disk_size) throws GLib.Error {
         var volume = new GVirConfig.StorageVol ();
-        volume.set_name (get_volume_name (vm_creator.domain_name));
-        volume.set_capacity ((uint64)vm_creator.disk_size);
+        volume.set_name (get_volume_name (domain_name));
+        volume.set_capacity (disk_size);
 
         var target = new GVirConfig.StorageVolTarget ();
         target.set_format ("qcow2");

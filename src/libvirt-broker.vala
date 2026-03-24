@@ -117,10 +117,13 @@ public class Virt.Broker: GLib.Object {
         GVir.StorageVol? volume = null;
 
         try {
-            if (vm_creator.source_media.is_installer_media)
-                volume = storage_manager.create_volume (vm_creator);
-            else
-                yield storage_manager.ensure_external_storage_pool (vm_creator, null); // FIXME: cancellable
+            string disk_path = vm_creator.source_media.get_path ();
+
+            if (vm_creator.source_media.is_installer_media) {
+                volume = storage_manager.create_volume (vm_creator.domain_name, (uint64)vm_creator.disk_size);
+            } else {
+                yield storage_manager.ensure_external_storage_pool (disk_path, null); // FIXME: cancellable
+            }
         } catch (GLib.Error error) {
             throw new Boxes.VMCreationError.FAILED_TO_CREATE_STORAGE_VOLUME (error.message);
         }
