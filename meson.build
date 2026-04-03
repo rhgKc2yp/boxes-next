@@ -18,10 +18,14 @@ dependencies = [
   dependency ('libvirt-gobject-1.0', version: '>= 4.0.0'),
   dependency ('libosinfo-1.0', version: '>= 1.11.0'),
   dependency('gtk4'),
+  dependency ('gio-2.0'),
+  dependency ('gio-unix-2.0'),
   dependency('libadwaita-1', version: '>= 1.4.alpha'),
   dependency('libxml-2.0'),
   dependency('vte-2.91-gtk4', version: '>= 0.75.0'),
+  dependency ('spice-client-glib-2.0'),
   valac.find_library ('posix'),
+  valac.find_library ('spice-client-glib-2.0'),
 ]
 
 application_id = 'org.gnome.Boxes'
