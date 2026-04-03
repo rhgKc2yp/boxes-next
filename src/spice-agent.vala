@@ -140,7 +140,9 @@ public class Virt.SpiceAgent : GLib.Object {
             return;
         if (kind != CLIPBOARD_UTF8_TEXT || utf8 == null || utf8.length == 0)
             return;
-        print ("Clipboard utf-8 content = %s\n", (string)utf8);
+
+        var clipboard = Boxes.main_window.get_native ().get_display ().get_clipboard ();
+        clipboard.set_text ((string) utf8);
     }
 
 }
