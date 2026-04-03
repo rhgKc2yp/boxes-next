@@ -107,6 +107,26 @@ public class Virt.VMConfigurator: GLib.Object {
         throw new Boxes.VMConfiguratorError.DISPLAY_CONFIG ("Could not find supported display config");
     }
 
+    public int get_spice_agent_port () {
+        int port = 5900;
+
+        try {
+            GVirConfig.Domain config = domain.get_config (GVir.DomainXMLFlags.NONE);
+
+            foreach (var device in config.get_devices ()) {
+                if (!(device is GVirConfig.DomainGraphicsSpice))
+                    continue;
+
+                var spice_device = device as GVirConfig.DomainGraphicsSpice;
+                port = spice_device.get_port ();
+            }
+        } catch (GLib.Error error) {
+            warning ("Failed to get SPICE agent port: %s", error.message);
+        }
+
+        return port;
+    }
+
     public void migrate_from_spice () throws Boxes.VMConfiguratorError.SPICE_MIGRATION {
         GLib.List<GVirConfig.DomainDevice> new_devices = null;
 

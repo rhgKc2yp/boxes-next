@@ -107,6 +107,12 @@ public class Virt.Machine: GLib.Object {
         }
     }
 
+    public int spice_port {
+        get {
+            return config.get_spice_agent_port ();
+        }
+    }
+
     public Virt.MachineDisk? disk;
 
     public signal void stopped ();
