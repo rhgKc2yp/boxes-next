@@ -112,6 +112,8 @@ public class Virt.VMCreator: GLib.Object {
         add_input_device (GVirConfig.DomainInputDeviceType.KEYBOARD);
         add_input_device (GVirConfig.DomainInputDeviceType.TABLET);
 
+        add_spice_agent_channel ();
+
         return domain;
     }
 
@@ -193,6 +195,24 @@ public class Virt.VMCreator: GLib.Object {
 
     private void add_graphics_device () {
         domain.add_device (new GVirConfig.DomainGraphicsDBus ());
+    }
+
+    private void add_spice_agent_channel () {
+        /* Create spice-agent channel */
+        var channel = new GVirConfig.DomainChannel ();
+        channel.set_target_type (GVirConfig.DomainChannelTargetType.VIRTIO);
+        channel.set_target_name ("com.redhat.spice.0");
+        var vmc = new GVirConfig.DomainChardevSourceSpiceVmc ();
+        channel.set_source (vmc);
+
+        domain.add_device (channel);
+
+        try {
+            var graphics = new GVirConfig.DomainGraphicsSpice.from_xml ("<graphics type='spice' autoport='yes' listen='127.0.0.1'/>");
+            domain.add_device (graphics);
+        } catch (GLib.Error error) {
+            warning ("Failed to create SPICE graphics device: %s", error.message);
+        }
     }
 
     private void add_video_device () {
