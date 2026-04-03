@@ -115,6 +115,8 @@ public class Virt.Machine: GLib.Object {
 
     public Virt.MachineDisk? disk;
 
+    private Virt.SpiceAgent? spice_agent;
+
     public signal void stopped ();
 
     public Machine (GVir.Domain domain) {
@@ -191,6 +193,13 @@ public class Virt.Machine: GLib.Object {
         } catch (GLib.Error error) {
             throw new Boxes.MachineError.START_DOMAIN (error.message);
         }
+
+        try {
+            spice_agent = new Virt.SpiceAgent (this);
+            spice_agent.connect_it ();
+        } catch (Boxes.MachineError error) {
+            warning ("Failed to connect SPICE agent: %s", error.message);
+        }
     }
 
     public signal void deleted ();
@@ -266,6 +275,9 @@ public class Virt.Machine: GLib.Object {
     private void on_machine_stopped_cb () {
         update_domain_state ();
 
+        if (spice_agent != null)
+            spice_agent.disconnect_it ();
+
         config.finish_installation ();
 
         stopped ();
@@ -299,4 +311,5 @@ public class Virt.MachineDisk : GLib.Object {
 public errordomain Boxes.MachineError {
     OPEN_DISPLAY,
     START_DOMAIN,
+    START_SPICE_AGENT,
 }

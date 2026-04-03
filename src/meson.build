@@ -6,6 +6,7 @@ sources += files(
   'machine.vala',
   'main.vala',
   'source-media.vala',
+  'spice-agent.vala',
   'storage-manager.vala',
   'vm-configurator.vala',
   'vm-creator.vala',
