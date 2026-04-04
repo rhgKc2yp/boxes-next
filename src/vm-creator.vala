@@ -106,6 +106,7 @@ public class Virt.MachineCreator: GLib.Object {
         add_disk (source_media.is_installer_media, source_path);
         add_graphics_device ();
         add_video_device ();
+        add_audio_device ();
         add_network_device ();
 
         add_input_device (GVirConfig.DomainInputDeviceType.MOUSE);
@@ -220,6 +221,27 @@ public class Virt.MachineCreator: GLib.Object {
         video.set_model (GVirConfig.DomainVideoModel.VIRTIO);
 
         domain.add_device (video);
+    }
+
+    private void add_audio_device () {
+        var sound = new GVirConfig.DomainSound ();
+        sound.set_model (GVirConfig.DomainSoundModel.ICH9);
+
+        domain.add_device (sound);
+
+        try {
+            var server_name = Path.build_filename (Environment.get_user_runtime_dir (), "pulse", "native");
+
+            /* DomainAudio created from XML because we lack a DomainAudio.set_id API in libvirt-glib.
+             * Missing part of https://gitlab.com/libvirt/libvirt-glib/-/merge_requests/32 */
+            string audio_xml = "<audio id='1' type='pulseaudio' serverName='%s'/>".printf (server_name);
+            var audio = new GVirConfig.DomainAudio.from_xml (audio_xml);
+
+            domain.add_device (audio);
+        } catch (GLib.Error error) {
+            warning ("Failed to add audio device: %s", error.message);
+        }
+
     }
 
     private void add_network_device () {
