@@ -60,47 +60,6 @@ public class Virt.MachineEditor: GLib.Object {
         }
     }
 
-    public void migrate_from_spice () throws Boxes.MachineEditorError.SPICE_MIGRATION {
-        GLib.List<GVirConfig.DomainDevice> new_devices = null;
-
-        try {
-            GVirConfig.Domain config = domain.get_config (GVir.DomainXMLFlags.INACTIVE);
-            var devices = config.get_devices ();
-
-            foreach (var device in devices) {
-                if (device is GVirConfig.DomainGraphicsSpice ||
-                    device is GVirConfig.DomainChannel ||
-                    device is GVirConfig.DomainChardevSourceSpiceVmc ||
-                    device is GVirConfig.DomainRedirdev ||
-                    device is GVirConfig.DomainControllerUsb ||
-                    device is GVirConfig.DomainSound) {
-                    continue;
-                }
-
-                if (device is GVirConfig.DomainVideo) {
-                    var video = device as GVirConfig.DomainVideo;
-                    video.set_model (GVirConfig.DomainVideoModel.VIRTIO);
-                }
-
-                var device_xml = device.to_xml ();
-                if (device_xml.has_prefix ("<audio"))
-                    continue;
-
-                new_devices.prepend (device);
-            }
-
-            var dbus_display = new GVirConfig.DomainGraphicsDBus ();
-            new_devices.prepend (dbus_display);
-            new_devices.reverse ();
-
-            config.set_devices (new_devices);
-            domain.set_config (config);
-            machine_info.notify_property ("spice-port");
-        } catch (GLib.Error error) {
-            throw new Boxes.MachineEditorError.SPICE_MIGRATION ("Failed to migrate display config from SPICE: %s", error.message);
-        }
-    }
-
     public void add_cdrom_device (string path) {
         try {
             GVirConfig.Domain config = domain.get_config (GVir.DomainXMLFlags.INACTIVE);
@@ -213,7 +172,7 @@ public class Virt.MachineEditor: GLib.Object {
                  });
                  domain.set_config (config);
             } catch (GLib.Error error) {
-                warning ("Failed to migrate metadata from SPICE VM: %s", error.message);
+                warning ("Failed to update metadata: %s", error.message);
             }
         }
 
@@ -280,5 +239,4 @@ public class Virt.BootOption: GLib.Object {
 public errordomain Boxes.MachineEditorError {
     DISPLAY_CONFIG,
     DISPLAY_SOCK_ERROR,
-    SPICE_MIGRATION,
 }

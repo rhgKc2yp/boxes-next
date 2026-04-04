@@ -97,15 +97,6 @@ public class Virt.Machine: GLib.Object {
      * to start the guest first.
      */
     public async void open_display () throws Boxes.MachineError {
-        try {
-            GVirConfig.DomainGraphics device = info.get_display_device ();
-            if (device is GVirConfig.DomainGraphicsSpice) {
-                editor.migrate_from_spice ();
-            }
-        } catch (Boxes.MachineEditorError error) {
-            throw new Boxes.MachineError.OPEN_DISPLAY ("Failed to migrate VM from SPICE display: %s", error.message);
-        }
-
         /* Start the VM if it is shut off.
          *
          * The VM needs to be running to obtain the DBus display sock address. */
