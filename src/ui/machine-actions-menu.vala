@@ -72,7 +72,7 @@ public class Boxes.MachineActionsMenu : Adw.Bin {
             return;
 
         delete_menu.remove_all ();
-        if (machine.is_internal)
+        if (machine.disk != null && machine.disk.is_internal)
             delete_menu.append ("Export…", "machine-actions.export");
         delete_menu.append (_("_Delete…"), "machine-actions.delete");
 

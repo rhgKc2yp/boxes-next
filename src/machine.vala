@@ -55,11 +55,8 @@ public class Virt.Machine: GLib.Object {
     /** Persists changes to the inactive {@link GVirConfig.Domain}. */
     public Virt.MachineEditor editor;
 
-    public bool is_internal {
-        get {
-            return disk != null && disk.is_internal;
-        }
-    }
+    /** Internal VM storage created by Boxes for boxes created from instalation medias. */
+    public Virt.MachineDisk? disk;
 
     /** The [[https://www.qemu.org/docs/master/interop/dbus-display.html|QEMU DBus Display]] display connection for this VM. */
     public GLib.DBusConnection display_connection { private set; get; }
@@ -70,7 +67,6 @@ public class Virt.Machine: GLib.Object {
         }
     }
 
-    public Virt.MachineDisk? disk;
 
     private Virt.SpiceAgent? spice_agent;
 
@@ -219,30 +215,6 @@ public class Virt.Machine: GLib.Object {
         editor.finish_installation ();
 
         stopped ();
-    }
-}
-
-public class Virt.MachineDisk : GLib.Object {
-    private GVir.StorageVol volume;
-    public bool is_internal { get; private set; }
-
-    public string get_path () throws GLib.Error {
-        return volume.get_path ();
-    }
-
-    public double get_capacity () throws GLib.Error {
-        GVir.StorageVolInfo info = volume.get_info ();
-
-        return (double) info.capacity;
-    }
-
-    public void set_capacity (double value) throws GLib.Error {
-        volume.resize ((uint64) value, GVir.StorageVolResizeFlags.SHRINK);
-    }
-
-    public MachineDisk (GVir.StorageVol volume, bool is_internal) {
-        this.volume = volume;
-        this.is_internal = is_internal;
     }
 }
 
