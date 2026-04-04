@@ -69,7 +69,7 @@ public class Virt.Machine: GLib.Object {
     }
 
     /** The guest agent responsible for host-guest communication. */
-    private Virt.SpiceAgent? spice_agent;
+    private Virt.SpiceAgent? guest_agent;
 
     public signal void stopped ();
     public signal void deleted ();
@@ -146,8 +146,8 @@ public class Virt.Machine: GLib.Object {
         }
 
         try {
-            spice_agent = new Virt.SpiceAgent (this);
-            spice_agent.connect_it ();
+            guest_agent = new Virt.SpiceAgent (this);
+            guest_agent.connect_it ();
         } catch (Boxes.MachineError error) {
             warning ("Failed to connect SPICE agent: %s", error.message);
         }
@@ -214,8 +214,8 @@ public class Virt.Machine: GLib.Object {
     private void on_domain_stopped_cb () {
         info.refresh_domain_state ();
 
-        if (spice_agent != null)
-            spice_agent.disconnect_it ();
+        if (guest_agent != null)
+            guest_agent.disconnect_it ();
 
         editor.finish_installation ();
 
