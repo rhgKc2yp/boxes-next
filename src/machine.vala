@@ -49,12 +49,12 @@ public class Virt.Machine: GLib.Object {
     private GVir.Domain domain;
 
     /** This object interfaces with GVirConfig.Domain. */
-    public Virt.VMConfigurator config;
+    public Virt.MachineEditor editor;
 
     private string? _logo_resource;
     public string logo {
         get {
-            _logo_resource = config.get_os_logo ();
+            _logo_resource = editor.get_os_logo ();
             return _logo_resource;
         }
     }
@@ -71,7 +71,7 @@ public class Virt.Machine: GLib.Object {
 
     public bool is_installing {
         get {
-            return config.get_metadata_property ("installation-state") == "installing";
+            return editor.get_metadata_property ("installation-state") == "installing";
         }
     }
 
@@ -81,12 +81,12 @@ public class Virt.Machine: GLib.Object {
     private string _title;
     public string title {
         get {
-            _title = config.get_machine_title ();
+            _title = editor.get_machine_title ();
             return _title;
         }
 
         set {
-            config.update_machine_title (value);
+            editor.update_machine_title (value);
             notify_property ("title");
         }
     }
@@ -99,17 +99,17 @@ public class Virt.Machine: GLib.Object {
 
     public double ram_memory {
         get {
-            return config.get_ram () * Osinfo.KIBIBYTES;
+            return editor.get_ram () * Osinfo.KIBIBYTES;
         }
 
         set {
-            config.set_ram (value);
+            editor.set_ram (value);
         }
     }
 
     public int spice_port {
         get {
-            return config.get_spice_agent_port ();
+            return editor.get_spice_agent_port ();
         }
     }
 
@@ -124,7 +124,7 @@ public class Virt.Machine: GLib.Object {
         domain.started.connect (update_domain_state);
         domain.stopped.connect (on_machine_stopped_cb);
 
-        config = new Virt.VMConfigurator (domain);
+        editor = new Virt.MachineEditor (domain);
         disk = Boxes.libvirt_broker.storage_manager.get_machine_disk (domain);
     }
 
@@ -137,11 +137,11 @@ public class Virt.Machine: GLib.Object {
      */
     public async void open_display () throws Boxes.MachineError {
         try {
-            GVirConfig.DomainGraphics device = config.get_display_device ();
+            GVirConfig.DomainGraphics device = editor.get_display_device ();
             if (device is GVirConfig.DomainGraphicsSpice) {
-                config.migrate_from_spice ();
+                editor.migrate_from_spice ();
             }
-        } catch (Boxes.VMConfiguratorError error) {
+        } catch (Boxes.MachineEditorError error) {
             throw new Boxes.MachineError.OPEN_DISPLAY ("Failed to migrate VM from SPICE display: %s", error.message);
         }
 
@@ -153,9 +153,9 @@ public class Virt.Machine: GLib.Object {
             yield this.start ();
 
         try {
-            string sock_address = config.get_dbus_graphics_sock_address ();
+            string sock_address = editor.get_dbus_graphics_sock_address ();
             acquire_dbus_connection (sock_address);
-        } catch (Boxes.VMConfiguratorError error) {
+        } catch (Boxes.MachineEditorError error) {
         } catch (Boxes.MachineError error) {
             throw new Boxes.MachineError.OPEN_DISPLAY (error.message);
         }
@@ -181,10 +181,10 @@ public class Virt.Machine: GLib.Object {
         /* Startup check list */
 
         // The VM won't start if the backing file for the cdrom device is missing.
-        string? bootable_image_path = config.get_cdrom_device_path ();
+        string? bootable_image_path = editor.get_cdrom_device_path ();
         if (bootable_image_path != null) {
             if (!GLib.FileUtils.test (bootable_image_path, FileTest.EXISTS))
-                config.eject_cdrom ();
+                editor.eject_cdrom ();
         }
 
         var flags = GVir.DomainStartFlags.FORCE_BOOT | GVir.DomainStartFlags.AUTODESTROY;
@@ -278,7 +278,7 @@ public class Virt.Machine: GLib.Object {
         if (spice_agent != null)
             spice_agent.disconnect_it ();
 
-        config.finish_installation ();
+        editor.finish_installation ();
 
         stopped ();
     }

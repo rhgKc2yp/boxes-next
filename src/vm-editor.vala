@@ -25,10 +25,10 @@
  * @see GVirConfig.Domain
  *
  */
-public class Virt.VMConfigurator: GLib.Object {
+public class Virt.MachineEditor: GLib.Object {
     private GVir.Domain domain;
 
-    public VMConfigurator (GVir.Domain domain) {
+    public MachineEditor (GVir.Domain domain) {
         this.domain = domain;
     }
 
@@ -79,17 +79,17 @@ public class Virt.VMConfigurator: GLib.Object {
         }
     }
 
-    public string get_dbus_graphics_sock_address () throws Boxes.VMConfiguratorError {
+    public string get_dbus_graphics_sock_address () throws Boxes.MachineEditorError {
         GVirConfig.DomainGraphics graphics_device = get_display_device ();
         var dbus_graphics_device = graphics_device as GVirConfig.DomainGraphicsDBus;
         string? address = dbus_graphics_device.get_address ();
         if (address == null)
-            throw new Boxes.VMConfiguratorError.DISPLAY_SOCK_ERROR ("No DBus graphics display address available");
+            throw new Boxes.MachineEditorError.DISPLAY_SOCK_ERROR ("No DBus graphics display address available");
 
         return address;
     }
 
-    public GVirConfig.DomainGraphics get_display_device () throws Boxes.VMConfiguratorError {
+    public GVirConfig.DomainGraphics get_display_device () throws Boxes.MachineEditorError {
         GLib.List<GVirConfig.DomainDevice>? devices = null;
         try {
             GVirConfig.Domain runtime_config = domain.get_config (GVir.DomainXMLFlags.NONE);
@@ -101,10 +101,10 @@ public class Virt.VMConfigurator: GLib.Object {
                 }
             }
         } catch (GLib.Error error) {
-            throw new Boxes.VMConfiguratorError.DISPLAY_CONFIG ("Failed to load VM config: %s", error.message);
+            throw new Boxes.MachineEditorError.DISPLAY_CONFIG ("Failed to load VM config: %s", error.message);
         }
 
-        throw new Boxes.VMConfiguratorError.DISPLAY_CONFIG ("Could not find supported display config");
+        throw new Boxes.MachineEditorError.DISPLAY_CONFIG ("Could not find supported display config");
     }
 
     public int get_spice_agent_port () {
@@ -127,7 +127,7 @@ public class Virt.VMConfigurator: GLib.Object {
         return port;
     }
 
-    public void migrate_from_spice () throws Boxes.VMConfiguratorError.SPICE_MIGRATION {
+    public void migrate_from_spice () throws Boxes.MachineEditorError.SPICE_MIGRATION {
         GLib.List<GVirConfig.DomainDevice> new_devices = null;
 
         try {
@@ -163,7 +163,7 @@ public class Virt.VMConfigurator: GLib.Object {
             config.set_devices (new_devices);
             domain.set_config (config);
         } catch (GLib.Error error) {
-            throw new Boxes.VMConfiguratorError.SPICE_MIGRATION ("Failed to migrate display config from SPICE: %s", error.message);
+            throw new Boxes.MachineEditorError.SPICE_MIGRATION ("Failed to migrate display config from SPICE: %s", error.message);
         }
     }
 
@@ -409,7 +409,7 @@ public class Virt.BootOption: GLib.Object {
     }
 }
 
-public errordomain Boxes.VMConfiguratorError {
+public errordomain Boxes.MachineEditorError {
     DISPLAY_CONFIG,
     DISPLAY_SOCK_ERROR,
     SPICE_MIGRATION,

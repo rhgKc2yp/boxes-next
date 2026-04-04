@@ -90,11 +90,11 @@ public class Boxes.Properties : Adw.Dialog {
         Gtk.Expression expression = new Gtk.PropertyExpression (typeof (Virt.BootOption), null, "title");
         boot_devices_row.set_expression (expression);
 
-        boot_devices_row.set_model (machine.config.get_bootable_devices ());
+        boot_devices_row.set_model (machine.editor.get_bootable_devices ());
     }
 
     private void setup_cdrom_device_row () {
-        var path = machine.config.get_cdrom_device_path ();
+        var path = machine.editor.get_cdrom_device_path ();
         eject_button.visible = path != null;
 
         if (path == null) {
@@ -113,7 +113,7 @@ public class Boxes.Properties : Adw.Dialog {
         var selected = (Virt.BootOption)boot_devices_row.get_selected_item ();
 
         if (selected != null)
-            machine.config.set_boot_device (selected.device);
+            machine.editor.set_boot_device (selected.device);
     }
 
     [GtkCallback]
@@ -130,7 +130,7 @@ public class Boxes.Properties : Adw.Dialog {
         try {
             var file = yield file_dialog.open (Boxes.main_window, null);
             string path = file.get_path ();
-            machine.config.add_cdrom_device (path);
+            machine.editor.add_cdrom_device (path);
 
             setup_cdrom_device_row ();
         } catch (GLib.Error error) {
@@ -140,7 +140,7 @@ public class Boxes.Properties : Adw.Dialog {
 
     [GtkCallback]
     private void on_eject_cdrom_button_clicked_cb () {
-        machine.config.eject_cdrom ();
+        machine.editor.eject_cdrom ();
         setup_cdrom_device_row ();
     }
 }
