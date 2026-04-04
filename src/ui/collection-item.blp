@@ -29,7 +29,7 @@ template ListItem {
         pixel-size: 48;
         width-request: 48;
         height-request: 48;
-        resource: bind template.item as <$VirtMachine>.logo;
+        resource: bind template.item as <$VirtMachine>.info as <$VirtMachineInfo>.logo;
       }
 
       Box {
@@ -48,11 +48,11 @@ template ListItem {
             "heading",
           ]
 
-          label: bind template.item as <$VirtMachine>.title;
+          label: bind template.item as <$VirtMachine>.info as <$VirtMachineInfo>.title;
         }
 
         Label {
-          label: bind template.item as <$VirtMachine>.state;
+          label: bind template.item as <$VirtMachine>.info as <$VirtMachineInfo>.state;
           halign: start;
 
           styles [

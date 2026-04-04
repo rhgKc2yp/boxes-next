@@ -76,14 +76,14 @@ public class Boxes.MachineActionsMenu : Adw.Bin {
             delete_menu.append ("Export…", "machine-actions.export");
         delete_menu.append (_("_Delete…"), "machine-actions.delete");
 
-        machine.notify["is-running"].connect (update_actions_for_running_state);
+        machine.info.notify["is-running"].connect (update_actions_for_running_state);
         update_actions_for_running_state ();
     }
 
     private void update_actions_for_running_state () {
-        action_set_enabled ("machine-actions.force-shutdown", machine.is_running);
-        action_set_enabled ("machine-actions.export", !machine.is_running);
-        action_set_enabled ("machine-actions.delete", !machine.is_running);
+        action_set_enabled ("machine-actions.force-shutdown", machine.info.is_running);
+        action_set_enabled ("machine-actions.export", !machine.info.is_running);
+        action_set_enabled ("machine-actions.delete", !machine.info.is_running);
     }
 
     private void open_in_new_window (string action_name, Variant? param) {
@@ -119,7 +119,7 @@ public class Boxes.MachineActionsMenu : Adw.Bin {
             yield machine.export (file.get_path ());
 
             var notification = new GLib.Notification (_("Box '%s' exported").printf (machine.name));
-            notification.set_body (machine.title);
+            notification.set_body (machine.info.title);
             var file_uri = new GLib.Variant.string (file.get_uri ());
             notification.add_button_with_target_value ("Show in Files",
                                                        "app.show-in-files",

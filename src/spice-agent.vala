@@ -49,7 +49,7 @@ public class Virt.SpiceAgent : GLib.Object {
 
         channel_new_handler_id = session.channel_new.connect (on_channel_new);
         session.host = "127.0.0.1";
-        session.port = machine.spice_port.to_string ();
+        session.port = machine.info.spice_port.to_string ();
 
         debug ("Got SPICE agent port '%s' for '%s'", session.port, machine.name);
     }

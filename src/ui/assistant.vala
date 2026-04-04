@@ -172,7 +172,7 @@ public class Boxes.Assistant : Adw.Dialog {
         /* Check for existing VMs with the same name. */
         Boxes.libvirt_broker.foreach_machine ((machine) => {
             string title = name_row.text.chomp ();
-            bool duplicate = machine.title == title;
+            bool duplicate = machine.info.title == title;
 
             create_button.sensitive = !duplicate;
             name_error_label.visible = duplicate;

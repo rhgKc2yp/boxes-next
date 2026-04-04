@@ -19,28 +19,19 @@
  */
 
 /**
- * Configures the {@link GVirConfig.Domain} of a {@link Virt.Machine}
+ * Mutates the persistent {@link GVirConfig.Domain} of a {@link Virt.Machine} via {@link GVir.Domain}.
  *
  * @see Virt.Machine
+ * @see Virt.MachineInfo
  * @see GVirConfig.Domain
- *
  */
 public class Virt.MachineEditor: GLib.Object {
     private GVir.Domain domain;
+    private Virt.MachineInfo machine_info;
 
-    public MachineEditor (GVir.Domain domain) {
+    public MachineEditor (GVir.Domain domain, Virt.MachineInfo machine_info) {
         this.domain = domain;
-    }
-
-    public string get_machine_title () {
-        try {
-            GVirConfig.Domain config = domain.get_config (GVir.DomainXMLFlags.INACTIVE);
-            return config.get_title ();
-        } catch (GLib.Error error) {
-            warning ("Failed to fetch machine title, fallback to domain name: %s", error.message);
-        }
-
-        return domain.get_name ();
+        this.machine_info = machine_info;
     }
 
     public void update_machine_title (string title) {
@@ -48,21 +39,10 @@ public class Virt.MachineEditor: GLib.Object {
             GVirConfig.Domain config = domain.get_config (GVir.DomainXMLFlags.INACTIVE);
             config.set_title (title);
             domain.set_config (config);
+            machine_info.notify_property ("title");
         } catch (GLib.Error error) {
             critical ("Failed to update machine title: %s", error.message);
         }
-    }
-
-    public double get_ram () {
-        double ram = 0;
-        try {
-            GVirConfig.Domain config = domain.get_config (GVir.DomainXMLFlags.INACTIVE);
-            ram = (double)config.get_memory (); // TODO: is it current_memory?
-        } catch (GLib.Error error) {
-            critical ("Failed to obtain virtual machine memory: %s", error.message);
-        }
-
-        return ram;
     }
 
     public void set_ram (double value) {
@@ -74,57 +54,10 @@ public class Virt.MachineEditor: GLib.Object {
                 config.set ("current-memory", config.memory);
 
             domain.set_config (config);
+            machine_info.notify_property ("ram-memory");
         } catch (GLib.Error error) {
             critical (error.message);
         }
-    }
-
-    public string get_dbus_graphics_sock_address () throws Boxes.MachineEditorError {
-        GVirConfig.DomainGraphics graphics_device = get_display_device ();
-        var dbus_graphics_device = graphics_device as GVirConfig.DomainGraphicsDBus;
-        string? address = dbus_graphics_device.get_address ();
-        if (address == null)
-            throw new Boxes.MachineEditorError.DISPLAY_SOCK_ERROR ("No DBus graphics display address available");
-
-        return address;
-    }
-
-    public GVirConfig.DomainGraphics get_display_device () throws Boxes.MachineEditorError {
-        GLib.List<GVirConfig.DomainDevice>? devices = null;
-        try {
-            GVirConfig.Domain runtime_config = domain.get_config (GVir.DomainXMLFlags.NONE);
-            devices = runtime_config.get_devices ();
-            foreach (var device in devices) {
-                if (device is GVirConfig.DomainGraphicsDBus ||
-                    device is GVirConfig.DomainGraphicsSpice) {
-                    return device as GVirConfig.DomainGraphics;
-                }
-            }
-        } catch (GLib.Error error) {
-            throw new Boxes.MachineEditorError.DISPLAY_CONFIG ("Failed to load VM config: %s", error.message);
-        }
-
-        throw new Boxes.MachineEditorError.DISPLAY_CONFIG ("Could not find supported display config");
-    }
-
-    public int get_spice_agent_port () {
-        int port = 5900;
-
-        try {
-            GVirConfig.Domain config = domain.get_config (GVir.DomainXMLFlags.NONE);
-
-            foreach (var device in config.get_devices ()) {
-                if (!(device is GVirConfig.DomainGraphicsSpice))
-                    continue;
-
-                var spice_device = device as GVirConfig.DomainGraphicsSpice;
-                port = spice_device.get_port ();
-            }
-        } catch (GLib.Error error) {
-            warning ("Failed to get SPICE agent port: %s", error.message);
-        }
-
-        return port;
     }
 
     public void migrate_from_spice () throws Boxes.MachineEditorError.SPICE_MIGRATION {
@@ -162,32 +95,10 @@ public class Virt.MachineEditor: GLib.Object {
 
             config.set_devices (new_devices);
             domain.set_config (config);
+            machine_info.notify_property ("spice-port");
         } catch (GLib.Error error) {
             throw new Boxes.MachineEditorError.SPICE_MIGRATION ("Failed to migrate display config from SPICE: %s", error.message);
         }
-    }
-
-    public string? get_cdrom_device_path () {
-        var devices = new GLib.List<GVirConfig.DomainDevice> ();
-
-        try {
-            GVirConfig.Domain config = domain.get_config (GVir.DomainXMLFlags.INACTIVE);
-            devices = config.get_devices ();
-        } catch (GLib.Error error) {
-            warning ("Failed to load domain config: %s", error.message);
-        }
-
-        foreach (GVirConfig.DomainDevice device in devices) {
-            if (device is GVirConfig.DomainDisk) {
-                var disk = device as GVirConfig.DomainDisk;
-
-                if (disk.get_guest_device_type () == GVirConfig.DomainDiskGuestDeviceType.CDROM) {
-                    return disk.get_source ();
-                }
-            }
-        }
-
-        return null;
     }
 
     public void add_cdrom_device (string path) {
@@ -286,14 +197,14 @@ public class Virt.MachineEditor: GLib.Object {
      * disk. Also updates the machine metadata and ejects the cdrom (installation media).
      */
     public void finish_installation () {
-        if (get_metadata_property ("os-state") == "installed") {
+        if (machine_info.get_metadata_property ("os-state") == "installed") {
             /* Machine is marked as "installed". Nothing to do. */
             return;
         }
 
         /* Empty metadata means the VM was created with the Boxes SPICE version.
          * Let's recreate the metadata. */
-        string? property = get_metadata_property ("os-state");
+        string? property = machine_info.get_metadata_property ("os-state");
         if (property == null) {
             try {
                 GVirConfig.Domain config = domain.get_config (GVir.DomainXMLFlags.INACTIVE);
@@ -318,53 +229,10 @@ public class Virt.MachineEditor: GLib.Object {
             } catch (GLib.Error error) {
                 warning ("Failed to set VM metadata: %s", error.message);
             }
+
+            machine_info.notify_property ("is-installing");
+            machine_info.notify_property ("logo");
         }
-    }
-
-    public string? get_metadata_property (string property) {
-        try {
-            GVirConfig.Domain config = domain.get_config (GVir.DomainXMLFlags.INACTIVE);
-            return Virt.MachineMetadata.get_metadata_property (config, property);
-        } catch (GLib.Error error) {
-            warning ("Failed to get metadata for property '%s': %s", property, error.message);
-        }
-
-        return null;
-    }
-
-    public string? get_os_logo () {
-        try {
-            GVirConfig.Domain config = domain.get_config (GVir.DomainXMLFlags.INACTIVE);
-
-            return Virt.MachineMetadata.get_os_logo (config);
-        } catch (GLib.Error error) {
-            warning ("Failed to get operating system logo: %s", error.message);
-        }
-
-        return null;
-    }
-
-    public GLib.ListStore get_bootable_devices () {
-        GLib.ListStore list = new GLib.ListStore (typeof (Virt.BootOption));;
-
-        try {
-            GVirConfig.Domain config = domain.get_config (GVir.DomainXMLFlags.INACTIVE);
-
-            var os = config.get_os ();
-            var boot_devices = os.get_boot_devices ();
-            foreach (var device in boot_devices) {
-                /* We don't setup nor offer Floppy Drive neither Network boot. */
-                if (device == GVirConfig.DomainOsBootDevice.FD ||
-                    device == GVirConfig.DomainOsBootDevice.NETWORK)
-                    continue;
-
-                list.append (new Virt.BootOption (device));
-            }
-        } catch (GLib.Error error) {
-            warning ("Failed to load list of bootable devices: %s", error.message);
-        }
-
-        return list;
     }
 
     public void set_boot_device (GVirConfig.DomainOsBootDevice device) {

@@ -49,15 +49,16 @@ public class Boxes.Properties : Adw.Dialog {
     public Properties (Virt.Machine machine) {
         this.machine = machine;
 
-        machine.bind_property ("title", name_row, "text", GLib.BindingFlags.BIDIRECTIONAL | GLib.BindingFlags.SYNC_CREATE);
-        machine.bind_property ("ram_memory", ram_row, "value",
-                               GLib.BindingFlags.BIDIRECTIONAL | GLib.BindingFlags.SYNC_CREATE);
+        machine.info.bind_property ("title", name_row, "text",
+                                    GLib.BindingFlags.BIDIRECTIONAL | GLib.BindingFlags.SYNC_CREATE);
+        machine.info.bind_property ("ram-memory", ram_row, "value",
+                                    GLib.BindingFlags.BIDIRECTIONAL | GLib.BindingFlags.SYNC_CREATE);
 
         setup_disk_row ();
         setup_boot_devices_row ();
         setup_cdrom_device_row ();
 
-        if (machine.is_running)
+        if (machine.info.is_running)
            memory_group.description = _("Changes to the settings below take effect after you restart your box."); 
     }
 
@@ -90,11 +91,11 @@ public class Boxes.Properties : Adw.Dialog {
         Gtk.Expression expression = new Gtk.PropertyExpression (typeof (Virt.BootOption), null, "title");
         boot_devices_row.set_expression (expression);
 
-        boot_devices_row.set_model (machine.editor.get_bootable_devices ());
+        boot_devices_row.set_model (machine.info.get_bootable_devices ());
     }
 
     private void setup_cdrom_device_row () {
-        var path = machine.editor.get_cdrom_device_path ();
+        var path = machine.info.get_cdrom_device_path ();
         eject_button.visible = path != null;
 
         if (path == null) {

@@ -47,8 +47,8 @@ public class Boxes.Display : Adw.NavigationPage {
 
     public Display (Virt.Machine machine) throws Boxes.DisplayError {
         this.machine = machine;
-        machine.bind_property ("title", this, "title", GLib.BindingFlags.DEFAULT);
-        title = machine.title ?? title;
+        machine.info.bind_property ("title", this, "title",
+                                    GLib.BindingFlags.SYNC_CREATE);
 
         try {
             if (machine.connection == null)

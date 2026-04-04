@@ -27,7 +27,8 @@
  * most important VM operations, such as start/stop/delete.
  *
  * A Virt.Machine object is created from a Libvirt virtual machine domain
- * configuration (GVir.Domain).
+ * ({@link GVir.Domain}). Use {@link Virt.MachineInfo} for read-only config
+ * access and {@link Virt.MachineEditor} for persistent changes.
  *
  * The Boxes Virt.Machine objects collection (see {@link Boxes.Collection}) is
  * populated with existing Libvirt virtual machines by {@link Virt.Broker.open_connection}.
@@ -48,20 +49,11 @@
 public class Virt.Machine: GLib.Object {
     private GVir.Domain domain;
 
-    /** This object interfaces with GVirConfig.Domain. */
+    /** Configuration, runtime XML, and libvirt-reported domain state. */
+    public Virt.MachineInfo info { get; construct set; }
+
+    /** Persists changes to the inactive {@link GVirConfig.Domain}. */
     public Virt.MachineEditor editor;
-
-    private string? _logo_resource;
-    public string logo {
-        get {
-            _logo_resource = editor.get_os_logo ();
-            return _logo_resource;
-        }
-    }
-
-    private GVir.DomainState domain_state { get; private set; default = GVir.DomainState.NONE; }
-    public string state { get; private set; default = _("Powered Off"); }
-    public bool is_running { get; private set; }
 
     public bool is_internal {
         get {
@@ -69,47 +61,12 @@ public class Virt.Machine: GLib.Object {
         }
     }
 
-    public bool is_installing {
-        get {
-            return editor.get_metadata_property ("installation-state") == "installing";
-        }
-    }
-
     /** The [[https://www.qemu.org/docs/master/interop/dbus-display.html|QEMU DBus Display]] display connection for this VM. */
     public GLib.DBusConnection connection { private set; get; }
-
-    private string _title;
-    public string title {
-        get {
-            _title = editor.get_machine_title ();
-            return _title;
-        }
-
-        set {
-            editor.update_machine_title (value);
-            notify_property ("title");
-        }
-    }
 
     public string name {
         get {
             return domain.get_name ();
-        }
-    }
-
-    public double ram_memory {
-        get {
-            return editor.get_ram () * Osinfo.KIBIBYTES;
-        }
-
-        set {
-            editor.set_ram (value);
-        }
-    }
-
-    public int spice_port {
-        get {
-            return editor.get_spice_agent_port ();
         }
     }
 
@@ -121,11 +78,18 @@ public class Virt.Machine: GLib.Object {
 
     public Machine (GVir.Domain domain) {
         this.domain = domain;
-        domain.started.connect (update_domain_state);
+        domain.started.connect (on_domain_started_cb);
         domain.stopped.connect (on_machine_stopped_cb);
 
-        editor = new Virt.MachineEditor (domain);
+        info = new Virt.MachineInfo (domain);
+        editor = new Virt.MachineEditor (domain, info);
+        info.bind_editor (editor);
         disk = Boxes.libvirt_broker.storage_manager.get_machine_disk (domain);
+        info.refresh_domain_state ();
+    }
+
+    private void on_domain_started_cb () {
+        info.refresh_domain_state ();
     }
 
     /**
@@ -137,7 +101,7 @@ public class Virt.Machine: GLib.Object {
      */
     public async void open_display () throws Boxes.MachineError {
         try {
-            GVirConfig.DomainGraphics device = editor.get_display_device ();
+            GVirConfig.DomainGraphics device = info.get_display_device ();
             if (device is GVirConfig.DomainGraphicsSpice) {
                 editor.migrate_from_spice ();
             }
@@ -148,12 +112,12 @@ public class Virt.Machine: GLib.Object {
         /* Start the VM if it is shut off.
          *
          * The VM needs to be running to obtain the DBus display sock address. */
-        update_domain_state ();
-        if (domain_state == GVir.DomainState.SHUTOFF)
+        info.refresh_domain_state ();
+        if (info.domain_state == GVir.DomainState.SHUTOFF)
             yield this.start ();
 
         try {
-            string sock_address = editor.get_dbus_graphics_sock_address ();
+            string sock_address = info.get_dbus_graphics_sock_address ();
             acquire_dbus_connection (sock_address);
         } catch (Boxes.MachineEditorError error) {
         } catch (Boxes.MachineError error) {
@@ -181,7 +145,7 @@ public class Virt.Machine: GLib.Object {
         /* Startup check list */
 
         // The VM won't start if the backing file for the cdrom device is missing.
-        string? bootable_image_path = editor.get_cdrom_device_path ();
+        string? bootable_image_path = info.get_cdrom_device_path ();
         if (bootable_image_path != null) {
             if (!GLib.FileUtils.test (bootable_image_path, FileTest.EXISTS))
                 editor.eject_cdrom ();
@@ -205,7 +169,7 @@ public class Virt.Machine: GLib.Object {
     public signal void deleted ();
     public async void delete () throws GLib.Error {
         try {
-            if (is_running)
+            if (info.is_running)
                 domain.stop (0);
 
             stopped ();
@@ -246,34 +210,18 @@ public class Virt.Machine: GLib.Object {
     }
 
     public void force_shutdown () {
-        debug ("Force shutdown '%s'", this.title);
+        debug ("Force shutdown '%s'", info.title);
         stopped ();
 
         try {
             this.domain.stop (0);
         } catch (GLib.Error error) {
-            warning ("Failed to shutdown '%s': %s", this.title, error.message );
-        }
-    }
-
-    private void update_domain_state () {
-        try {
-            domain_state = domain.get_info ().state;
-
-            is_running = !(domain_state == GVir.DomainState.SHUTOFF || domain_state == GVir.DomainState.NONE);
-            if (is_running)
-                state = _("Running");
-            else
-                state = _("Powered Off");
-
-            debug ("'%s' machine state changed to: %s", name, state);
-        } catch (GLib.Error error) {
-            warning ("Failed to get domain information: '%s'", this.title);
+            warning ("Failed to shutdown '%s': %s", info.title, error.message );
         }
     }
 
     private void on_machine_stopped_cb () {
-        update_domain_state ();
+        info.refresh_domain_state ();
 
         if (spice_agent != null)
             spice_agent.disconnect_it ();
