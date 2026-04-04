@@ -58,7 +58,8 @@ public class Virt.Machine: GLib.Object {
     /** Internal VM storage created by Boxes for boxes created from instalation medias. */
     public Virt.MachineDisk? disk;
 
-    /** The [[https://www.qemu.org/docs/master/interop/dbus-display.html|QEMU DBus Display]] display connection for this VM. */
+    /** The [[https://www.qemu.org/docs/master/interop/dbus-display.html|QEMU DBus Display]]
+     * display connection for this VM. */
     public GLib.DBusConnection display_connection { private set; get; }
 
     public string name {
@@ -67,24 +68,24 @@ public class Virt.Machine: GLib.Object {
         }
     }
 
-
+    /** The guest agent responsible for host-guest communication. */
     private Virt.SpiceAgent? spice_agent;
 
     public signal void stopped ();
+    public signal void deleted ();
 
     public Machine (GVir.Domain domain) {
         this.domain = domain;
+
         domain.started.connect (on_domain_started_cb);
-        domain.stopped.connect (on_machine_stopped_cb);
+        domain.stopped.connect (on_domain_stopped_cb);
 
         info = new Virt.MachineInfo (domain);
         editor = new Virt.MachineEditor (domain, info);
         info.bind_editor (editor);
-        disk = Boxes.libvirt_broker.storage_manager.get_machine_disk (domain);
-        info.refresh_domain_state ();
-    }
 
-    private void on_domain_started_cb () {
+        disk = Boxes.libvirt_broker.storage_manager.get_machine_disk (domain);
+
         info.refresh_domain_state ();
     }
 
@@ -122,7 +123,7 @@ public class Virt.Machine: GLib.Object {
             string sock_address = info.get_dbus_graphics_sock_address ();
             display_connection = new GLib.DBusConnection.for_address_sync (sock_address, flags);
         } catch (Boxes.MachineEditorError error) {
-        } catch (Boxes.MachineError error) {
+        } catch (GLib.Error error) {
             throw new Boxes.MachineError.OPEN_DISPLAY (error.message);
         }
     }
@@ -152,7 +153,18 @@ public class Virt.Machine: GLib.Object {
         }
     }
 
-    public signal void deleted ();
+
+    public void force_shutdown () {
+        debug ("Force shutdown '%s'", info.title);
+        stopped ();
+
+        try {
+            this.domain.stop (0);
+        } catch (GLib.Error error) {
+            warning ("Failed to shutdown '%s': %s", info.title, error.message );
+        }
+    }
+
     public async void delete () throws GLib.Error {
         try {
             if (info.is_running)
@@ -195,18 +207,11 @@ public class Virt.Machine: GLib.Object {
         GLib.Source.remove (timeout_id);
     }
 
-    public void force_shutdown () {
-        debug ("Force shutdown '%s'", info.title);
-        stopped ();
-
-        try {
-            this.domain.stop (0);
-        } catch (GLib.Error error) {
-            warning ("Failed to shutdown '%s': %s", info.title, error.message );
-        }
+    private void on_domain_started_cb () {
+        info.refresh_domain_state ();
     }
 
-    private void on_machine_stopped_cb () {
+    private void on_domain_stopped_cb () {
         info.refresh_domain_state ();
 
         if (spice_agent != null)
