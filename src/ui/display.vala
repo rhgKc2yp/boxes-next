@@ -51,10 +51,10 @@ public class Boxes.Display : Adw.NavigationPage {
                                     GLib.BindingFlags.SYNC_CREATE);
 
         try {
-            if (machine.connection == null)
+            if (machine.display_connection == null)
                 throw new Boxes.DisplayError.MKS_SESSION (_("No available connection to DBus display"));
 
-            this.session = new Mks.Session.for_connection_sync (machine.connection, null);
+            this.session = new Mks.Session.for_connection_sync (machine.display_connection, null);
             this.screen = this.session.ref_screen ();
 
             this.mks_display.set_screen (this.screen);

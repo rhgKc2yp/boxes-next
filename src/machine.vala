@@ -62,7 +62,7 @@ public class Virt.Machine: GLib.Object {
     }
 
     /** The [[https://www.qemu.org/docs/master/interop/dbus-display.html|QEMU DBus Display]] display connection for this VM. */
-    public GLib.DBusConnection connection { private set; get; }
+    public GLib.DBusConnection display_connection { private set; get; }
 
     public string name {
         get {
@@ -116,28 +116,18 @@ public class Virt.Machine: GLib.Object {
         if (info.domain_state == GVir.DomainState.SHUTOFF)
             yield this.start ();
 
-        try {
-            string sock_address = info.get_dbus_graphics_sock_address ();
-            acquire_dbus_connection (sock_address);
-        } catch (Boxes.MachineEditorError error) {
-        } catch (Boxes.MachineError error) {
-            throw new Boxes.MachineError.OPEN_DISPLAY (error.message);
-        }
-    }
-
-    private void acquire_dbus_connection (string address) throws Boxes.MachineError {
-        if (this.connection != null && !this.connection.closed) {
+        if (display_connection != null && !display_connection.closed) {
             return;
         }
 
         GLib.DBusConnectionFlags flags = GLib.DBusConnectionFlags.AUTHENTICATION_CLIENT |
                                          GLib.DBusConnectionFlags.MESSAGE_BUS_CONNECTION;
-        string? reason = null;
         try {
-            this.connection = new GLib.DBusConnection.for_address_sync (address, flags);
-        } catch (GLib.Error error) {
-            reason = "Failed to start DBus connection: " + error.message;
-            throw new Boxes.MachineError.OPEN_DISPLAY (reason);
+            string sock_address = info.get_dbus_graphics_sock_address ();
+            display_connection = new GLib.DBusConnection.for_address_sync (sock_address, flags);
+        } catch (Boxes.MachineEditorError error) {
+        } catch (Boxes.MachineError error) {
+            throw new Boxes.MachineError.OPEN_DISPLAY (error.message);
         }
     }
 
