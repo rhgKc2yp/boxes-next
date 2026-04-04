@@ -32,7 +32,7 @@
  * The Boxes Virt.Machine objects collection (see {@link Boxes.Collection}) is
  * populated with existing Libvirt virtual machines by {@link Virt.Broker.open_connection}.
  *
- * New Virt.Machine objects are also created by {@link Virt.VMCreator},
+ * New Virt.Machine objects are also created by {@link Virt.MachineCreator},
  * which creates a brand-new {@link GVir.Domain} from a {@link Virt.SourceMedia}
  * and adds it to the Virt broker.
  *
@@ -42,7 +42,7 @@
  * @see GLib.DBusConnection
  * @see Boxes.Collection
  * @see Virt.Broker
- * @see Virt.VMCreator
+ * @see Virt.MachineCreator
  * @see Virt.SourceMedia
  */
 public class Virt.Machine: GLib.Object {

@@ -21,15 +21,15 @@
 /**
  * Creates a {@link Virt.Machine} from a {@link Virt.SourceMedia} file
  *
- * //Virt.VMCreator// is a [[https://en.wikipedia.org/wiki/Builder_pattern|builder object]]
+ * //Virt.MachineCreator// is a [[https://en.wikipedia.org/wiki/Builder_pattern|builder object]]
  * for constructing virtual machines from a source file, handling user preferences.
  *
- * //Virt.VMCreator// is initialized with a {@link Virt.SourceMedia} file,
+ * //Virt.MachineCreator// is initialized with a {@link Virt.SourceMedia} file,
  * and its object properties reflect the recommended/desired configuration for the
  * virtual machine being created.
  *
  * Once the source media file has been detected and user preferences have been gathered,
- * {@link Libvirt.VMCreator.create} uses [[https://linux.die.net/man/1/virt-install|virt-install]]
+ * {@link Libvirt.MachineCreator.create} uses [[https://linux.die.net/man/1/virt-install|virt-install]]
  * to create a Libvirt virtual machine.
  *
  * @see Virt.Machine
@@ -37,7 +37,7 @@
  * @see Virt.Broker
  *
  */
-public class Virt.VMCreator: GLib.Object {
+public class Virt.MachineCreator: GLib.Object {
     public Virt.SourceMedia? source_media { get; private set; }
     public Osinfo.Os? os { get; set; }
     public double ram_memory { get; set; }
@@ -53,7 +53,7 @@ public class Virt.VMCreator: GLib.Object {
     private GVirConfig.Domain domain;
     private int8 dev_index = 0;
 
-    public VMCreator (Virt.SourceMedia source_media) {
+    public MachineCreator (Virt.SourceMedia source_media) {
         this.source_media = source_media;
 
         os = source_media.os;

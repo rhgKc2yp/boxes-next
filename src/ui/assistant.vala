@@ -32,14 +32,14 @@
  * a bootable media, we rely on the user selecting the best option.
  *
  * A {@link Boxes.Assistant} is created with a {@link Virt.SourceMedia} which it uses to
- * initialise its {@link Virt.VMCreator} object.
+ * initialise its {@link Virt.MachineCreator} object.
  *
- * The widget properties in the Boxes.Assistant dialog are binded to {@link Virt.VMCreator}
+ * The widget properties in the Boxes.Assistant dialog are binded to {@link Virt.MachineCreator}
  * properties.
  */
 [GtkTemplate (ui = "/org/gnome/Boxes/assistant.ui")]
 public class Boxes.Assistant : Adw.Dialog {
-    private Virt.VMCreator vm_creator;
+    private Virt.MachineCreator vm_creator;
 
     [GtkChild]
     private unowned Adw.NavigationView navigation;
@@ -81,7 +81,7 @@ public class Boxes.Assistant : Adw.Dialog {
     protected unowned Adw.ToggleGroup firmware_toggle_group;
 
     public Assistant (Virt.SourceMedia source_media) {
-        vm_creator = new Virt.VMCreator (source_media);
+        vm_creator = new Virt.MachineCreator (source_media);
 
         name_row.text = vm_creator.title;
 

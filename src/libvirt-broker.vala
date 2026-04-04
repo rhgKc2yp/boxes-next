@@ -108,12 +108,12 @@ public class Virt.Broker: GLib.Object {
     }
 
     /**
-     * Takes a reference to the {@link Virt.VMCreator} and calls {@link VMCreator.create}
+     * Takes a reference to the {@link Virt.MachineCreator} and calls {@link MachineCreator.create}
      *
-     * The reference to the {@link VMCreator} is needed for the
+     * The reference to the {@link MachineCreator} is needed for the
      * {@link Virt.Broker.post_install_setup} tasks.
      */
-    public async void create_vm (Virt.VMCreator vm_creator) throws Boxes.VMCreationError {
+    public async void create_vm (Virt.MachineCreator vm_creator) throws Boxes.VMCreationError {
         GVir.StorageVol? volume = null;
 
         try {
