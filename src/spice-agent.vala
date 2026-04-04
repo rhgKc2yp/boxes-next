@@ -21,20 +21,25 @@
  * SPDX-License-Identifier: GPL-3.0-or-later
  */
 using GLib;
+using Gtk;
 
 public class Virt.SpiceAgent : GLib.Object {
     private Virt.Machine machine;
 
     private Spice.Session session;
     private Spice.MainChannel? main_channel;
+    private Gdk.Clipboard clipboard;
 
     /* vdagent constants (see spice vd_agent.h): PRIMARY follows selection; CLIPBOARD is explicit copy. */
     private const uint CLIPBOARD_SELECTION_CLIPBOARD = 0;
     private const uint32 CLIPBOARD_UTF8_TEXT = 1;
+    /* Capability index in vd_agent.h (VD_AGENT_CAP_* enums). grab/notify/release by-demand require this. */
+    private const uint32 VD_AGENT_CAP_CLIPBOARD_BY_DEMAND = 5;
 
     private ulong channel_new_handler_id = 0;
     private ulong channel_event_handler_id = 0;
     private ulong main_agent_update_handler_id = 0;
+    private ulong host_clipboard_changed_handler_id = 0;
 
     public SpiceAgent (Virt.Machine machine) {
         this.machine = machine;
@@ -54,9 +59,16 @@ public class Virt.SpiceAgent : GLib.Object {
         if (!ret) {
             throw new Boxes.MachineError.START_SPICE_AGENT ("Failed to connect agent");
         }
+
+        clipboard = Boxes.main_window.get_native ().get_display ().get_clipboard ();
     }
 
     public void disconnect_it () {
+        if (host_clipboard_changed_handler_id > 0) {
+            clipboard.disconnect (host_clipboard_changed_handler_id);
+            host_clipboard_changed_handler_id = 0;
+        }
+
         var session_object = session as GLib.Object;
         if (channel_new_handler_id > 0) {
             session_object.disconnect (channel_new_handler_id);
@@ -111,17 +123,23 @@ public class Virt.SpiceAgent : GLib.Object {
         });
 
         main_agent_update_handler_id = main_channel.main_agent_update.connect (() => {
-            if (main_channel.agent_connected)
+            if (main_channel.agent_connected) {
                 debug ("SPICE agent connected for '%s'", machine.name);
+                if (main_channel.agent_test_capability (VD_AGENT_CAP_CLIPBOARD_BY_DEMAND)) {
+                    host_clipboard_changed_handler_id = clipboard.changed.connect (on_host_clipboard_changed);
+                    forward_host_clipboard_to_guest.begin ();
+                }
+            }
         });
 
-        main_channel.main_clipboard_selection_grab.connect (on_spice_guest_clipboard_grab);
-        main_channel.main_clipboard_selection.connect (on_spice_guest_clipboard_data);
+        main_channel.main_clipboard_selection_grab.connect (request_guest_clipboard_text);
+        main_channel.main_clipboard_selection.connect (set_host_clipboard_text);
+        main_channel.main_clipboard_selection_request.connect (on_guest_clipboard_request);
 
         main_channel.connect ();
     }
 
-    private bool on_spice_guest_clipboard_grab (Spice.MainChannel channel, uint selection, uint32[] offered_types) {
+    private bool request_guest_clipboard_text (Spice.MainChannel channel, uint selection, uint32[] offered_types) {
         if (selection != CLIPBOARD_SELECTION_CLIPBOARD)
             return false;
         if (offered_types == null || offered_types.length == 0)
@@ -135,14 +153,69 @@ public class Virt.SpiceAgent : GLib.Object {
         return false;
     }
 
-    private void on_spice_guest_clipboard_data (Spice.MainChannel _channel, uint selection, uint kind, uint8[] utf8) {
+    private void set_host_clipboard_text (Spice.MainChannel _channel, uint selection, uint kind, uint8[] utf8) {
         if (selection != CLIPBOARD_SELECTION_CLIPBOARD)
             return;
         if (kind != CLIPBOARD_UTF8_TEXT || utf8 == null || utf8.length == 0)
             return;
 
-        var clipboard = Boxes.main_window.get_native ().get_display ().get_clipboard ();
+        GLib.SignalHandler.block_by_func (clipboard, (void*) on_host_clipboard_changed, this);
         clipboard.set_text ((string) utf8);
+        GLib.SignalHandler.unblock_by_func (clipboard, (void*) on_host_clipboard_changed, this);
     }
 
+    private void on_host_clipboard_changed () {
+        forward_host_clipboard_to_guest.begin ();
+    }
+
+    private async void forward_host_clipboard_to_guest () {
+        uint32[] types = { CLIPBOARD_UTF8_TEXT };
+        try {
+            string? text = yield clipboard.read_text_async (null);
+            if (text != null && text.length > 0) {
+                main_channel.clipboard_selection_grab (CLIPBOARD_SELECTION_CLIPBOARD, types);
+                main_channel.clipboard_selection_notify (CLIPBOARD_SELECTION_CLIPBOARD, CLIPBOARD_UTF8_TEXT,
+                                                         utf8_bytes_from_string (text));
+            } else {
+                main_channel.clipboard_selection_release (CLIPBOARD_SELECTION_CLIPBOARD);
+            }
+        } catch (Error e) {
+            main_channel.clipboard_selection_release (CLIPBOARD_SELECTION_CLIPBOARD);
+        }
+    }
+
+    private bool on_guest_clipboard_request (uint selection, uint request_type) {
+        if (selection != CLIPBOARD_SELECTION_CLIPBOARD || request_type != CLIPBOARD_UTF8_TEXT)
+            return false;
+        if (!main_channel.agent_test_capability (VD_AGENT_CAP_CLIPBOARD_BY_DEMAND))
+            return false;
+
+        forward_host_clipboard_text_to_guest.begin (selection);
+        return true;
+    }
+
+    private async void forward_host_clipboard_text_to_guest (uint selection) {
+        try {
+            string? text = yield clipboard.read_text_async (null);
+            if (text == null || text.length == 0) {
+                main_channel.clipboard_selection_release (selection);
+                return;
+            }
+            main_channel.clipboard_selection_notify (selection, CLIPBOARD_UTF8_TEXT,
+                                                     utf8_bytes_from_string (text));
+        } catch (Error e) {
+            main_channel.clipboard_selection_release (selection);
+        }
+    }
+
+    private static uint8[] utf8_bytes_from_string (string text) {
+        char[] raw = text.to_utf8 ();
+
+        /* Trim trailing \0 */
+        int n = raw.length;
+        if (n > 0 && raw[n - 1] == 0)
+            n--;
+
+        return (uint8[]) raw[0:n];
+    }
 }
