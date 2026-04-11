@@ -19,6 +19,11 @@
  */
 
 public class Virt.Storage: GLib.Object {
+    public static string get_disk_path (string? filename = null) {
+        return Path.build_filename (Environment.get_user_data_dir (), "images",
+                                    filename == null ? null : filename + ".qcow2");
+    }
+
     private GVir.Connection connection;
 
     private const string POOL_NAME = "default";
@@ -34,7 +39,7 @@ public class Virt.Storage: GLib.Object {
         pool = connection.find_storage_pool_by_name (POOL_NAME);
         if (pool == null) {
             /* If there's no $POOL_NAME storage pool, we need to create one. */
-            pool = yield create_storage_pool (POOL_NAME, Boxes.get_disk_path ());
+            pool = yield create_storage_pool (POOL_NAME, get_disk_path ());
         }
 
         yield start_storage_pool (pool, cancellable);

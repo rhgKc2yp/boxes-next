@@ -161,7 +161,7 @@ public class Virt.MachineCreator: GLib.Object {
     private void add_disk (bool is_installer_media, string source_path) {
         string path = source_path;
         if (is_installer_media) {
-            path = Boxes.get_disk_path (domain_name);
+            path = Virt.Storage.get_disk_path (domain_name);
         }
 
         var disk = new GVirConfig.DomainDisk ();

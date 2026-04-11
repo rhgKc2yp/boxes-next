@@ -129,7 +129,7 @@ public class Virt.MachineEditor: GLib.Object {
     private bool os_is_installed () {
         try {
             string domain_name = domain.get_name ();
-            string path = Boxes.get_disk_path (domain_name);
+            string path = Virt.Storage.get_disk_path (domain_name);
             var file = GLib.File.new_for_path (path);
 
             /* Handle disks from the Boxes SPICE version. */
