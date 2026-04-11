@@ -1,7 +1,9 @@
 data/org.gnome.Boxes.desktop.in
 data/org.gnome.Boxes.appdata.xml.in
 data/org.gnome.Boxes.gschema.xml
-src/ui/machine-creator-dialog.blp
+src/ui/machine-creator/machine-creator-dialog.blp
+src/ui/machine-creator/os-row.blp
+src/ui/machine-creator/os-selection-page.blp
 src/ui/collection-page.blp
 src/ui/collection-page.vala
 src/ui/console-page.blp
@@ -11,7 +13,6 @@ src/ui/global-menu.blp
 src/main.vala
 src/ui/machine-actions-menu.blp
 src/ui/memory-row.vala
-src/ui/os-selection-page.blp
-src/ui/machine-properties-dialog.blp
+src/ui/machine-properties/machine-properties-dialog.blp
 src/ui/window.blp
 src/ui/window.vala

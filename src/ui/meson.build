@@ -1,20 +1,22 @@
 sources += files(
-  'machine-creator-dialog.vala',
   'collection-page.vala',
   'console-page.vala',
   'display-page.vala',
   'error-page.vala',
   'machine-actions-menu.vala',
   'memory-row.vala',
-  'os-row.vala',
-  'os-selection-page.vala',
-  'machine-properties-dialog.vala',
   'window.vala',
 )
 
+subdir('machine-creator')
+subdir('machine-properties')
+
 blueprints = custom_target(
   input: files(
-    'machine-creator-dialog.blp',
+    'machine-creator/machine-creator-dialog.blp',
+    'machine-creator/os-row.blp',
+    'machine-creator/os-selection-page.blp',
+    'machine-properties/machine-properties-dialog.blp',
     'collection-page.blp',
     'collection-item.blp',
     'console-page.blp',
@@ -23,9 +25,6 @@ blueprints = custom_target(
     'global-menu.blp',
     'machine-actions-menu.blp',
     'memory-row.blp',
-    'os-row.blp',
-    'os-selection-page.blp',
-    'machine-properties-dialog.blp',
     'window.blp',
   ),
   output: '.',

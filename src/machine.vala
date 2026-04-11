@@ -30,7 +30,7 @@
  * ({@link GVir.Domain}). Use {@link Virt.MachineInfo} for read-only config
  * access and {@link Virt.MachineEditor} for persistent changes.
  *
- * The Boxes Virt.Machine objects collection (see {@link Boxes.Collection}) is
+ * The Boxes Virt.Machine objects collection (see {@link Boxes.CollectionPage}) is
  * populated with existing Libvirt virtual machines by {@link Virt.Broker.open_connection}.
  *
  * New Virt.Machine objects are also created by {@link Virt.MachineCreator},
@@ -41,7 +41,7 @@
  *
  * @see GVir.Domain
  * @see GLib.DBusConnection
- * @see Boxes.Collection
+ * @see Boxes.CollectionPage
  * @see Virt.Broker
  * @see Virt.MachineCreator
  * @see Virt.SourceMedia

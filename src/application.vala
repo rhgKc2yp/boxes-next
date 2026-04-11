@@ -124,7 +124,7 @@ public class Boxes.Application : Adw.Application {
             return;
         }
 
-        Boxes.main_window.show_collection_view (libvirt_broker.model);
+        Boxes.main_window.show_collection_page (libvirt_broker.model);
     }
 
     private void show_error (string message, string description, bool fatal = false) {
