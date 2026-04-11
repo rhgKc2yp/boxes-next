@@ -31,6 +31,14 @@
  */
 
 public class Virt.SourceMedia: GLib.Object {
+    public const string[] INSTALLER_MEDIA_CONTENT_TYPES = {
+        "application/x-cd-image",
+    };
+    public const string[] DISK_MEDIA_CONTENT_TYPES = {
+        "application/x-qemu-disk",
+        "application/x-raw-disk-image",
+    };
+
     private GLib.File file;
     private string real_path;
 
@@ -122,7 +130,7 @@ public class Virt.SourceMedia: GLib.Object {
     }
 
     private bool media_matches_content_type (bool installed) {
-        var content_types = installed ? Boxes.installer_media_content_types : Boxes.disk_media_content_types;
+        var content_types = installed ? INSTALLER_MEDIA_CONTENT_TYPES : DISK_MEDIA_CONTENT_TYPES;
         foreach (var content_type in content_types) {
             try {
                 FileInfo info = file.query_info ("standard::content-type,standard::fast-content-type", 0);

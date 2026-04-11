@@ -123,9 +123,9 @@ public class UI.MachinePropertiesDialog : Adw.Dialog {
 
         var filter = new Gtk.FileFilter ();
         file_dialog.set_default_filter (filter);
-        foreach (string mime_type in Boxes.installer_media_content_types)
+        foreach (string mime_type in Virt.SourceMedia.INSTALLER_MEDIA_CONTENT_TYPES)
             filter.add_mime_type (mime_type);
-        foreach (string mime_type in Boxes.disk_media_content_types)
+        foreach (string mime_type in Virt.SourceMedia.DISK_MEDIA_CONTENT_TYPES)
             filter.add_mime_type (mime_type);
 
         try {
