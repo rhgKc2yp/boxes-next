@@ -21,6 +21,7 @@
  * SPDX-License-Identifier: GPL-3.0-or-later
  */
 using GLib;
+using Gdk;
 using Gtk;
 
 public class Virt.SpiceAgent : GLib.Object {
@@ -60,7 +61,12 @@ public class Virt.SpiceAgent : GLib.Object {
             throw new Boxes.MachineError.START_SPICE_AGENT ("Failed to connect agent");
         }
 
-        clipboard = Boxes.main_window.get_native ().get_display ().get_clipboard ();
+        unowned Gdk.Display? display = Gdk.Display.get_default ();
+        if (display == null) {
+            throw new Boxes.MachineError.START_SPICE_AGENT ("No Gdk display available");
+        }
+
+        clipboard = display.get_clipboard ();
     }
 
     public void disconnect_it () {
