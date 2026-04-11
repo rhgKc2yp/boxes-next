@@ -27,11 +27,11 @@
  *
  */
 [GtkTemplate (ui = "/org/gnome/Boxes/os-selection-page.ui")]
-public class Boxes.OsSelectionPage : Adw.NavigationPage {
+public class UI.OsSelectionPage : Adw.NavigationPage {
     public signal void os_selected (Osinfo.Os os);
 
     private Osinfo.Db? osinfo_db;
-    private GLib.List<Boxes.OsSearchResult>? search_results;
+    private GLib.List<UI.OsSearchResult>? search_results;
 
     [GtkChild]
     private unowned Gtk.ListBox list_box;
@@ -54,7 +54,7 @@ public class Boxes.OsSelectionPage : Adw.NavigationPage {
         foreach (var entity in osinfo_os_list.get_elements ()) {
             var os = entity as Osinfo.Os;
 
-            search_results.insert_sorted (new Boxes.OsSearchResult () {
+            search_results.insert_sorted (new UI.OsSearchResult () {
                name = os.name,
                id = os.id,
                release_date = os.get_release_date (),
@@ -65,7 +65,7 @@ public class Boxes.OsSelectionPage : Adw.NavigationPage {
 
             foreach (var variant_entity in os.get_variant_list ().get_elements ()) {
                 var variant = variant_entity as Osinfo.OsVariant;
-                var search_result = new Boxes.OsSearchResult () {
+                var search_result = new UI.OsSearchResult () {
                     name = variant.name,
                     id = os.id,
                     release_date = os.get_release_date (),
@@ -79,7 +79,7 @@ public class Boxes.OsSelectionPage : Adw.NavigationPage {
         search_results.sort (sort_desktops_first);
     }
 
-    private static int search_results_sort_func (Boxes.OsSearchResult result_a, Boxes.OsSearchResult result_b) {
+    private static int search_results_sort_func (UI.OsSearchResult result_a, UI.OsSearchResult result_b) {
         if (result_a.release_date == null)
             return -1;
         if (result_b.release_date == null)
@@ -88,7 +88,7 @@ public class Boxes.OsSelectionPage : Adw.NavigationPage {
         return result_b.release_date.compare (result_a.release_date);
     }
 
-    private static int sort_desktops_first (Boxes.OsSearchResult result_a, Boxes.OsSearchResult result_b) {
+    private static int sort_desktops_first (UI.OsSearchResult result_a, UI.OsSearchResult result_b) {
         const string[] desktop_variant_ids = { "workstation", "desktop" };
 
         if (result_a.variant_id in desktop_variant_ids)
@@ -127,7 +127,7 @@ public class Boxes.OsSelectionPage : Adw.NavigationPage {
         int count = 5;
         foreach (var search_result in search_results) {
             if (search_result.name.down ().contains (search_term.down ())) {
-                var row = new Boxes.OsRow ();
+                var row = new UI.OsRow ();
                 row.os = osinfo_db.get_os (search_result.id);
                 row.title = search_result.name;
 
@@ -141,13 +141,13 @@ public class Boxes.OsSelectionPage : Adw.NavigationPage {
 
     [GtkCallback]
     private void on_os_selected_cb () {
-        var os_row = list_box.get_selected_row () as Boxes.OsRow;
+        var os_row = list_box.get_selected_row () as UI.OsRow;
 
         os_selected (os_row.os);
     }
 }
 
-private class Boxes.OsSearchResult {
+private class UI.OsSearchResult {
     private string _name;
     public string name {
         get {

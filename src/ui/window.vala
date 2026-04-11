@@ -20,20 +20,20 @@
 
 
 /**
- * A window wraps the toplevel widgets, such as the {@link Boxes.CollectionPage} and {@link Boxes.DisplayPage}.
+ * A window wraps the toplevel widgets, such as the {@link UI.CollectionPage} and {@link UI.DisplayPage}.
  *
- * Only the first {@link Boxes.Window} instance shows the {@link Boxes.CollectionPage}.
+ * Only the first {@link UI.Window} instance shows the {@link UI.CollectionPage}.
  * Additional window instances are for the "Open in a new window" use-case,
- * which packs a {@link Boxes.DisplayPage} and no "go back" button.
+ * which packs a {@link UI.DisplayPage} and no "go back" button.
  */
 [GtkTemplate (ui = "/org/gnome/Boxes/window.ui")]
-public class Boxes.Window : Adw.ApplicationWindow {
+public class UI.Window : Adw.ApplicationWindow {
     [GtkChild]
     private unowned Adw.NavigationView navigation;
-    public Boxes.CollectionPage collection_page;
+    public UI.CollectionPage collection_page;
 
     [GtkChild]
-    private unowned Boxes.ConsolePage console_page;
+    private unowned UI.ConsolePage console_page;
 
     public Window (Gtk.Application app) {
         Object (application: app);
@@ -62,7 +62,7 @@ public class Boxes.Window : Adw.ApplicationWindow {
 
     public void show_collection_page (GLib.ListStore model) {
         if (collection_page == null) {
-            collection_page = new Boxes.CollectionPage ();
+            collection_page = new UI.CollectionPage ();
 
             collection_page.notify["selected-item"].connect (() => {
                 var machine = this.collection_page.selected_item as Virt.Machine;
@@ -80,7 +80,7 @@ public class Boxes.Window : Adw.ApplicationWindow {
     }
 
     public void show_error (string title, string description, bool fatal = false) {
-        navigation.push (new Boxes.ErrorPage () {
+        navigation.push (new UI.ErrorPage () {
             title = title,
             description = description,
             fatal = fatal,
@@ -88,7 +88,7 @@ public class Boxes.Window : Adw.ApplicationWindow {
     }
 
     /**
-     *  Calls {@link Virt.Machine.open_display} and displays its errors as {@link Boxes.ErrorPage}.
+     *  Calls {@link Virt.Machine.open_display} and displays its errors as {@link UI.ErrorPage}.
      */
     public async void connect_to_display (Virt.Machine machine, bool is_main_window = true) {
         machine.stopped.connect (() => {
@@ -98,7 +98,7 @@ public class Boxes.Window : Adw.ApplicationWindow {
         try {
             yield machine.open_display ();
         } catch (Boxes.MachineError error) {
-            navigation.push (new Boxes.ErrorPage () {
+            navigation.push (new UI.ErrorPage () {
                 title = _("Failed to Open Display"),
                 description = error.message,
             });
@@ -107,13 +107,13 @@ public class Boxes.Window : Adw.ApplicationWindow {
         }
 
         try {
-            var display_page = new Boxes.DisplayPage (machine) {
+            var display_page = new UI.DisplayPage (machine) {
                 can_pop = is_main_window,
             };
 
             this.navigation.push (display_page);
-        } catch (Boxes.DisplayError error) {
-            navigation.push (new Boxes.ErrorPage () {
+        } catch (UI.DisplayError error) {
+            navigation.push (new UI.ErrorPage () {
                title = _("Failed to Open Virtual Display"),
                description = error.message,
             });
@@ -130,18 +130,18 @@ public class Boxes.Window : Adw.ApplicationWindow {
     public void show_machine_creator_dialog (GLib.File file) {
         var source_media = new Virt.SourceMedia (file);
         if (!source_media.is_supported) {
-            navigation.push (new Boxes.ErrorPage () {
+            navigation.push (new UI.ErrorPage () {
                title = _("File type not supported"),
             });
             return;
         }
 
-        Adw.Dialog machine_creator_dialog = new Boxes.MachineCreatorDialog (source_media);
+        Adw.Dialog machine_creator_dialog = new UI.MachineCreatorDialog (source_media);
         machine_creator_dialog.present (Boxes.main_window);
     }
 
     public void open_machine_properties (Virt.Machine machine) {
-        Adw.Dialog machine_properties_dialog = new Boxes.MachinePropertiesDialog (machine);
+        Adw.Dialog machine_properties_dialog = new UI.MachinePropertiesDialog (machine);
         machine_properties_dialog.present (Boxes.app.active_window);
     }
 

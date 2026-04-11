@@ -23,9 +23,9 @@ int main (string[] args) {
     Intl.bind_textdomain_codeset (Config.GETTEXT_PACKAGE, "UTF=8");
     Intl.textdomain (Config.GETTEXT_PACKAGE);
 
-    typeof (Boxes.GlobalMenu).ensure ();
-    typeof (Boxes.MachineActionsMenu).ensure ();
-    typeof (Boxes.OsSelectionPage).ensure ();
+    typeof (UI.GlobalMenu).ensure ();
+    typeof (UI.MachineActionsMenu).ensure ();
+    typeof (UI.OsSelectionPage).ensure ();
 
     var app = new Boxes.Application ();
     return app.run (args);

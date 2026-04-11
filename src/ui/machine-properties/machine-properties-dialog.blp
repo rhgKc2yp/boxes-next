@@ -1,7 +1,7 @@
 using Gtk 4.0;
 using Adw 1;
 
-template $BoxesMachinePropertiesDialog: Adw.Dialog {
+template $UIMachinePropertiesDialog: Adw.Dialog {
   title: _("Properties");
   content-width: 600;
   content-height: 338;
@@ -30,9 +30,9 @@ template $BoxesMachinePropertiesDialog: Adw.Dialog {
           }
 
           Adw.PreferencesGroup memory_group {
-            $BoxesRamRow ram_row {}
+            $UIRamRow ram_row {}
 
-            $BoxesDiskRow disk_row {}
+            $UIDiskRow disk_row {}
           }
         };
       }

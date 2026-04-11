@@ -23,7 +23,7 @@ using GVir;
 
 namespace Boxes {
     Boxes.Application? app;
-    Boxes.Window? main_window;
+    UI.Window? main_window;
     Virt.Broker? libvirt_broker;
 
     const string[] installer_media_content_types = {
@@ -74,7 +74,7 @@ public class Boxes.Application : Adw.Application {
         base.activate ();
         var win = this.active_window;
         if (win == null) {
-            win = new Boxes.Window (this);
+            win = new UI.Window (this);
         }
         win.present ();
 
@@ -115,7 +115,7 @@ public class Boxes.Application : Adw.Application {
 
     private async void activate_async () {
         libvirt_broker = new Virt.Broker ();
-        Boxes.main_window = this.active_window as Boxes.Window;
+        Boxes.main_window = this.active_window as UI.Window;
 
         try {
             yield libvirt_broker.open_connection (cancellable);
@@ -128,7 +128,7 @@ public class Boxes.Application : Adw.Application {
     }
 
     private void show_error (string message, string description, bool fatal = false) {
-        var window = this.active_window as Boxes.Window;
+        var window = this.active_window as UI.Window;
 
         window.show_error (message, description, fatal);
     }

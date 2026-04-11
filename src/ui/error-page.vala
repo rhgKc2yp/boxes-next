@@ -22,7 +22,7 @@
  * Reusable page for showing error messages to the user.
  */
 [GtkTemplate (ui = "/org/gnome/Boxes/error-page.ui")]
-public class Boxes.ErrorPage : Adw.NavigationPage {
+public class UI.ErrorPage : Adw.NavigationPage {
     [GtkChild]
     private unowned Adw.StatusPage status_page;
     [GtkChild]

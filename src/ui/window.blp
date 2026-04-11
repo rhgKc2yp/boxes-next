@@ -1,7 +1,7 @@
 using Gtk 4.0;
 using Adw 1;
 
-template $BoxesWindow: Adw.ApplicationWindow {
+template $UIWindow: Adw.ApplicationWindow {
   default-width: 980;
   default-height: 640;
 
@@ -23,7 +23,7 @@ template $BoxesWindow: Adw.ApplicationWindow {
         }
       }
 
-      $BoxesConsolePage console_page {
+      $UIConsolePage console_page {
         tag: "console-page";
       }
     };

@@ -26,7 +26,7 @@
  *
  */
 [GtkTemplate (ui = "/org/gnome/Boxes/machine-properties-dialog.ui")]
-public class Boxes.MachinePropertiesDialog : Adw.Dialog {
+public class UI.MachinePropertiesDialog : Adw.Dialog {
     private Virt.Machine machine;
 
     [GtkChild]
@@ -35,9 +35,9 @@ public class Boxes.MachinePropertiesDialog : Adw.Dialog {
     [GtkChild]
     private unowned Adw.PreferencesGroup memory_group;
     [GtkChild]
-    private unowned Boxes.RamRow ram_row;
+    private unowned UI.RamRow ram_row;
     [GtkChild]
-    private unowned Boxes.DiskRow disk_row;
+    private unowned UI.DiskRow disk_row;
     [GtkChild]
     private unowned Adw.ComboRow boot_devices_row;
 

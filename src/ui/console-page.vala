@@ -33,7 +33,7 @@
  *
  */
 [GtkTemplate (ui = "/org/gnome/Boxes/console-page.ui")]
-public class Boxes.ConsolePage : Adw.NavigationPage {
+public class UI.ConsolePage : Adw.NavigationPage {
     [GtkChild]
     private unowned Vte.Terminal terminal;
 

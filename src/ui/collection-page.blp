@@ -1,7 +1,7 @@
 using Gtk 4.0;
 using Adw 1;
 
-template $BoxesCollectionPage: Adw.NavigationPage {
+template $UICollectionPage: Adw.NavigationPage {
   title: _("Boxes");
   can-pop: false;
   tag: "collection-page";
@@ -23,7 +23,7 @@ template $BoxesCollectionPage: Adw.NavigationPage {
       }
 
       [end]
-      $BoxesGlobalMenu global_menu {}
+      $UIGlobalMenu global_menu {}
     }
 
     content: ScrolledWindow {

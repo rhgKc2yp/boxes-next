@@ -25,7 +25,7 @@
  * It is the menu of actions for a single box
  */
 [GtkTemplate (ui = "/org/gnome/Boxes/machine-actions-menu.ui")]
-public class Boxes.MachineActionsMenu : Adw.Bin {
+public class UI.MachineActionsMenu : Adw.Bin {
     public unowned Virt.Machine machine { get; set; }
     public GLib.Menu display_menu = new GLib.Menu ();
     public GLib.Menu collection_menu = new GLib.Menu ();
@@ -87,7 +87,7 @@ public class Boxes.MachineActionsMenu : Adw.Bin {
     }
 
     private void open_in_new_window (string action_name, Variant? param) {
-        Boxes.Window new_window = new Boxes.Window (Boxes.app);
+        UI.Window new_window = new UI.Window (Boxes.app);
 
         new_window.present ();
         new_window.connect_to_display.begin (machine, false);

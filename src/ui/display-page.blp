@@ -1,7 +1,7 @@
 using Gtk 4.0;
 using Adw 1;
 
-template $BoxesDisplayPage: Adw.NavigationPage {
+template $UIDisplayPage: Adw.NavigationPage {
   tag: "display-page";
   title: _("Connecting…");
 
@@ -9,10 +9,10 @@ template $BoxesDisplayPage: Adw.NavigationPage {
     [top]
     Adw.HeaderBar {
       [end]
-      $BoxesGlobalMenu {}
+      $UIGlobalMenu {}
 
       [end]
-      $BoxesMachineActionsMenu machine_actions_menu {}
+      $UIMachineActionsMenu machine_actions_menu {}
     }
 
     content: Overlay {

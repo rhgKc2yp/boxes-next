@@ -26,7 +26,7 @@
  *
  */
 [GtkTemplate (ui = "/org/gnome/Boxes/collection-page.ui")]
-public class Boxes.CollectionPage : Adw.NavigationPage {
+public class UI.CollectionPage : Adw.NavigationPage {
     [GtkChild]
     private unowned Gtk.NoSelection selection;
     [GtkChild]
@@ -66,7 +66,7 @@ public class Boxes.CollectionPage : Adw.NavigationPage {
             return;
         }
 
-        var window = Boxes.app.active_window as Boxes.Window;
+        var window = Boxes.app.active_window as UI.Window;
         window.show_machine_creator_dialog (file);
     }
 
@@ -109,5 +109,5 @@ public class Boxes.CollectionPage : Adw.NavigationPage {
  * It is the top level menu that handles the app and window actions
  */
 [GtkTemplate (ui = "/org/gnome/Boxes/global-menu.ui")]
-public class Boxes.GlobalMenu : Adw.Bin {
+public class UI.GlobalMenu : Adw.Bin {
 }

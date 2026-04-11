@@ -1,7 +1,7 @@
 using Gtk 4.0;
 using Adw 1;
 
-template $BoxesMachineCreatorDialog: Adw.Dialog {
+template $UIMachineCreatorDialog: Adw.Dialog {
   title: _("Create a Box");
   content-width: 360;
 
@@ -33,7 +33,7 @@ template $BoxesMachineCreatorDialog: Adw.Dialog {
           }
 
           Adw.PreferencesGroup {
-            $BoxesOsRow os_row {
+            $UIOsRow os_row {
               action-name: "navigation.push";
               action-target: "'os-selection-page'";
 
@@ -45,7 +45,7 @@ template $BoxesMachineCreatorDialog: Adw.Dialog {
           }
 
           Adw.PreferencesGroup resources_group {
-            $BoxesRamRow ram_row {}
+            $UIRamRow ram_row {}
 
             /* Disk row is created at runtime. */
           }
@@ -115,7 +115,7 @@ template $BoxesMachineCreatorDialog: Adw.Dialog {
       };
     }
 
-    $BoxesOsSelectionPage os_selection_page {
+    $UIOsSelectionPage os_selection_page {
       tag: "os-selection-page";
       os-selected => $on_os_selected();
     }

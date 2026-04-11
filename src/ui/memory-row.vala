@@ -22,12 +22,12 @@
  */
 
 /**
- * The base class for {@link Boxes.RamRow} and {@link Boxes.DiskRow}.
+ * The base class for {@link UI.RamRow} and {@link UI.DiskRow}.
  *
  * Handles size format parsing.
  */
 [GtkTemplate (ui = "/org/gnome/Boxes/memory-row.ui")]
-public abstract class Boxes.MemoryRow : Adw.ActionRow {
+public abstract class UI.MemoryRow : Adw.ActionRow {
     [GtkChild]
     protected unowned Gtk.SpinButton spin_button;
 
@@ -84,7 +84,7 @@ public abstract class Boxes.MemoryRow : Adw.ActionRow {
 /**
  * Uses {@link Virt.Resources} to query for the maximum memory ram available.
  */
-public class Boxes.RamRow : Boxes.MemoryRow {
+public class UI.RamRow : UI.MemoryRow {
     construct {
         Virt.Resources host = Boxes.libvirt_broker.get_host_resources ();
 
@@ -99,7 +99,7 @@ public class Boxes.RamRow : Boxes.MemoryRow {
 /**
  * Uses {@link Virt.Resources} to cap the maximum disk size to the available disk space.
  */
-public class Boxes.DiskRow : Boxes.MemoryRow {
+public class UI.DiskRow : UI.MemoryRow {
     construct {
         Virt.Resources host = Boxes.libvirt_broker.get_host_resources ();
 

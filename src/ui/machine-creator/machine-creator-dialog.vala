@@ -31,14 +31,14 @@
  * the virtual machine. When Libosinfo fails to detect the operating system of
  * a bootable media, we rely on the user selecting the best option.
  *
- * A {@link Boxes.MachineCreatorDialog} is created with a {@link Virt.SourceMedia} which it uses to
+ * A {@link UI.MachineCreatorDialog} is created with a {@link Virt.SourceMedia} which it uses to
  * initialise its {@link Virt.MachineCreator} object.
  *
  * The widget properties in this dialog are bound to {@link Virt.MachineCreator}
  * properties.
  */
 [GtkTemplate (ui = "/org/gnome/Boxes/machine-creator-dialog.ui")]
-public class Boxes.MachineCreatorDialog : Adw.Dialog {
+public class UI.MachineCreatorDialog : Adw.Dialog {
     private Virt.MachineCreator vm_creator;
 
     [GtkChild]
@@ -55,18 +55,18 @@ public class Boxes.MachineCreatorDialog : Adw.Dialog {
     [GtkChild]
     protected unowned Adw.PreferencesGroup resources_group;
     [GtkChild]
-    protected unowned Boxes.RamRow ram_row;
+    protected unowned UI.RamRow ram_row;
     /*
      * The disk row is created at runtime because there are two types, one for
      * internal disks (that can be resized) and one for external (can't be resized).
      */
-    protected Boxes.DiskRow disk_row;
+    protected UI.DiskRow disk_row;
 
     /**
-     * Opens {@link Boxes.OsSelectionPage}.
+     * Opens {@link UI.OsSelectionPage}.
      */
     [GtkChild]
-    protected unowned Boxes.OsRow os_row;
+    protected unowned UI.OsRow os_row;
 
     /**
      * Calls {@link Virt.Broker.create_vm} with the chosen user preferences.
@@ -94,7 +94,7 @@ public class Boxes.MachineCreatorDialog : Adw.Dialog {
 
     private void setup_disk_row (Virt.SourceMedia source_media) {
         if (source_media.is_installer_media) {
-            disk_row = new Boxes.DiskRow ();
+            disk_row = new UI.DiskRow ();
             resources_group.add (disk_row);
             vm_creator.bind_property ("disk-size", disk_row, "value",
                                       GLib.BindingFlags.BIDIRECTIONAL | GLib.BindingFlags.SYNC_CREATE);

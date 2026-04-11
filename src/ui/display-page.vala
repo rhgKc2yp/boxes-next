@@ -27,13 +27,13 @@ using Mks;
  */
 
 [GtkTemplate (ui = "/org/gnome/Boxes/display-page.ui")]
-public class Boxes.DisplayPage : Adw.NavigationPage {
+public class UI.DisplayPage : Adw.NavigationPage {
     [GtkChild]
     private unowned Gtk.Label size_label;
     [GtkChild]
     private unowned Mks.Display mks_display;
     [GtkChild]
-    private unowned Boxes.MachineActionsMenu machine_actions_menu;
+    private unowned UI.MachineActionsMenu machine_actions_menu;
 
     private Mks.Screen screen;
     private Mks.Session session;
@@ -45,14 +45,14 @@ public class Boxes.DisplayPage : Adw.NavigationPage {
                         (Gtk.WidgetActionActivateFunc) take_screenshot_action);
     }
 
-    public DisplayPage (Virt.Machine machine) throws Boxes.DisplayError {
+    public DisplayPage (Virt.Machine machine) throws UI.DisplayError {
         this.machine = machine;
         machine.info.bind_property ("title", this, "title",
                                     GLib.BindingFlags.SYNC_CREATE);
 
         try {
             if (machine.display_connection == null)
-                throw new Boxes.DisplayError.MKS_SESSION (_("No available connection to DBus display"));
+                throw new UI.DisplayError.MKS_SESSION (_("No available connection to DBus display"));
 
             this.session = new Mks.Session.for_connection_sync (machine.display_connection, null);
             this.screen = this.session.ref_screen ();
@@ -62,7 +62,7 @@ public class Boxes.DisplayPage : Adw.NavigationPage {
             var picture = this.mks_display.get_first_child ();
             picture.set_cursor (new Gdk.Cursor.from_name ("default", null));
         } catch (GLib.Error error) {
-            throw new Boxes.DisplayError.MKS_SESSION (error.message);
+            throw new UI.DisplayError.MKS_SESSION (error.message);
         }
 
         update_machine_actions_menu ();
@@ -139,6 +139,6 @@ public class Boxes.DisplayPage : Adw.NavigationPage {
     }
 }
 
-public errordomain Boxes.DisplayError {
+public errordomain UI.DisplayError {
     MKS_SESSION,
 }
