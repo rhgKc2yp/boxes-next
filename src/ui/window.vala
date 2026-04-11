@@ -20,11 +20,11 @@
 
 
 /**
- * A window wraps the toplevel widgets, such as the {@link Boxes.Collection} and {@link Boxes.Display}.
+ * A window wraps the toplevel widgets, such as the {@link Boxes.Collection} and {@link Boxes.DisplayPage}.
  *
  * Only the first {@link Boxes.Window} instance shows the {@link Boxes.Collection}
  * page. Additional window instances are for the "Open in a new window" use-case,
- * which packs a {@link Boxes.Display} widget and no "go back" button.
+ * which packs a {@link Boxes.DisplayPage} and no "go back" button.
  */
 [GtkTemplate (ui = "/org/gnome/Boxes/window.ui")]
 public class Boxes.Window : Adw.ApplicationWindow {
@@ -107,11 +107,11 @@ public class Boxes.Window : Adw.ApplicationWindow {
         }
 
         try {
-            var display = new Boxes.Display (machine) {
+            var display_page = new Boxes.DisplayPage (machine) {
                 can_pop = is_main_window,
             };
 
-            this.navigation.push (display);
+            this.navigation.push (display_page);
         } catch (Boxes.DisplayError error) {
             navigation.push (new Boxes.ErrorPage () {
                title = _("Failed to Open Virtual Display"),

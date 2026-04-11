@@ -5,8 +5,8 @@ src/ui/machine-creator-dialog.blp
 src/ui/collection.blp
 src/ui/collection.vala
 src/ui/console-page.blp
-src/ui/display.blp
-src/ui/display.vala
+src/ui/display-page.blp
+src/ui/display-page.vala
 src/ui/global-menu.blp
 src/main.vala
 src/ui/machine-actions-menu.blp

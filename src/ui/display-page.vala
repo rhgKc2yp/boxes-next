@@ -1,4 +1,4 @@
-/* display.vala
+/* display-page.vala
  *
  * Copyright 2023 Red Hat, Inc
  *
@@ -23,11 +23,11 @@
 using Mks;
 
 /**
- * Manages the {@link Mks.Display} widget and the virtual machine display page interface
+ * {@link Adw.NavigationPage} that hosts the {@link Mks.Display} widget for a virtual machine.
  */
 
-[GtkTemplate (ui = "/org/gnome/Boxes/display.ui")]
-public class Boxes.Display : Adw.NavigationPage {
+[GtkTemplate (ui = "/org/gnome/Boxes/display-page.ui")]
+public class Boxes.DisplayPage : Adw.NavigationPage {
     [GtkChild]
     private unowned Gtk.Label size_label;
     [GtkChild]
@@ -45,7 +45,7 @@ public class Boxes.Display : Adw.NavigationPage {
                         (Gtk.WidgetActionActivateFunc) take_screenshot_action);
     }
 
-    public Display (Virt.Machine machine) throws Boxes.DisplayError {
+    public DisplayPage (Virt.Machine machine) throws Boxes.DisplayError {
         this.machine = machine;
         machine.info.bind_property ("title", this, "title",
                                     GLib.BindingFlags.SYNC_CREATE);
