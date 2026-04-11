@@ -3,7 +3,7 @@
   <gresource prefix="/org/gnome/Boxes">
     <file preprocess="xml-stripblanks">machine-creator-dialog.ui</file>
     <file preprocess="xml-stripblanks">collection-item.ui</file>
-    <file preprocess="xml-stripblanks">collection.ui</file>
+    <file preprocess="xml-stripblanks">collection-page.ui</file>
     <file preprocess="xml-stripblanks">console-page.ui</file>
     <file preprocess="xml-stripblanks">display-page.ui</file>
     <file preprocess="xml-stripblanks">error-page.ui</file>

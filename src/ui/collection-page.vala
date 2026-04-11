@@ -1,4 +1,4 @@
-/* collection.vala
+/* collection-page.vala
  *
  * Copyright 2023 Red Hat, Inc
  *
@@ -22,11 +22,11 @@
  */
 
 /**
- * Is the grid page where the list of available virtual machines is displayed
+ * Grid page listing the user’s virtual machines.
  *
  */
-[GtkTemplate (ui = "/org/gnome/Boxes/collection.ui")]
-public class Boxes.Collection : Adw.NavigationPage {
+[GtkTemplate (ui = "/org/gnome/Boxes/collection-page.ui")]
+public class Boxes.CollectionPage : Adw.NavigationPage {
     [GtkChild]
     private unowned Gtk.NoSelection selection;
     [GtkChild]

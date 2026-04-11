@@ -20,17 +20,17 @@
 
 
 /**
- * A window wraps the toplevel widgets, such as the {@link Boxes.Collection} and {@link Boxes.DisplayPage}.
+ * A window wraps the toplevel widgets, such as the {@link Boxes.CollectionPage} and {@link Boxes.DisplayPage}.
  *
- * Only the first {@link Boxes.Window} instance shows the {@link Boxes.Collection}
- * page. Additional window instances are for the "Open in a new window" use-case,
+ * Only the first {@link Boxes.Window} instance shows the {@link Boxes.CollectionPage}.
+ * Additional window instances are for the "Open in a new window" use-case,
  * which packs a {@link Boxes.DisplayPage} and no "go back" button.
  */
 [GtkTemplate (ui = "/org/gnome/Boxes/window.ui")]
 public class Boxes.Window : Adw.ApplicationWindow {
     [GtkChild]
     private unowned Adw.NavigationView navigation;
-    public Boxes.Collection collection;
+    public Boxes.CollectionPage collection_page;
 
     [GtkChild]
     private unowned Boxes.ConsolePage console_page;
@@ -60,20 +60,20 @@ public class Boxes.Window : Adw.ApplicationWindow {
                 (Gtk.WidgetActionActivateFunc) show_console);
     }
 
-    public void show_collection_view (GLib.ListStore model) {
-        if (collection == null) {
-            collection = new Boxes.Collection ();
+    public void show_collection_page (GLib.ListStore model) {
+        if (collection_page == null) {
+            collection_page = new Boxes.CollectionPage ();
 
-            collection.notify["selected-item"].connect (() => {
-                var machine = this.collection.selected_item as Virt.Machine;
+            collection_page.notify["selected-item"].connect (() => {
+                var machine = this.collection_page.selected_item as Virt.Machine;
                 connect_to_display.begin (machine);
             });
 
-            this.navigation.push (this.collection);
+            this.navigation.push (this.collection_page);
         }
 
-        this.collection.set_model (model);
-        this.navigation.pop_to_page (this.collection);
+        this.collection_page.set_model (model);
+        this.navigation.pop_to_page (this.collection_page);
 
         /* After the first page has been pushed, we can animate transitions. */
         navigation.set_animate_transitions (true);
@@ -122,7 +122,7 @@ public class Boxes.Window : Adw.ApplicationWindow {
 
     private void pop_display (bool is_main_window) {
         if (is_main_window)
-            navigation.pop_to_page (collection);
+            navigation.pop_to_page (collection_page);
         else
             close ();
     }
