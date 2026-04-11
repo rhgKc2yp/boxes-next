@@ -6,6 +6,7 @@ sources += files(
   'libvirt-storage.vala',
   'machine.vala',
   'main.vala',
+  'osinfo-db.vala',
   'source-media.vala',
   'spice-agent.vala',
   'vm-info.vala',

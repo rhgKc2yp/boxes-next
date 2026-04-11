@@ -136,23 +136,6 @@ public class Boxes.Application : Adw.Application {
         base.shutdown ();
     }
 
-    private Osinfo.Db? osinfo_db;
-    public Osinfo.Db? get_osinfo_db () {
-        if (osinfo_db != null)
-            return osinfo_db;
-
-        var db_loader = new Osinfo.Loader ();
-        try {
-            db_loader.process_default_path ();
-        } catch (GLib.Error error) {
-            warning ("Failed to load osinfo database: %s", error.message);
-            return null;
-        }
-
-        osinfo_db = db_loader.get_db ();
-        return osinfo_db;
-    }
-
     private void on_about_action () {
         var about = new Adw.AboutDialog.from_appdata ("/org/gnome/Boxes/appdata", null);
 

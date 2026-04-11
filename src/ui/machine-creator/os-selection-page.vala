@@ -48,7 +48,7 @@ public class UI.OsSelectionPage : Adw.NavigationPage {
     }
 
     private void load_os_list () {
-        osinfo_db = Boxes.app.get_osinfo_db ();
+        osinfo_db = Virt.OsinfoDb.get_default ();
         Osinfo.OsList osinfo_os_list = osinfo_db.get_os_list ();
 
         foreach (var entity in osinfo_os_list.get_elements ()) {

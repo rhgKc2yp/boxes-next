@@ -57,7 +57,7 @@ public class Virt.MachineMetadata: GLib.Object {
             string? id = child->get_prop ("id");
 
             if (name == "os") {
-                Osinfo.Db db = Boxes.app.get_osinfo_db ();
+                Osinfo.Db db = Virt.OsinfoDb.get_default ();
                 Osinfo.Os os = db.get_os (id);
 
                 if (os != null)
