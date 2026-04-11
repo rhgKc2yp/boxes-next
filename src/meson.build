@@ -1,21 +1,6 @@
-sources = files() 
-subdir('ui')
+sources = files()
 
-sources += files(
-  'libvirt-broker.vala',
-  'libvirt-storage.vala',
-  'machine.vala',
-  'main.vala',
-  'osinfo-db.vala',
-  'source-media.vala',
-  'spice-agent.vala',
-  'vm-info.vala',
-  'vm-editor.vala',
-  'vm-creator.vala',
-  'vm-metadata.vala',
-  'vm-storage.vala',
-  'application.vala',
-)
+config_vapi = valac.find_library('config', dirs: src_dir)
 
 # Hide compiler warnings for valac generated C code
 add_global_arguments(['-Wall',
@@ -27,10 +12,25 @@ add_global_arguments(['-Wall',
                       '-Wno-discarded-qualifiers'],
                      language: 'c')
 
-config_vapi = valac.find_library('config', dirs: src_dir)
+subdir('ui')
+subdir('libvm')
+
+libvm = static_library(
+  'vm',
+  libvm_sources,
+  dependencies: dependencies + config_vapi,
+  include_directories: config_h_dir,
+)
+
+sources += files(
+  'main.vala',
+  'application.vala',
+)
+
 executable('gnome-boxes',
   sources + gresource + logos_gresource,
   dependencies: dependencies + config_vapi,
-  install: true,
   include_directories: config_h_dir,
+  link_with: libvm,
+  install: true,
 )
