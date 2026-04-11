@@ -97,7 +97,7 @@ public class UI.Window : Adw.ApplicationWindow {
 
         try {
             yield machine.open_display ();
-        } catch (Boxes.MachineError error) {
+        } catch (Virt.MachineError error) {
             navigation.push (new UI.ErrorPage () {
                 title = _("Failed to Open Display"),
                 description = error.message,

@@ -236,7 +236,7 @@ public class Virt.BootOption: GLib.Object {
     }
 }
 
-public errordomain Boxes.MachineEditorError {
+public errordomain Virt.MachineEditorError {
     DISPLAY_CONFIG,
     DISPLAY_SOCK_ERROR,
 }

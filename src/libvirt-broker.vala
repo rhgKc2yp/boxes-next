@@ -126,7 +126,7 @@ public class Virt.Broker: GLib.Object {
      * The reference to the {@link MachineCreator} is needed for the
      * {@link Virt.Broker.post_install_setup} tasks.
      */
-    public async void create_vm (Virt.MachineCreator vm_creator) throws Boxes.VMCreationError {
+    public async void create_vm (Virt.MachineCreator vm_creator) throws Virt.VMCreationError {
         GVir.StorageVol? volume = null;
 
         try {
@@ -138,7 +138,7 @@ public class Virt.Broker: GLib.Object {
                 yield storage_manager.ensure_external_storage_pool (disk_path, null); // FIXME: cancellable
             }
         } catch (GLib.Error error) {
-            throw new Boxes.VMCreationError.FAILED_TO_CREATE_STORAGE_VOLUME (error.message);
+            throw new Virt.VMCreationError.FAILED_TO_CREATE_STORAGE_VOLUME (error.message);
         }
 
         GVirConfig.Domain config = yield vm_creator.create_domain_config ();
@@ -154,7 +154,7 @@ public class Virt.Broker: GLib.Object {
                 warning ("Failed to delete volume for failed config: %s", error.message);
             }
 
-            throw new Boxes.VMCreationError.FAILED_TO_CREATE_DOMAIN (error.message);
+            throw new Virt.VMCreationError.FAILED_TO_CREATE_DOMAIN (error.message);
         }
     }
 

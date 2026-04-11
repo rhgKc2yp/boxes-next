@@ -144,17 +144,17 @@ public class Virt.MachineInfo: GLib.Object {
         return ram;
     }
 
-    public string get_dbus_graphics_sock_address () throws Boxes.MachineEditorError {
+    public string get_dbus_graphics_sock_address () throws Virt.MachineEditorError {
         GVirConfig.DomainGraphics graphics_device = get_display_device ();
         var dbus_graphics_device = graphics_device as GVirConfig.DomainGraphicsDBus;
         string? address = dbus_graphics_device.get_address ();
         if (address == null)
-            throw new Boxes.MachineEditorError.DISPLAY_SOCK_ERROR ("No DBus graphics display address available");
+            throw new Virt.MachineEditorError.DISPLAY_SOCK_ERROR ("No DBus graphics display address available");
 
         return address;
     }
 
-    public GVirConfig.DomainGraphics get_display_device () throws Boxes.MachineEditorError {
+    public GVirConfig.DomainGraphics get_display_device () throws Virt.MachineEditorError {
         GLib.List<GVirConfig.DomainDevice>? devices = null;
         try {
             GVirConfig.Domain runtime_config = domain.get_config (GVir.DomainXMLFlags.NONE);
@@ -166,10 +166,10 @@ public class Virt.MachineInfo: GLib.Object {
                 }
             }
         } catch (GLib.Error error) {
-            throw new Boxes.MachineEditorError.DISPLAY_CONFIG ("Failed to load VM config: %s", error.message);
+            throw new Virt.MachineEditorError.DISPLAY_CONFIG ("Failed to load VM config: %s", error.message);
         }
 
-        throw new Boxes.MachineEditorError.DISPLAY_CONFIG ("Could not find supported display config");
+        throw new Virt.MachineEditorError.DISPLAY_CONFIG ("Could not find supported display config");
     }
 
     public int get_spice_agent_port () {

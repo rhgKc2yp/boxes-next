@@ -72,7 +72,7 @@ public class Virt.MachineCreator: GLib.Object {
         disk_size = (double)resources.storage;
     }
 
-    public async GVirConfig.Domain create_domain_config () throws Boxes.VMCreationError {
+    public async GVirConfig.Domain create_domain_config () throws Virt.VMCreationError {
         dev_index = 0;
         uint64 memory_kib = (uint64) ram_memory / Osinfo.KIBIBYTES;
 
@@ -264,7 +264,7 @@ public class Virt.MachineCreator: GLib.Object {
     }
 }
 
-public errordomain Boxes.VMCreationError {
+public errordomain Virt.VMCreationError {
     FAILED_TO_CREATE_DOMAIN,
     FAILED_TO_CREATE_STORAGE_VOLUME,
     FAILED_TO_SPAWN_VIRT_INSTALL,

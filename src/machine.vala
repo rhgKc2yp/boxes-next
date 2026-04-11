@@ -95,7 +95,7 @@ public class Virt.Machine: GLib.Object {
      * The dbus display sock address is resolved at runtime, therefore we need
      * to start the guest first.
      */
-    public async void open_display () throws Boxes.MachineError {
+    public async void open_display () throws Virt.MachineError {
         /* Start the VM if it is shut off.
          *
          * The VM needs to be running to obtain the DBus display sock address. */
@@ -112,13 +112,13 @@ public class Virt.Machine: GLib.Object {
         try {
             string sock_address = info.get_dbus_graphics_sock_address ();
             display_connection = new GLib.DBusConnection.for_address_sync (sock_address, flags);
-        } catch (Boxes.MachineEditorError error) {
+        } catch (Virt.MachineEditorError error) {
         } catch (GLib.Error error) {
-            throw new Boxes.MachineError.OPEN_DISPLAY (error.message);
+            throw new Virt.MachineError.OPEN_DISPLAY (error.message);
         }
     }
 
-    public async void start () throws Boxes.MachineError {
+    public async void start () throws Virt.MachineError {
         /* Startup check list */
 
         // The VM won't start if the backing file for the cdrom device is missing.
@@ -132,13 +132,13 @@ public class Virt.Machine: GLib.Object {
         try {
             yield this.domain.start_async (flags, null);
         } catch (GLib.Error error) {
-            throw new Boxes.MachineError.START_DOMAIN (error.message);
+            throw new Virt.MachineError.START_DOMAIN (error.message);
         }
 
         try {
             guest_agent = new Virt.SpiceAgent (this);
             guest_agent.connect_it ();
-        } catch (Boxes.MachineError error) {
+        } catch (Virt.MachineError error) {
             warning ("Failed to connect SPICE agent: %s", error.message);
         }
     }
@@ -213,7 +213,7 @@ public class Virt.Machine: GLib.Object {
     }
 }
 
-public errordomain Boxes.MachineError {
+public errordomain Virt.MachineError {
     OPEN_DISPLAY,
     START_DOMAIN,
     START_SPICE_AGENT,

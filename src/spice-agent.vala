@@ -55,15 +55,15 @@ public class Virt.SpiceAgent : GLib.Object {
         debug ("Got SPICE agent port '%s' for '%s'", session.port, machine.name);
     }
 
-    public void connect_it () throws Boxes.MachineError {
+    public void connect_it () throws Virt.MachineError {
         bool ret = session.connect ();
         if (!ret) {
-            throw new Boxes.MachineError.START_SPICE_AGENT ("Failed to connect agent");
+            throw new Virt.MachineError.START_SPICE_AGENT ("Failed to connect agent");
         }
 
         unowned Gdk.Display? display = Gdk.Display.get_default ();
         if (display == null) {
-            throw new Boxes.MachineError.START_SPICE_AGENT ("No Gdk display available");
+            throw new Virt.MachineError.START_SPICE_AGENT ("No Gdk display available");
         }
 
         clipboard = display.get_clipboard ();

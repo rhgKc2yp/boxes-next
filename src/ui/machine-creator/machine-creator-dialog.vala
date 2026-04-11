@@ -136,7 +136,7 @@ public class UI.MachineCreatorDialog : Adw.Dialog {
 
         try {
             yield Virt.Broker.get_default ().create_vm (vm_creator);
-        } catch (Boxes.VMCreationError error) {
+        } catch (Virt.VMCreationError error) {
             warning ("Failed to create virtual machine: %s", error.message);
             // TODO: propagate this error to the UI
             create_button.visible = sensitive = true;
