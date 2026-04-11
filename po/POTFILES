@@ -12,6 +12,6 @@ src/main.vala
 src/ui/machine-actions-menu.blp
 src/ui/memory-row.vala
 src/ui/os-selection-page.blp
-src/ui/properties.blp
+src/ui/machine-properties-dialog.blp
 src/ui/window.blp
 src/ui/window.vala

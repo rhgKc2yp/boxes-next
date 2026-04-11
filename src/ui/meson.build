@@ -8,7 +8,7 @@ sources += files(
   'memory-row.vala',
   'os-row.vala',
   'os-selection-page.vala',
-  'properties.vala',
+  'machine-properties-dialog.vala',
   'window.vala',
 )
 
@@ -25,7 +25,7 @@ blueprints = custom_target(
     'memory-row.blp',
     'os-row.blp',
     'os-selection-page.blp',
-    'properties.blp',
+    'machine-properties-dialog.blp',
     'window.blp',
   ),
   output: '.',

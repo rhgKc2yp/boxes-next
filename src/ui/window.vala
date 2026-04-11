@@ -141,8 +141,8 @@ public class Boxes.Window : Adw.ApplicationWindow {
     }
 
     public void open_machine_properties (Virt.Machine machine) {
-        Adw.Dialog properties_dialog = new Boxes.Properties (machine);
-        properties_dialog.present (Boxes.app.active_window);
+        Adw.Dialog machine_properties_dialog = new Boxes.MachinePropertiesDialog (machine);
+        machine_properties_dialog.present (Boxes.app.active_window);
     }
 
     private void show_console (string action_name, Variant? param) {

@@ -1,4 +1,4 @@
-/* properties.vala
+/* machine-properties-dialog.vala
  *
  * Copyright 2023 Red Hat, Inc
  *
@@ -22,11 +22,11 @@
  */
 
 /**
- * This is the dialog where the virtual machine properties can be configured.
+ * Dialog for configuring an existing virtual machine.
  *
  */
-[GtkTemplate (ui = "/org/gnome/Boxes/properties.ui")]
-public class Boxes.Properties : Adw.Dialog {
+[GtkTemplate (ui = "/org/gnome/Boxes/machine-properties-dialog.ui")]
+public class Boxes.MachinePropertiesDialog : Adw.Dialog {
     private Virt.Machine machine;
 
     [GtkChild]
@@ -46,7 +46,7 @@ public class Boxes.Properties : Adw.Dialog {
     [GtkChild]
     private unowned Gtk.Button eject_button;
 
-    public Properties (Virt.Machine machine) {
+    public MachinePropertiesDialog (Virt.Machine machine) {
         this.machine = machine;
 
         machine.info.bind_property ("title", name_row, "text",
@@ -59,7 +59,7 @@ public class Boxes.Properties : Adw.Dialog {
         setup_cdrom_device_row ();
 
         if (machine.info.is_running)
-           memory_group.description = _("Changes to the settings below take effect after you restart your box."); 
+           memory_group.description = _("Changes to the settings below take effect after you restart your box.");
     }
 
     private void setup_disk_row () {
