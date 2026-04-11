@@ -11,8 +11,8 @@ sources += files(
   'vm-info.vala',
   'vm-editor.vala',
   'vm-creator.vala',
-  'vm-disk.vala',
   'vm-metadata.vala',
+  'vm-storage.vala',
   'application.vala',
 )
 

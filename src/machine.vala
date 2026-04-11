@@ -55,8 +55,7 @@ public class Virt.Machine: GLib.Object {
     /** Persists changes to the inactive {@link GVirConfig.Domain}. */
     public Virt.MachineEditor editor;
 
-    /** Internal VM storage created by Boxes for boxes created from instalation medias. */
-    public Virt.MachineDisk? disk;
+    public Virt.MachineStorage? storage;
 
     /** The [[https://www.qemu.org/docs/master/interop/dbus-display.html|QEMU DBus Display]]
      * display connection for this VM. */
@@ -84,7 +83,7 @@ public class Virt.Machine: GLib.Object {
         editor = new Virt.MachineEditor (domain, info);
         info.bind_editor (editor);
 
-        disk = Boxes.libvirt_broker.storage_manager.get_machine_disk (domain);
+        storage = Boxes.libvirt_broker.storage_manager.get_machine_storage (domain);
 
         info.refresh_domain_state ();
     }
@@ -177,7 +176,7 @@ public class Virt.Machine: GLib.Object {
     }
 
     public async void export (string destination_path) throws GLib.Error {
-        var source = GLib.File.new_for_path (disk.get_path ());
+        var source = GLib.File.new_for_path (storage.get_path ());
         var destination = GLib.File.new_for_path (destination_path);
 
         int64 current_bytes = 0;

@@ -74,18 +74,18 @@ public class Virt.Storage: GLib.Object {
         return pool.create_volume (volume);
     }
 
-    public Virt.MachineDisk? get_machine_disk (GVir.Domain domain) {
+    public Virt.MachineStorage? get_machine_storage (GVir.Domain domain) {
         string domain_name = domain.get_name ();
 
         GVir.StorageVol? volume = pool.get_volume (get_volume_name (domain_name));
         if (volume != null)
-            return new Virt.MachineDisk (volume, true);
+            return new Virt.MachineStorage (volume, true);
 
         try {
             volume = get_external_volume (domain);
 
             if (volume != null)
-                return new Virt.MachineDisk (volume, false);
+                return new Virt.MachineStorage (volume, false);
         } catch (GLib.Error error) {
             warning ("Failed to resolve disk for '%s': %s", domain_name, error.message);
         }

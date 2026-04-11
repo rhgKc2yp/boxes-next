@@ -1,6 +1,6 @@
-/* vm-disk.vala
+/* vm-storage.vala
  *
- * Copyright 2023 Felipe Borges
+ * Copyright 2026 Red Hat
  *
  * This program is free software: you can redistribute it and/or modify
  * it under the terms of the GNU General Public License as published by
@@ -18,7 +18,7 @@
  * SPDX-License-Identifier: GPL-3.0-or-later
  */
 
-public class Virt.MachineDisk : GLib.Object {
+public class Virt.MachineStorage : GLib.Object {
     private GVir.StorageVol volume;
     public bool is_internal { get; private set; }
 
@@ -36,7 +36,7 @@ public class Virt.MachineDisk : GLib.Object {
         volume.resize ((uint64) value, GVir.StorageVolResizeFlags.SHRINK);
     }
 
-    public MachineDisk (GVir.StorageVol volume, bool is_internal) {
+    public MachineStorage (GVir.StorageVol volume, bool is_internal) {
         this.volume = volume;
         this.is_internal = is_internal;
     }

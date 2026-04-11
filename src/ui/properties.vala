@@ -63,14 +63,14 @@ public class Boxes.Properties : Adw.Dialog {
     }
 
     private void setup_disk_row () {
-        if (machine.disk == null) {
+        if (machine.storage == null) {
             disk_row.sensitive = false;
 
             return;
         }
 
         try {
-            disk_row.value = machine.disk.get_capacity ();
+            disk_row.value = machine.storage.get_capacity ();
         } catch (GLib.Error error) {
             warning ("Failed to get disk capacity: %s", error.message);
             disk_row.sensitive = false;
@@ -80,7 +80,7 @@ public class Boxes.Properties : Adw.Dialog {
 
         disk_row.notify["value"].connect (() => {
             try {
-                machine.disk.set_capacity (disk_row.value);
+                machine.storage.set_capacity (disk_row.value);
             } catch (GLib.Error error) {
                 warning ("Failed to set disk capacity: %s", error.message);
             }
