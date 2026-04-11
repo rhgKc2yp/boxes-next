@@ -133,7 +133,7 @@ public class Virt.MachineEditor: GLib.Object {
             var file = GLib.File.new_for_path (path);
 
             /* Handle disks from the Boxes SPICE version. */
-            if (!file.query_exists (Boxes.app.cancellable)) {
+            if (!file.query_exists (null)) {
                 path = Path.build_filename (Environment.get_user_data_dir (),
                                             "gnome-boxes", "images",
                                             domain.get_name ());
