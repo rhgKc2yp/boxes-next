@@ -1,6 +1,6 @@
 /* machine-actions-menu.vala
  *
- * Copyright 2025 Red Hat, Inc
+ * Copyright 2025 Red Hat
  *
  * This program is free software: you can redistribute it and/or modify
  * it under the terms of the GNU General Public License as published by

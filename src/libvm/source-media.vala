@@ -1,6 +1,6 @@
 /* source-media.vala
  *
- * Copyright 2025 Felipe Borges
+ * Copyright 2025 Red Hat
  *
  * This program is free software: you can redistribute it and/or modify
  * it under the terms of the GNU General Public License as published by
@@ -14,6 +14,9 @@
  *
  * You should have received a copy of the GNU General Public License
  * along with this program.  If not, see <http://www.gnu.org/licenses/>.
+ *
+ * Author(s):
+ *  Felipe Borges <felipeborges@gnome.org>
  *
  * SPDX-License-Identifier: GPL-3.0-or-later
  */
