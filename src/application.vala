@@ -24,7 +24,6 @@ using GVir;
 namespace Boxes {
     Boxes.Application? app;
     UI.Window? main_window;
-    Virt.Broker? libvirt_broker;
 
     const string[] installer_media_content_types = {
         "application/x-cd-image",
@@ -109,17 +108,17 @@ public class Boxes.Application : Adw.Application {
     }
 
     private async void activate_async () {
-        libvirt_broker = new Virt.Broker ();
+        var broker = Virt.Broker.get_default ();
         Boxes.main_window = this.active_window as UI.Window;
 
         try {
-            yield libvirt_broker.open_connection (cancellable);
+            yield broker.open_connection (cancellable);
         } catch (GLib.Error error) {
             show_error ("Failed to initialize virtualization service", error.message, true);
             return;
         }
 
-        Boxes.main_window.show_collection_page (libvirt_broker.model);
+        Boxes.main_window.show_collection_page (broker.model);
     }
 
     private void show_error (string message, string description, bool fatal = false) {
@@ -131,7 +130,7 @@ public class Boxes.Application : Adw.Application {
     public override void shutdown () {
         cancellable.cancel ();
 
-        Boxes.libvirt_broker.close_connection ();
+        Virt.Broker.get_default ().close_connection ();
 
         base.shutdown ();
     }

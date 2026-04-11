@@ -21,6 +21,8 @@
 /**
  * Manages our connection with the Libvirt daemon. Creates and deletes virtual machines.
  *
+ * The broker is a process-wide singleton; use {@link Virt.Broker.get_default}.
+ *
  * //Virt.Broker// establishes a connection with the
  * [[https://libvirt.org/uri.html|Libvirt user-session mode daemon]] using
  * {@link GVir.Connection}.
@@ -36,6 +38,17 @@
  *
  */
 public class Virt.Broker: GLib.Object {
+    private static Virt.Broker? instance;
+
+    private Broker () {
+    }
+
+    public static Virt.Broker get_default () {
+        if (instance == null)
+            instance = new Broker ();
+        return instance;
+    }
+
     /** A list store of {@link Virt.Machine} objects. */
     public GLib.ListStore model;
 

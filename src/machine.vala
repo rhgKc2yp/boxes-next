@@ -83,7 +83,7 @@ public class Virt.Machine: GLib.Object {
         editor = new Virt.MachineEditor (domain, info);
         info.bind_editor (editor);
 
-        storage = Boxes.libvirt_broker.storage_manager.get_machine_storage (domain);
+        storage = Virt.Broker.get_default ().storage_manager.get_machine_storage (domain);
 
         info.refresh_domain_state ();
     }

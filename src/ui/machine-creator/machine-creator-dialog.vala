@@ -135,7 +135,7 @@ public class UI.MachineCreatorDialog : Adw.Dialog {
         create_button.visible = sensitive = false;
 
         try {
-            yield Boxes.libvirt_broker.create_vm (vm_creator);
+            yield Virt.Broker.get_default ().create_vm (vm_creator);
         } catch (Boxes.VMCreationError error) {
             warning ("Failed to create virtual machine: %s", error.message);
             // TODO: propagate this error to the UI
@@ -170,7 +170,7 @@ public class UI.MachineCreatorDialog : Adw.Dialog {
         }
 
         /* Check for existing VMs with the same name. */
-        Boxes.libvirt_broker.foreach_machine ((machine) => {
+        Virt.Broker.get_default ().foreach_machine ((machine) => {
             string title = name_row.text.chomp ();
             bool duplicate = machine.info.title == title;
 
