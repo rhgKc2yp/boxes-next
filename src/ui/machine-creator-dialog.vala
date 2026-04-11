@@ -1,4 +1,4 @@
-/* assistant.vala
+/* machine-creator-dialog.vala
  *
  * Copyright 2025 Red Hat, Inc
  *
@@ -22,7 +22,7 @@
  */
 
 /**
- * Is the dialog for creating a new box
+ * Dialog for creating a new box.
  *
  * It allows for setting properties such as the name, operating system, memory,
  * maximum disk size, and preferred firmware, before creating a virtual machine.
@@ -31,14 +31,14 @@
  * the virtual machine. When Libosinfo fails to detect the operating system of
  * a bootable media, we rely on the user selecting the best option.
  *
- * A {@link Boxes.Assistant} is created with a {@link Virt.SourceMedia} which it uses to
+ * A {@link Boxes.MachineCreatorDialog} is created with a {@link Virt.SourceMedia} which it uses to
  * initialise its {@link Virt.MachineCreator} object.
  *
- * The widget properties in the Boxes.Assistant dialog are binded to {@link Virt.MachineCreator}
+ * The widget properties in this dialog are bound to {@link Virt.MachineCreator}
  * properties.
  */
-[GtkTemplate (ui = "/org/gnome/Boxes/assistant.ui")]
-public class Boxes.Assistant : Adw.Dialog {
+[GtkTemplate (ui = "/org/gnome/Boxes/machine-creator-dialog.ui")]
+public class Boxes.MachineCreatorDialog : Adw.Dialog {
     private Virt.MachineCreator vm_creator;
 
     [GtkChild]
@@ -80,7 +80,7 @@ public class Boxes.Assistant : Adw.Dialog {
     [GtkChild]
     protected unowned Adw.ToggleGroup firmware_toggle_group;
 
-    public Assistant (Virt.SourceMedia source_media) {
+    public MachineCreatorDialog (Virt.SourceMedia source_media) {
         vm_creator = new Virt.MachineCreator (source_media);
 
         name_row.text = vm_creator.title;

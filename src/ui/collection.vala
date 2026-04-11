@@ -67,7 +67,7 @@ public class Boxes.Collection : Adw.NavigationPage {
         }
 
         var window = Boxes.app.active_window as Boxes.Window;
-        window.show_assistant (file);
+        window.show_machine_creator_dialog (file);
     }
 
     [GtkCallback]

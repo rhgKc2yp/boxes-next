@@ -127,7 +127,7 @@ public class Boxes.Window : Adw.ApplicationWindow {
             close ();
     }
 
-    public void show_assistant (GLib.File file) {
+    public void show_machine_creator_dialog (GLib.File file) {
         var source_media = new Virt.SourceMedia (file);
         if (!source_media.is_supported) {
             navigation.push (new Boxes.ErrorPage () {
@@ -136,8 +136,8 @@ public class Boxes.Window : Adw.ApplicationWindow {
             return;
         }
 
-        Adw.Dialog assistant_dialog = new Boxes.Assistant (source_media);
-        assistant_dialog.present (Boxes.main_window);
+        Adw.Dialog machine_creator_dialog = new Boxes.MachineCreatorDialog (source_media);
+        machine_creator_dialog.present (Boxes.main_window);
     }
 
     public void open_machine_properties (Virt.Machine machine) {

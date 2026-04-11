@@ -1,5 +1,5 @@
 sources += files(
-  'assistant.vala',
+  'machine-creator-dialog.vala',
   'collection.vala',
   'console-page.vala',
   'display.vala',
@@ -14,7 +14,7 @@ sources += files(
 
 blueprints = custom_target(
   input: files(
-    'assistant.blp',
+    'machine-creator-dialog.blp',
     'collection.blp',
     'collection-item.blp',
     'console-page.blp',

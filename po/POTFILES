@@ -1,7 +1,7 @@
 data/org.gnome.Boxes.desktop.in
 data/org.gnome.Boxes.appdata.xml.in
 data/org.gnome.Boxes.gschema.xml
-src/ui/assistant.blp
+src/ui/machine-creator-dialog.blp
 src/ui/collection.blp
 src/ui/collection.vala
 src/ui/console-page.blp
