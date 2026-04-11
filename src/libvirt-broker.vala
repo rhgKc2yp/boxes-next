@@ -41,7 +41,7 @@ public class Virt.Broker: GLib.Object {
 
     private GVir.Connection connection;
 
-    public Virt.StorageManager storage_manager;
+    public Virt.Storage storage_manager;
 
     /**
      * Connects to the Libvirt daemon and fetches the available virtual machines.
@@ -52,7 +52,7 @@ public class Virt.Broker: GLib.Object {
         yield connection.open_async (cancellable);
         yield connection.fetch_domains_async (cancellable);
 
-        storage_manager = new Virt.StorageManager (connection);
+        storage_manager = new Virt.Storage (connection);
         yield storage_manager.ensure_storage_pool (cancellable);
 
         model = new GLib.ListStore (typeof (Virt.Machine));

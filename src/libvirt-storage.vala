@@ -1,4 +1,4 @@
-/* storage-manager.vala
+/* virt-storage.vala
  *
  * Copyright 2026 Felipe Borges
  *
@@ -18,13 +18,13 @@
  * SPDX-License-Identifier: GPL-3.0-or-later
  */
 
-public class Virt.StorageManager: GLib.Object {
+public class Virt.Storage: GLib.Object {
     private GVir.Connection connection;
 
     private const string POOL_NAME = "default";
     private GVir.StoragePool? pool;
 
-    public StorageManager (GVir.Connection connection) {
+    public Storage (GVir.Connection connection) {
         this.connection = connection;
     }
 

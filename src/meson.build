@@ -3,11 +3,11 @@ subdir('ui')
 
 sources += files(
   'libvirt-broker.vala',
+  'libvirt-storage.vala',
   'machine.vala',
   'main.vala',
   'source-media.vala',
   'spice-agent.vala',
-  'storage-manager.vala',
   'vm-info.vala',
   'vm-editor.vala',
   'vm-creator.vala',
