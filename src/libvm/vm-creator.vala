@@ -102,9 +102,9 @@ public class Virt.MachineCreator: GLib.Object {
         }
 
         string source_path = source_media.get_path ();
-        if (source_media.is_installer_media) {
-            add_cdrom_device (source_path);
-        }
+        /* For installed_media we set an empty CDROM device, so that one can be attached
+         * later in the Properties dialog. */
+        add_cdrom_device (source_media.is_installer_media ? source_path : "");
 
         add_disk (source_media.is_installer_media, source_path);
         add_graphics_device ();
