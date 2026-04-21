@@ -72,9 +72,11 @@ public class Virt.Broker: GLib.Object {
         yield storage_manager.ensure_storage_pool (cancellable);
 
         model = new GLib.ListStore (typeof (Virt.Machine));
-        GLib.List? domains = connection.get_domains ();
+        GLib.List<GVir.Domain> domains = connection.get_domains ();
 
-        domains.foreach ((domain) => { add_machine (domain as GVir.Domain); });
+        foreach (GVir.Domain domain in domains) {
+            add_machine (domain);
+        }
         connection.domain_added.connect ((domain) => add_machine (domain as GVir.Domain));
         connection.domain_removed.connect ((domain) => { remove_machine (domain as GVir.Domain); });
     }
