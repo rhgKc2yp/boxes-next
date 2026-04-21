@@ -60,6 +60,8 @@ public class Virt.Machine: GLib.Object {
 
     public Virt.MachineStorage? storage;
 
+    public Virt.Snapshots snapshots;
+
     /** The [[https://www.qemu.org/docs/master/interop/dbus-display.html|QEMU DBus Display]]
      * display connection for this VM. */
     public GLib.DBusConnection display_connection { private set; get; }
@@ -87,6 +89,8 @@ public class Virt.Machine: GLib.Object {
         info.bind_editor (editor);
 
         storage = Virt.Broker.get_default ().storage_manager.get_machine_storage (domain);
+
+        snapshots = new Virt.Snapshots (domain);
 
         info.refresh_domain_state ();
     }

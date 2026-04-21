@@ -45,6 +45,9 @@ public class UI.MachinePropertiesDialog : Adw.Dialog {
     [GtkChild]
     private unowned UI.MachineStoragePage storage_page;
 
+    [GtkChild]
+    private unowned UI.SnapshotsPage snapshots_page;
+
     public MachinePropertiesDialog (Virt.Machine machine) {
         this.machine = machine;
 
@@ -59,6 +62,8 @@ public class UI.MachinePropertiesDialog : Adw.Dialog {
 
         if (machine.info.is_running)
            memory_group.description = _("Changes to the settings below take effect after you restart your box.");
+
+        snapshots_page.set_machine (machine);
     }
 
     private void setup_boot_devices_row () {

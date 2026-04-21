@@ -12,8 +12,12 @@
     <file preprocess="xml-stripblanks">memory-row.ui</file>
     <file alias="os-row.ui" preprocess="xml-stripblanks">machine-creator/os-row.ui</file>
     <file alias="os-selection-page.ui" preprocess="xml-stripblanks">machine-creator/os-selection-page.ui</file>
+
     <file alias="machine-properties-dialog.ui" preprocess="xml-stripblanks">machine-properties/machine-properties-dialog.ui</file>
+    <file alias="snapshot-page.ui" preprocess="xml-stripblanks">machine-properties/snapshot-page.ui</file>
+    <file alias="snapshots-page.ui" preprocess="xml-stripblanks">machine-properties/snapshots-page.ui</file>
     <file alias="storage-page.ui" preprocess="xml-stripblanks">machine-properties/storage-page.ui</file>
+
     <file preprocess="xml-stripblanks">window.ui</file>
     <file preprocess="xml-stripblanks">gtk/help-overlay.ui</file>
 

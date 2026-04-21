@@ -9,5 +9,6 @@ libvm_sources = files(
   'vm-editor.vala',
   'vm-creator.vala',
   'vm-metadata.vala',
+  'vm-snapshots.vala',
   'vm-storage.vala',
 )

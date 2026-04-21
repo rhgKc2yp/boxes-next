@@ -1,0 +1,43 @@
+using Gtk 4.0;
+using Adw 1;
+
+template $UISnapshotPage: Adw.NavigationPage {
+  tag: "snapshot-page";
+  title: _("Snapshot");
+
+  child: Adw.ToolbarView {
+    [top]
+    Adw.HeaderBar {}
+
+    content: Adw.PreferencesPage {
+      Adw.PreferencesGroup {
+        separate-rows: true;
+
+        Adw.EntryRow name_row {
+          visible: false;
+          show-apply-button: true;
+          title: _("Name");
+
+          apply => $on_rename_entry_apply_cb();
+        }
+
+        Adw.ButtonRow revert_button {
+          title: _("Revert to Snapshot");
+          activated => $revert_to_snapshot();
+          styles [ "suggested-action" ]
+        }
+
+        Adw.ButtonRow {
+          title: _("Rename");
+          activated => $gtk_widget_set_visible(name_row);
+        }
+
+        Adw.ButtonRow {
+          title: _("Delete");
+          activated => $delete_snapshot();
+          styles [ "destructive-action" ]
+        }
+      }
+    };
+  };
+}

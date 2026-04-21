@@ -89,6 +89,14 @@ template $UIMachinePropertiesDialog: Adw.Dialog {
               }
             };
           }
+
+          Adw.ViewStackPage {
+            title: _("_Snapshots");
+            use-underline: true;
+            icon-name: "edit-copy-symbolic";
+
+            child: $UI.SnapshotsPage snapshots_page {};
+          }
         };
       };
     }
