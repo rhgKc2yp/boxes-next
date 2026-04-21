@@ -71,15 +71,18 @@ public class Virt.MachineMetadata: GLib.Object {
 
     public static void add_metadata (GVirConfig.Domain config, string[] metadata) {
         var xml = new StringBuilder ();
-        xml.append ("<boxes>");
-
         for (int i = 0; i < metadata.length; i += 2) {
             xml.append (GLib.Markup.printf_escaped ("<%s>%s</%s>", metadata[i], metadata[i+1], metadata[i]));
         }
 
-        xml.append ("</boxes>");
+        string inner_xml = xml.str;
+        string? full = get_metadata (config);
+        if (full == null || full == "") {
+            set_metadata (config, "<boxes>" + inner_xml + "</boxes>");
+            return;
+        }
 
-        set_metadata (config, xml.str);
+        set_metadata (config, full.replace ("</boxes>", inner_xml + "</boxes>"));
     }
 
     public static string? get_metadata_property (GVirConfig.Domain config, string key) {
