@@ -35,6 +35,7 @@ endif
 
 config = configuration_data()
 config.set_quoted('APPLICATION_ID', application_id)
+config.set_quoted('COMMIT', '@VCS_TAG@')
 config.set_quoted('VERSION', meson.project_version())
 config.set_quoted('GETTEXT_PACKAGE', meson.project_name())
 config.set_quoted('LOCALEDIR', join_paths(get_option('prefix'), get_option('localedir')))
