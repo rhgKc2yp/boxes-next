@@ -29,46 +29,26 @@
  */
 public class Virt.MachineMetadata: GLib.Object {
     public const string BOXES_XMLNS = "https://gnomeboxes.org/xmlns";
-    public const string OSINFO_XMLNS = "http://libosinfo.org/xmlns/libvirt/domain/1.0";
     private const string GENERIC_OS_LOGO = "generic-os-logo";
 
     public static string? get_metadata (GVirConfig.Domain config, string xmlns = BOXES_XMLNS) {
         return config.get_custom_xml (xmlns);
     }
 
-    public static void set_os (GVirConfig.Domain config, Osinfo.Os os) {
-        string xml = "<osinfo><os id=\"%s\"/></osinfo>".printf (Markup.escape_text (os.id));
-        try {
-            config.set_custom_xml (xml, "osinfo", OSINFO_XMLNS);
-        } catch (GLib.Error error) {
-            warning ("Failed to set OS metadata: %s", error.message);
-        }
-    }
-
     public static string? get_os_logo (GVirConfig.Domain config) {
-        string? metadata = get_metadata (config, OSINFO_XMLNS);
+        string? id = get_metadata_property (config, "osinfo-id");
         string distro = GENERIC_OS_LOGO;
 
-        if (metadata == null)
+        if (id == null || id == "")
             return null;
 
-        Xml.Doc* doc = Xml.Parser.parse_memory (metadata, metadata.length);
-        Xml.Node *root = doc->get_root_element ();
+        Osinfo.Db db = Virt.OsinfoDb.get_default ();
+        Osinfo.Os os = db.get_os (id);
 
-        for (Xml.Node* child = root->children; child != null; child = child->next) {
-            string name = (string) child->name;
-            string? id = child->get_prop ("id");
-
-            if (name == "os") {
-                Osinfo.Db db = Virt.OsinfoDb.get_default ();
-                Osinfo.Os os = db.get_os (id);
-
-                if (os != null)
-                    distro = os.get_distro () ?? distro;
-                else
-                    warning ("Cannot find os with id: '%s'", id);
-            }
-        }
+        if (os != null)
+            distro = os.get_distro () ?? distro;
+        else
+            warning ("Cannot find os with id: '%s'", id);
 
         string logo_path = "/org/gnome/Boxes/%s.svg".printf (distro);
 

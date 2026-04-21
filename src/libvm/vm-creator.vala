@@ -87,10 +87,10 @@ public class Virt.MachineCreator: GLib.Object {
         };
 
         /* Metadata */
-        Virt.MachineMetadata.set_os (domain, os);
         Virt.MachineMetadata.add_metadata (domain, {
             "os-state", source_media.is_installer_media ? "installing" : "installed",
             "version", Markup.escape_text (Config.VERSION),
+            "osinfo-id", Markup.escape_text (os.get_id ()),
         });
 
         domain.set_virt_type (GVirConfig.DomainVirtType.KVM);
