@@ -129,7 +129,7 @@ public class Virt.Storage: GLib.Object {
         return pool;
     }
 
-    private GVir.StorageVol? get_external_volume (GVir.Domain domain) {
+    private GVir.StorageVol? get_external_volume (GVir.Domain domain) throws GLib.Error {
         GVirConfig.Domain domain_config = domain.get_config (0);
         GVirConfig.DomainDisk? disk = null;
 
