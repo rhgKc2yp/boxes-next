@@ -110,7 +110,11 @@ public class Virt.Broker: GLib.Object {
                 model.remove (position);
         });
 
-        storage_manager.delete_volume (domain_name);
+        try {
+            storage_manager.delete_volume (domain_name);
+        } catch (GLib.Error error) {
+            warning ("Failed to delete storage volume of '%s': %s", domain_name, error.message);
+        }
     }
 
     public Virt.Machine? get_machine_by_name (string name) {
