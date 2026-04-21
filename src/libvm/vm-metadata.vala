@@ -81,28 +81,25 @@ public class Virt.MachineMetadata: GLib.Object {
         return logo_path;
     }
 
-    public static void add_metadata (GVirConfig.Domain config, string[] metadata) {
-        string version_tag = "version-" + Config.VERSION.replace (".", "-");
-        string? xml_string = "<%s>".printf (version_tag);
-        for (int i = 0; i < metadata.length; i += 2) {
-            xml_string += GLib.Markup.printf_escaped ("<%s>%s</%s>", metadata[i], metadata[i+1], metadata[i]);
-        }
-
-        xml_string += "</%s>". printf (version_tag);
-
+    public static void set_metadata (GVirConfig.Domain config, string metadata) {
         try {
-            config.set_custom_xml (xml_string, "boxes", BOXES_XMLNS);
+            config.set_custom_xml (metadata, "gnome", BOXES_XMLNS);
         } catch (GLib.Error error) {
-            warning ("Failed to store OS metadata: %s", error.message);
+            warning ("Failed to store Boxes metadata: %s", error.message);
         }
     }
 
-    public static void set_metadata (GVirConfig.Domain config, string metadata) {
-        try {
-            config.set_custom_xml (metadata, "boxes", BOXES_XMLNS);
-        } catch (GLib.Error error) {
-            warning ("Failed to set config metadata: %s", error.message);
+    public static void add_metadata (GVirConfig.Domain config, string[] metadata) {
+        var xml = new StringBuilder ();
+        xml.append ("<boxes>");
+
+        for (int i = 0; i < metadata.length; i += 2) {
+            xml.append (GLib.Markup.printf_escaped ("<%s>%s</%s>", metadata[i], metadata[i+1], metadata[i]));
         }
+
+        xml.append ("</boxes>");
+
+        set_metadata (config, xml.str);
     }
 
     public static string? get_metadata_property (GVirConfig.Domain config, string key) {
