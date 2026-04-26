@@ -36,11 +36,7 @@ public class UI.SnapshotPage : Adw.NavigationPage {
         machine_snapshot = snapshot;
 
         title = snapshot.title;
-
-        name_row.visible = snapshot.description != "";
-        if (snapshot.description != "") {
-            name_row.text = snapshot.description;
-        }
+        name_row.text = snapshot.title;
     }
 
     [GtkCallback]
@@ -57,7 +53,9 @@ public class UI.SnapshotPage : Adw.NavigationPage {
     [GtkCallback]
     private void on_rename_entry_apply_cb () {
         string new_name = name_row.get_text ();
+
         machine_snapshot.rename (new_name);
+        title = new_name;
     }
 
     [GtkCallback]

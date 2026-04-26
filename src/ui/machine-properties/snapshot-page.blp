@@ -14,7 +14,6 @@ template $UISnapshotPage: Adw.NavigationPage {
         separate-rows: true;
 
         Adw.EntryRow name_row {
-          visible: false;
           show-apply-button: true;
           title: _("Name");
 
@@ -25,11 +24,6 @@ template $UISnapshotPage: Adw.NavigationPage {
           title: _("Revert to Snapshot");
           activated => $revert_to_snapshot();
           styles [ "suggested-action" ]
-        }
-
-        Adw.ButtonRow {
-          title: _("Rename");
-          activated => $gtk_widget_set_visible(name_row);
         }
 
         Adw.ButtonRow {
