@@ -38,12 +38,24 @@ template $UIMachineStoragePage: Adw.NavigationPage {
 
               styles [ "disk-used-level" ]
             };
+
+            Gtk.EventControllerScroll {
+              flags: both_axes;
+              propagation-phase: capture;
+              scroll => $on_disk_size_scroll_event ();
+            }
           }
         }
 
         Adw.PreferencesGroup {
           $UI.DiskRow max_storage_row {
             title: _("Disk Size");
+
+            Gtk.EventControllerScroll {
+              flags: both_axes;
+              propagation-phase: capture;
+              scroll => $on_disk_size_scroll_event ();
+            }
           }
 
           Adw.ActionRow {

@@ -100,4 +100,10 @@ public class UI.MachineStoragePage : Adw.NavigationPage {
 
         return capacity;
     }
+
+    /* Prevent scroll events from accidentally resizing the disk. */
+    [GtkCallback]
+    private bool on_disk_size_scroll_event (Gtk.EventControllerScroll controller, double dx, double dy) {
+        return true;
+    }
 }
