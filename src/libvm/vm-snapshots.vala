@@ -95,19 +95,25 @@ public class Virt.Snapshot: GLib.Object {
     public string title {
         owned get {
             var desc = description;
-            if (desc != "")
+            if (desc != null)
                 return desc;
 
+            return default_title;
+        }
+    }
+
+    public string default_title {
+        owned get {
             var datetime = new GLib.DateTime.from_unix_local (creation_time);
             return datetime.format (_("Snapshot taken on %x at %X"));
         }
     }
 
-    public string description {
+    public string? description {
         owned get {
             unowned string? raw = domain_snapshot.get_config (0).get_description ();
             if (raw == null)
-                return "";
+                return null;
 
             /* Libvirt XML is not guaranteed to be valid UTF-8 while GTK requires it. */
             return raw.make_valid ();

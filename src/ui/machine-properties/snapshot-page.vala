@@ -26,6 +26,8 @@ public class UI.SnapshotPage : Adw.NavigationPage {
     private Virt.Snapshot machine_snapshot;
 
     [GtkChild]
+    private unowned Adw.PreferencesPage prefs_page;
+    [GtkChild]
     private unowned Adw.EntryRow name_row;
     [GtkChild]
     private unowned Adw.ButtonRow revert_button;
@@ -35,8 +37,15 @@ public class UI.SnapshotPage : Adw.NavigationPage {
     public SnapshotPage (Virt.Snapshot snapshot) {
         machine_snapshot = snapshot;
 
-        title = snapshot.title;
-        name_row.text = snapshot.title;
+        update_title ();
+    }
+
+    private void update_title () {
+        title = machine_snapshot.title;
+        name_row.text = machine_snapshot.title;
+
+        if (machine_snapshot.description != null)
+            prefs_page.description = machine_snapshot.default_title;
     }
 
     [GtkCallback]
@@ -55,7 +64,8 @@ public class UI.SnapshotPage : Adw.NavigationPage {
         string new_name = name_row.get_text ();
 
         machine_snapshot.rename (new_name);
-        title = new_name;
+
+        update_title ();
     }
 
     [GtkCallback]
