@@ -43,4 +43,14 @@ public class Virt.MachineStorage : GLib.Object {
         this.volume = volume;
         this.is_internal = is_internal;
     }
+
+    public bool is_empty () {
+        string path = get_path ();
+        var file = GLib.File.new_for_path (path);
+
+        var info = file.query_info ("unix::blocks", 0);
+        var blocks = info.get_attribute_uint64 ("unix::blocks");
+
+        return (blocks < 82696);
+    }
 }

@@ -131,22 +131,10 @@ public class Virt.MachineEditor: GLib.Object {
 
     private bool os_is_installed () {
         try {
-            string domain_name = domain.get_name ();
-            string path = Virt.Storage.get_disk_path (domain_name);
-            var file = GLib.File.new_for_path (path);
+            Virt.MachineStorage machine_storage =
+                Virt.Broker.get_default ().storage_manager.get_machine_storage (domain);
 
-            /* Handle disks from the Boxes SPICE version. */
-            if (!file.query_exists (null)) {
-                path = Path.build_filename (Environment.get_user_data_dir (),
-                                            "gnome-boxes", "images",
-                                            domain.get_name ());
-                file = GLib.File.new_for_path (path);
-            }
-
-            var info = file.query_info ("unix::blocks", 0);
-            var blocks = info.get_attribute_uint64 ("unix::blocks");
-
-            return (blocks > 82696);
+            return !machine_storage.is_empty ();
         } catch (GLib.Error error) {
             warning ("Failed to detect OS install in machine disk: %s", error.message);
         }
