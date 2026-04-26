@@ -37,14 +37,13 @@ public class UI.MachinePropertiesDialog : Adw.Dialog {
     [GtkChild]
     private unowned UI.RamRow ram_row;
     [GtkChild]
-    private unowned UI.DiskRow disk_row;
-    [GtkChild]
     private unowned Adw.ComboRow boot_devices_row;
-
     [GtkChild]
     private unowned Adw.ActionRow cdrom_row;
     [GtkChild]
     private unowned Gtk.Button eject_button;
+    [GtkChild]
+    private unowned UI.MachineStoragePage storage_page;
 
     public MachinePropertiesDialog (Virt.Machine machine) {
         this.machine = machine;
@@ -54,37 +53,12 @@ public class UI.MachinePropertiesDialog : Adw.Dialog {
         machine.info.bind_property ("ram-memory", ram_row, "value",
                                     GLib.BindingFlags.BIDIRECTIONAL | GLib.BindingFlags.SYNC_CREATE);
 
-        setup_disk_row ();
+        storage_page.set_machine (machine);
         setup_boot_devices_row ();
         setup_cdrom_device_row ();
 
         if (machine.info.is_running)
            memory_group.description = _("Changes to the settings below take effect after you restart your box.");
-    }
-
-    private void setup_disk_row () {
-        if (machine.storage == null) {
-            disk_row.sensitive = false;
-
-            return;
-        }
-
-        try {
-            disk_row.value = machine.storage.get_capacity ();
-        } catch (GLib.Error error) {
-            warning ("Failed to get disk capacity: %s", error.message);
-            disk_row.sensitive = false;
-
-            return;
-        }
-
-        disk_row.notify["value"].connect (() => {
-            try {
-                machine.storage.set_capacity (disk_row.value);
-            } catch (GLib.Error error) {
-                warning ("Failed to set disk capacity: %s", error.message);
-            }
-        });
     }
 
     private void setup_boot_devices_row () {

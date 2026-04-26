@@ -4,77 +4,95 @@ using Adw 1;
 template $UIMachinePropertiesDialog: Adw.Dialog {
   title: _("Properties");
   content-width: 600;
-  content-height: 338;
+  content-height: 440;
 
-  Adw.ToolbarView {
-    [top]
-    Adw.HeaderBar {
-      title-widget: Adw.ViewSwitcher {
-        stack: stack;
-        policy: wide;
+  Adw.NavigationView navigation {
+    Adw.NavigationPage {
+      title: _("Properties");
+
+      child: Adw.ToolbarView {
+        [top]
+        Adw.HeaderBar {
+          title-widget: Adw.ViewSwitcher {
+            stack: stack;
+            policy: wide;
+          };
+        }
+
+        content: Adw.ViewStack stack {
+          Adw.ViewStackPage {
+            title: _("_Resources");
+            use-underline: true;
+            icon-name: "preferences-system-symbolic";
+
+            child: Adw.PreferencesPage {
+              Adw.PreferencesGroup {
+                Adw.EntryRow name_row {
+                  title: _("_Name");
+                  use-underline: true;
+                }
+              }
+
+              Adw.PreferencesGroup memory_group {
+                $UIRamRow ram_row {}
+
+                Adw.ActionRow {
+                  title: _("Storage");
+                  activatable: true;
+                  action-name: "navigation.push";
+                  action-target: "'storage-page'";
+
+                  [suffix]
+                  Gtk.Image {
+                    icon-name: "go-next-symbolic";
+                  }
+                }
+              }
+            };
+          }
+
+          Adw.ViewStackPage {
+            title: _("Devices");
+            use-underline: true;
+            icon-name: "input-mouse-symbolic";
+
+            child: Adw.PreferencesPage {
+              Adw.PreferencesGroup {
+                Adw.ComboRow boot_devices_row {
+                  title: _("_Startup Device");
+                  use-underline: true;
+
+                  notify::selected => $on_boot_device_changed_cb();
+                }
+              }
+
+              Adw.PreferencesGroup {
+                title: _("CDROM");
+                Adw.ActionRow cdrom_row {
+                  [suffix]
+                  Button eject_button {
+                    icon-name: "media-eject-symbolic";
+                    valign: center;
+                    tooltip-text: _("Eject CDROM Device");
+
+                    clicked => $on_eject_cdrom_button_clicked_cb();
+                  }
+
+                  [suffix]
+                  Button {
+                    label: _("Select");
+                    valign: center;
+
+                    clicked => $on_select_cdrom_file_clicked();
+                  }
+                }
+              }
+            };
+          }
+        };
       };
     }
 
-    content: Adw.ViewStack stack {
-      Adw.ViewStackPage {
-        title: _("_Resources");
-        use-underline: true;
-        icon-name: "preferences-system-symbolic";
-
-        child: Adw.PreferencesPage {
-          Adw.PreferencesGroup {
-            Adw.EntryRow name_row {
-              title: _("_Name");
-              use-underline: true;
-            }
-          }
-
-          Adw.PreferencesGroup memory_group {
-            $UIRamRow ram_row {}
-
-            $UIDiskRow disk_row {}
-          }
-        };
-      }
-
-      Adw.ViewStackPage {
-        title: _("Devices");
-        use-underline: true;
-        icon-name: "input-mouse-symbolic";
-
-        child: Adw.PreferencesPage {
-          Adw.PreferencesGroup {
-            Adw.ComboRow boot_devices_row {
-              title: _("_Startup Device");
-              use-underline: true;
-
-              notify::selected => $on_boot_device_changed_cb();
-            }
-          }
-
-          Adw.PreferencesGroup {
-            title: _("CDROM");
-            Adw.ActionRow cdrom_row {
-              [suffix]
-              Button eject_button {
-                icon-name: "media-eject-symbolic";
-                valign: center;
-                tooltip-text: _("Eject CDROM Device");
-
-                clicked => $on_eject_cdrom_button_clicked_cb();
-              }
-
-              [suffix]
-              Button {
-                label: _("Select");
-                valign: center;
-
-                clicked => $on_select_cdrom_file_clicked();
-              }
-            }
-          }
-        };
-      }
-    };
+    $UIMachineStoragePage storage_page {}
   }
 }

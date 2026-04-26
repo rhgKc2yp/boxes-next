@@ -53,4 +53,11 @@ public class Virt.MachineStorage : GLib.Object {
 
         return (blocks < 82696);
     }
+
+    public int64 get_used_space () {
+        var file = GLib.File.new_for_path (get_path ());
+        var info = file.query_info(FileAttribute.STANDARD_SIZE, FileQueryInfoFlags.NONE);
+
+        return info.get_size ();
+    }
 }

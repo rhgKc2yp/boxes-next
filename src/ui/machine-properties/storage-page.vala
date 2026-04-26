@@ -1,0 +1,103 @@
+/* storage-page.vala
+ *
+ * Copyright 2026 Red Hat
+ *
+ * This program is free software: you can redistribute it and/or modify
+ * it under the terms of the GNU General Public License as published by
+ * the Free Software Foundation, either version 3 of the License, or
+ * (at your option) any later version.
+ *
+ * This program is distributed in the hope that it will be useful,
+ * but WITHOUT ANY WARRANTY; without even the implied warranty of
+ * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+ * GNU General Public License for more details.
+ *
+ * You should have received a copy of the GNU General Public License
+ * along with this program.  If not, see <http://www.gnu.org/licenses/>.
+ *
+ * Author(s):
+ *  Felipe Borges <felipeborges@gnome.org>
+ *
+ * SPDX-License-Identifier: GPL-3.0-or-later
+ */
+
+[GtkTemplate (ui = "/org/gnome/Boxes/storage-page.ui")]
+public class UI.MachineStoragePage : Adw.NavigationPage {
+    private Virt.MachineStorage machine_storage;
+
+    private int64 used_space;
+    private double max_storage;
+    private Gtk.Adjustment adjustment;
+    private ulong adjustment_value_handler;
+
+    [GtkChild]
+    private unowned Gtk.Scale disk_scale;
+    [GtkChild]
+    private unowned Gtk.LevelBar used_level;
+
+    [GtkChild]
+    private unowned UI.DiskRow max_storage_row;
+    [GtkChild]
+    private unowned Gtk.Label used_space_label;
+    [GtkChild]
+    private unowned Gtk.Label available_space_label;
+
+    construct {
+        adjustment = max_storage_row.get_adjustment ();
+        adjustment_value_handler = adjustment.notify["value"].connect (on_max_disk_size_changed);
+    }
+
+    public void set_machine (Virt.Machine machine) {
+        machine_storage = machine.storage;
+
+        title = _("%s Storage").printf (machine.info.title);
+
+        var host = Virt.Broker.get_default ().get_host_resources ();
+        used_space = machine_storage.get_used_space ();
+        max_storage = (double) host.disk;
+        used_level.set_value ((double) used_space / (double) host.disk);
+
+        disk_scale.set_adjustment (adjustment);
+        available_space_label.label = GLib.format_size (host.disk, GLib.FormatSizeFlags.IEC_UNITS);
+        used_space_label.label = GLib.format_size (used_space, GLib.FormatSizeFlags.IEC_UNITS);
+
+        max_storage_row.set_range (0, max_storage);
+        GLib.SignalHandler.block (adjustment, adjustment_value_handler);
+        try {
+            max_storage_row.value = clamp_to_host_limits (machine_storage.get_capacity ());
+        } finally {
+            GLib.SignalHandler.unblock (adjustment, adjustment_value_handler);
+        }
+        on_max_disk_size_changed ();
+    }
+
+    [GtkCallback]
+    private void on_resize_button_activated_cb () {
+        try {
+            machine_storage.set_capacity (max_storage_row.value);
+        } catch (GLib.Error error) {
+            warning ("Failed to resize disk: %s", error.message);
+        }
+    }
+
+    private void on_max_disk_size_changed () {
+        double v = adjustment.value;
+        if (v >= (double) used_space && v <= max_storage)
+            return;
+
+        GLib.SignalHandler.block (adjustment, adjustment_value_handler);
+        adjustment.value = clamp_to_host_limits (v);
+        GLib.SignalHandler.unblock (adjustment, adjustment_value_handler);
+    }
+
+    private double clamp_to_host_limits (double capacity) {
+        double min_v = (double) used_space;
+        if (capacity < min_v)
+            return min_v;
+
+        if (capacity > max_storage)
+            return max_storage;
+
+        return capacity;
+    }
+}

@@ -13,6 +13,7 @@ template $UIMemoryRow: Adw.ActionRow {
     output => $on_memory_row_output();
 
     adjustment: Adjustment {
+      page-size: 0;
       page-increment: 1024000000;
       step-increment: 128000000;
     };

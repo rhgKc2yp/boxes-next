@@ -1,0 +1,77 @@
+using Gtk 4.0;
+using Adw 1;
+
+template $UIMachineStoragePage: Adw.NavigationPage {
+  tag: "storage-page";
+  title: _("Storage");
+
+  child: Adw.ToolbarView {
+    [top]
+    Adw.HeaderBar {}
+
+    content: Gtk.Box {
+      orientation: vertical;
+
+      Adw.PreferencesPage {
+        description: _("Changing the disk size can break some guest operating systems. <a href='help:disk-resize'>Learn more.</a>");
+
+        Adw.PreferencesGroup {
+          Gtk.Overlay {
+            [overlay]
+            Gtk.Scale disk_scale {
+              width-request: 300;
+              draw-value: false;
+              hexpand: true;
+              valign: center;
+              halign: fill;
+
+              styles [ "disk-resize-scale" ]
+            }
+
+            child: Gtk.LevelBar used_level {
+              min-value: 0.0;
+              max-value: 1.0;
+              value: 0.0;
+              mode: continuous;
+              can-focus: false;
+              can-target: false;
+
+              styles [ "disk-used-level" ]
+            };
+          }
+        }
+
+        Adw.PreferencesGroup {
+          $UI.DiskRow max_storage_row {
+            title: _("Disk Size");
+          }
+
+          Adw.ActionRow {
+            title: _("Used Space");
+
+            Label used_space_label {
+              styles [ "dim-label" ]
+            }
+          }
+
+          Adw.ActionRow {
+            title: _("Available Space");
+
+            Label available_space_label {
+              styles ["dim-label" ]
+            }
+          }
+        }
+
+        Adw.PreferencesGroup {
+          Adw.ButtonRow {
+            title: _("Resize…");
+            activated => $on_resize_button_activated_cb ();
+
+            styles [ "destructive-action" ]
+          }
+        }
+      }
+    };
+  };
+}

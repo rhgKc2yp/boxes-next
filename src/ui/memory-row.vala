@@ -112,4 +112,8 @@ public class UI.DiskRow : UI.MemoryRow {
 
         title = _("Max Disk Size");
     }
+
+    public Gtk.Adjustment get_adjustment () {
+        return spin_button.get_adjustment ();
+    }
 }
