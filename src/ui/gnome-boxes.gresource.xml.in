@@ -1,7 +1,6 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <gresources>
   <gresource prefix="/org/gnome/Boxes">
-    <file alias="machine-creator-dialog.ui" preprocess="xml-stripblanks">machine-creator/machine-creator-dialog.ui</file>
     <file preprocess="xml-stripblanks">collection-item.ui</file>
     <file preprocess="xml-stripblanks">collection-page.ui</file>
     <file preprocess="xml-stripblanks">console-page.ui</file>
@@ -10,13 +9,14 @@
     <file preprocess="xml-stripblanks">global-menu.ui</file>
     <file preprocess="xml-stripblanks">machine-actions-menu.ui</file>
     <file preprocess="xml-stripblanks">memory-row.ui</file>
-    <file alias="os-row.ui" preprocess="xml-stripblanks">machine-creator/os-row.ui</file>
-    <file alias="os-selection-page.ui" preprocess="xml-stripblanks">machine-creator/os-selection-page.ui</file>
+    <file alias="machine-creator-dialog.ui" preprocess="xml-stripblanks">creator/machine-creator-dialog.ui</file>
+    <file alias="os-row.ui" preprocess="xml-stripblanks">creator/os-row.ui</file>
+    <file alias="os-selection-page.ui" preprocess="xml-stripblanks">creator/os-selection-page.ui</file>
 
-    <file alias="machine-properties-dialog.ui" preprocess="xml-stripblanks">machine-properties/machine-properties-dialog.ui</file>
-    <file alias="snapshot-page.ui" preprocess="xml-stripblanks">machine-properties/snapshot-page.ui</file>
-    <file alias="snapshots-page.ui" preprocess="xml-stripblanks">machine-properties/snapshots-page.ui</file>
-    <file alias="storage-page.ui" preprocess="xml-stripblanks">machine-properties/storage-page.ui</file>
+    <file alias="machine-properties-dialog.ui" preprocess="xml-stripblanks">properties/machine-properties-dialog.ui</file>
+    <file alias="snapshot-page.ui" preprocess="xml-stripblanks">properties/snapshot-page.ui</file>
+    <file alias="snapshots-page.ui" preprocess="xml-stripblanks">properties/snapshots-page.ui</file>
+    <file alias="storage-page.ui" preprocess="xml-stripblanks">properties/storage-page.ui</file>
 
     <file preprocess="xml-stripblanks">window.ui</file>
     <file preprocess="xml-stripblanks">gtk/help-overlay.ui</file>

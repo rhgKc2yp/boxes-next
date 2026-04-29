@@ -8,18 +8,18 @@ sources += files(
   'window.vala',
 )
 
-subdir('machine-creator')
-subdir('machine-properties')
+subdir('creator')
+subdir('properties')
 
 blueprints = custom_target(
   input: files(
-    'machine-creator/machine-creator-dialog.blp',
-    'machine-creator/os-row.blp',
-    'machine-creator/os-selection-page.blp',
-    'machine-properties/machine-properties-dialog.blp',
-    'machine-properties/snapshot-page.blp',
-    'machine-properties/snapshots-page.blp',
-    'machine-properties/storage-page.blp',
+    'creator/machine-creator-dialog.blp',
+    'creator/os-row.blp',
+    'creator/os-selection-page.blp',
+    'properties/machine-properties-dialog.blp',
+    'properties/snapshot-page.blp',
+    'properties/snapshots-page.blp',
+    'properties/storage-page.blp',
     'collection-page.blp',
     'collection-item.blp',
     'console-page.blp',
