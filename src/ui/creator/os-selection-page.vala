@@ -26,7 +26,7 @@
  * being created.
  *
  */
-[GtkTemplate (ui = "/org/gnome/Boxes/os-selection-page.ui")]
+[GtkTemplate (ui = "/org/gnome/Boxes/creator/os-selection-page.ui")]
 public class UI.OsSelectionPage : Adw.NavigationPage {
     public signal void os_selected (Osinfo.Os os);
 

@@ -21,7 +21,7 @@
  * SPDX-License-Identifier: GPL-3.0-or-later
  */
 
-[GtkTemplate (ui = "/org/gnome/Boxes/snapshot-page.ui")]
+[GtkTemplate (ui = "/org/gnome/Boxes/properties/snapshot-page.ui")]
 public class UI.SnapshotPage : Adw.NavigationPage {
     private Virt.Snapshot machine_snapshot;
 

@@ -25,7 +25,7 @@
  * Dialog for configuring an existing virtual machine.
  *
  */
-[GtkTemplate (ui = "/org/gnome/Boxes/machine-properties-dialog.ui")]
+[GtkTemplate (ui = "/org/gnome/Boxes/properties/machine-properties-dialog.ui")]
 public class UI.MachinePropertiesDialog : Adw.Dialog {
     private Virt.Machine machine;
 

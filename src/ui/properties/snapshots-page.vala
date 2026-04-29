@@ -21,7 +21,7 @@
  * SPDX-License-Identifier: GPL-3.0-or-later
  */
 
-[GtkTemplate (ui = "/org/gnome/Boxes/snapshots-page.ui")]
+[GtkTemplate (ui = "/org/gnome/Boxes/properties/snapshots-page.ui")]
 public class UI.SnapshotsPage : Adw.Bin {
     private Virt.Snapshots machine_snapshots;
 

@@ -24,7 +24,7 @@
 /**
  * Shows the selected operating system name and its logo
  */
-[GtkTemplate (ui = "/org/gnome/Boxes/os-row.ui")]
+[GtkTemplate (ui = "/org/gnome/Boxes/creator/os-row.ui")]
 public class UI.OsRow : Adw.ActionRow {
     public Osinfo.Os os { get; set; }
 

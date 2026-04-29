@@ -37,7 +37,7 @@
  * The widget properties in this dialog are bound to {@link Virt.MachineCreator}
  * properties.
  */
-[GtkTemplate (ui = "/org/gnome/Boxes/machine-creator-dialog.ui")]
+[GtkTemplate (ui = "/org/gnome/Boxes/creator/machine-creator-dialog.ui")]
 public class UI.MachineCreatorDialog : Adw.Dialog {
     private Virt.MachineCreator vm_creator;
 

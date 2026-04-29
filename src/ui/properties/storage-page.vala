@@ -21,7 +21,7 @@
  * SPDX-License-Identifier: GPL-3.0-or-later
  */
 
-[GtkTemplate (ui = "/org/gnome/Boxes/storage-page.ui")]
+[GtkTemplate (ui = "/org/gnome/Boxes/properties/storage-page.ui")]
 public class UI.MachineStoragePage : Adw.NavigationPage {
     private Virt.MachineStorage machine_storage;
 
