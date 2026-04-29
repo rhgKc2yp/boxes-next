@@ -48,6 +48,20 @@ template $UIMachinePropertiesDialog: Adw.Dialog {
                   }
                 }
               }
+
+              Adw.PreferencesGroup {
+                Adw.ActionRow {
+                  title: _("Troubleshooting");
+                  activatable: true;
+                  action-name: "navigation.push";
+                  action-target: "'troubleshoot-page'";
+
+                  [suffix]
+                  Gtk.Image {
+                    icon-name: "go-next-symbolic";
+                  }
+                }
+              }
             };
           }
 
@@ -102,5 +116,7 @@ template $UIMachinePropertiesDialog: Adw.Dialog {
     }
 
     $UIMachineStoragePage storage_page {}
+
+    $UIMachineTroubleshootPage troubleshoot_page {}
   }
 }

@@ -23,5 +23,6 @@
     <file preprocess="xml-stripblanks">properties/snapshot-page.ui</file>
     <file preprocess="xml-stripblanks">properties/snapshots-page.ui</file>
     <file preprocess="xml-stripblanks">properties/storage-page.ui</file>
+    <file preprocess="xml-stripblanks">properties/troubleshoot-page.ui</file>
   </gresource>
 </gresources>

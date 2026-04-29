@@ -30,6 +30,7 @@ int main (string[] args) {
     typeof (UI.MachineActionsMenu).ensure ();
     typeof (UI.OsSelectionPage).ensure ();
     typeof (UI.MachineStoragePage).ensure ();
+    typeof (UI.MachineTroubleshootPage).ensure ();
 
     var app = new Boxes.Application ();
     return app.run (args);

@@ -44,6 +44,8 @@ public class UI.MachinePropertiesDialog : Adw.Dialog {
     private unowned Gtk.Button eject_button;
     [GtkChild]
     private unowned UI.MachineStoragePage storage_page;
+    [GtkChild]
+    private unowned UI.MachineTroubleshootPage troubleshoot_page;
 
     [GtkChild]
     private unowned UI.SnapshotsPage snapshots_page;
@@ -64,6 +66,8 @@ public class UI.MachinePropertiesDialog : Adw.Dialog {
            memory_group.description = _("Changes to the settings below take effect after you restart your box.");
 
         snapshots_page.set_machine (machine);
+
+        troubleshoot_page.set_machine (machine);
     }
 
     private void setup_boot_devices_row () {
