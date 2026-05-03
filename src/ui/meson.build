@@ -16,11 +16,14 @@ blueprints = custom_target(
     'creator/machine-creator-dialog.blp',
     'creator/os-row.blp',
     'creator/os-selection-page.blp',
+
     'properties/machine-properties-dialog.blp',
+    'properties/configuration-page.blp',
     'properties/snapshot-page.blp',
     'properties/snapshots-page.blp',
     'properties/storage-page.blp',
     'properties/troubleshoot-page.blp',
+
     'collection-page.blp',
     'collection-item.blp',
     'console-page.blp',

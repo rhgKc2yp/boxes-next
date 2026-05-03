@@ -39,6 +39,11 @@ public class Virt.MachineInfo: GLib.Object {
 
     public MachineInfo (GVir.Domain domain) {
         this.domain = domain;
+
+        /* Refresh user-visible properties when domain config changes. */
+        domain.updated.connect (() => {
+            notify_property ("title");
+        });
     }
 
     internal void bind_editor (Virt.MachineEditor editor) {

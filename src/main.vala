@@ -28,9 +28,10 @@ int main (string[] args) {
 
     typeof (UI.GlobalMenu).ensure ();
     typeof (UI.MachineActionsMenu).ensure ();
-    typeof (UI.OsSelectionPage).ensure ();
+    typeof (UI.MachineConfigurationPage).ensure ();
     typeof (UI.MachineStoragePage).ensure ();
     typeof (UI.MachineTroubleshootPage).ensure ();
+    typeof (UI.OsSelectionPage).ensure ();
 
     var app = new Boxes.Application ();
     return app.run (args);

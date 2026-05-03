@@ -1,4 +1,5 @@
 sources += files(
+  'configuration-page.vala',
   'machine-properties-dialog.vala',
   'snapshot-page.vala',
   'snapshots-page.vala',

@@ -37,6 +37,24 @@ public class Virt.MachineEditor: GLib.Object {
         this.machine_info = machine_info;
     }
 
+    public string? get_xml () {
+        try {
+            GVirConfig.Domain config = domain.get_config (GVir.DomainXMLFlags.INACTIVE);
+
+            return config.to_xml ();
+        } catch (GLib.Error error) {
+            warning ("Failed to get domain XML: %s", error.message);
+
+            return null;
+        }
+    }
+
+    public void set_xml (string xml) throws GLib.Error {
+        var new_config = new GVirConfig.Domain.from_xml (xml);
+
+        domain.set_config (new_config);
+    }
+
     public void update_machine_title (string title) {
         try {
             GVirConfig.Domain config = domain.get_config (GVir.DomainXMLFlags.INACTIVE);

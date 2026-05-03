@@ -61,6 +61,18 @@ template $UIMachinePropertiesDialog: Adw.Dialog {
                     icon-name: "go-next-symbolic";
                   }
                 }
+
+                Adw.ActionRow {
+                  title: _("Configuration");
+                  activatable: true;
+                  action-name: "navigation.push";
+                  action-target: "'configuration-page'";
+
+                  [suffix]
+                  Gtk.Image {
+                    icon-name: "go-next-symbolic";
+                  }
+                }
               }
             };
           }
@@ -118,5 +130,7 @@ template $UIMachinePropertiesDialog: Adw.Dialog {
     $UIMachineStoragePage storage_page {}
 
     $UIMachineTroubleshootPage troubleshoot_page {}
+
+    $UIMachineConfigurationPage configuration_page {}
   }
 }

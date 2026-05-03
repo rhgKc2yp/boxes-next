@@ -1,0 +1,89 @@
+using Gtk 4.0;
+using Adw 1;
+
+template $UIMachineConfigurationPage: Adw.NavigationPage {
+  title: _("Configuration");
+  tag: "configuration-page";
+
+  Adw.ToolbarView {
+    [top]
+    Adw.HeaderBar {
+      show-end-title-buttons: false;
+      show-start-title-buttons: false;
+
+      /* Uncomment when adding "Configuration" page
+      title-widget: Adw.ViewSwitcher {
+        stack: stack;
+        policy: wide;
+      };*/
+
+      [end]
+      Button save_button {
+        label: _("_Save");
+        use-underline: true;
+        sensitive: false;
+
+        clicked => $save_xml_config();
+
+        styles [ "suggested-action" ]
+      }
+
+      [end]
+      MenuButton {
+        icon-name: "info-outline-symbolic";
+
+        popover: Gtk.Popover {
+          child: Label info_label {
+            use-markup: true;
+            wrap: true;
+            lines: 3;
+            max-width-chars: 30;
+            margin-start: 6;
+            margin-top: 6;
+            margin-end: 6;
+            margin-bottom: 6;
+          };
+        };
+      }
+    }
+
+    content: Adw.ToastOverlay toast_overlay {
+      child: Adw.ViewStack stack {
+        notify::visible-child-name => $update_info_label();
+
+        /* Stub "Configuration" page
+        Adw.ViewStackPage {
+          name: "configuration";
+          title: _("_Configuration");
+          use-underline: true;
+          icon-name: "preferences-system-symbolic";
+
+          child: Adw.PreferencesPage {
+            Adw.PreferencesGroup {
+            }
+          };
+        }*/
+
+        Adw.ViewStackPage {
+          name: "xml";
+          title: _("_XML");
+          use-underline: true;
+          icon-name: "accessories-text-editor-symbolic";
+
+          child: Gtk.ScrolledWindow {
+            vexpand: true;
+
+            TextView {
+              monospace: true;
+              wrap-mode: word_char;
+
+              buffer: TextBuffer xml_buffer {
+                changed => $update_save_button_sensitivity();
+              };
+            }
+          };
+        }
+      };
+    };
+  }
+}
