@@ -89,6 +89,10 @@ public class UI.SnapshotRow : Adw.ActionRow {
 
         title = snapshot.title;
 
+        add_prefix (new Gtk.Image () {
+            icon_name = "view-pin-symbolic",
+        });
+
         add_suffix (new Gtk.Image () {
             icon_name = "go-next-symbolic",
             valign = Gtk.Align.CENTER,

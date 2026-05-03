@@ -23,7 +23,7 @@ template $UIMachinePropertiesDialog: Adw.Dialog {
           Adw.ViewStackPage {
             title: _("_General");
             use-underline: true;
-            icon-name: "preferences-system-symbolic";
+            icon-name: "document-properties-symbolic";
 
             child: Adw.PreferencesPage {
               Adw.PreferencesGroup {
@@ -34,13 +34,23 @@ template $UIMachinePropertiesDialog: Adw.Dialog {
               }
 
               Adw.PreferencesGroup memory_group {
-                $UIRamRow ram_row {}
+                $UIRamRow ram_row {
+                  [prefix]
+                  Image {
+                    icon-name: "emblem-system-symbolic";
+                  }
+                }
 
                 Adw.ActionRow {
                   title: _("Storage");
                   activatable: true;
                   action-name: "navigation.push";
                   action-target: "'storage-page'";
+
+                  [prefix]
+                  Image {
+                    icon-name: "drive-harddisk-symbolic";
+                  }
 
                   [suffix]
                   Gtk.Image {
@@ -56,6 +66,11 @@ template $UIMachinePropertiesDialog: Adw.Dialog {
                   action-name: "navigation.push";
                   action-target: "'troubleshoot-page'";
 
+                  [prefix]
+                  Image {
+                    icon-name: "accessories-text-editor-symbolic";
+                  }
+
                   [suffix]
                   Gtk.Image {
                     icon-name: "go-next-symbolic";
@@ -67,6 +82,11 @@ template $UIMachinePropertiesDialog: Adw.Dialog {
                   activatable: true;
                   action-name: "navigation.push";
                   action-target: "'configuration-page'";
+
+                  [prefix]
+                  Image {
+                    icon-name: "preferences-system-symbolic";
+                  }
 
                   [suffix]
                   Gtk.Image {
@@ -88,6 +108,11 @@ template $UIMachinePropertiesDialog: Adw.Dialog {
                   title: _("_Startup Device");
                   use-underline: true;
 
+                  [prefix]
+                  Image {
+                    icon-name: "view-list-symbolic";
+                  }
+
                   notify::selected => $on_boot_device_changed_cb();
                 }
               }
@@ -95,6 +120,11 @@ template $UIMachinePropertiesDialog: Adw.Dialog {
               Adw.PreferencesGroup {
                 title: _("CDROM");
                 Adw.ActionRow cdrom_row {
+                  [prefix]
+                  Image {
+                    icon-name: "drive-optical-symbolic";
+                  }
+
                   [suffix]
                   Button eject_button {
                     icon-name: "media-eject-symbolic";
