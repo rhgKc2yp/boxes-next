@@ -1,5 +1,6 @@
 using Gtk 4.0;
 using Adw 1;
+using GtkSource 5;
 
 template $UIMachineConfigurationPage: Adw.NavigationPage {
   title: _("Configuration");
@@ -73,11 +74,25 @@ template $UIMachineConfigurationPage: Adw.NavigationPage {
           child: Gtk.ScrolledWindow {
             vexpand: true;
 
-            TextView {
+            GtkSource.View {
+              show-line-numbers: true;
+              show-line-marks: true;
+              highlight-current-line: true;
+              show-right-margin: true;
+              right-margin-position: 80;
+
               monospace: true;
+              tab-width: 2;
+              insert-spaces-instead-of-tabs: true;
+              auto-indent: true;
+              indent-on-tab: true;
               wrap-mode: word_char;
 
-              buffer: TextBuffer xml_buffer {
+              smart-backspace: true;
+              background-pattern: grid;
+
+              buffer: GtkSource.Buffer xml_buffer {
+                highlight-syntax: true;
                 changed => $update_save_button_sensitivity();
               };
             }

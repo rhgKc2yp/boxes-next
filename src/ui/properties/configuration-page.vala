@@ -36,7 +36,7 @@ public class UI.MachineConfigurationPage : Adw.NavigationPage {
     private unowned Adw.ViewStack stack;
 
     [GtkChild]
-    private unowned Gtk.TextBuffer xml_buffer;
+    private unowned GtkSource.Buffer xml_buffer;
 
     private const string config_view_info_label =
         _("Boxes uses Libvirt for managing virtual machine configurations. Adjust the domain properties to customize your box.");
@@ -49,6 +49,12 @@ public class UI.MachineConfigurationPage : Adw.NavigationPage {
 
     /* Emitted when the VM config has been changed. */
     public signal void changed ();
+
+    construct {
+        GtkSource.init ();
+        xml_buffer.style_scheme = GtkSource.StyleSchemeManager.get_default().get_scheme ("oblivion");
+        xml_buffer.language = GtkSource.LanguageManager.get_default ().get_language ("xml");
+    }
 
     public void set_machine (Virt.Machine machine) {
         this.machine_editor = machine.editor;
