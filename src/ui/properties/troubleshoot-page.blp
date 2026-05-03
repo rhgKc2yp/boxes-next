@@ -1,5 +1,6 @@
 using Gtk 4.0;
 using Adw 1;
+using GtkSource 5;
 
 template $UIMachineTroubleshootPage: Adw.NavigationPage {
   tag: "troubleshoot-page";
@@ -15,10 +16,21 @@ template $UIMachineTroubleshootPage: Adw.NavigationPage {
         ScrolledWindow {
           vexpand: true;
 
-          TextView log_view {
+          GtkSource.View log_view {
             editable: false;
             monospace: true;
             wrap-mode: word_char;
+
+            pixels-above-lines: 5;
+            pixels-below-lines: 5;
+            show-line-numbers: true;
+            highlight-current-line: true;
+            left-margin: 8;
+            right-margin: 8;
+            top-margin: 8;
+            bottom-margin: 8;
+
+            buffer: GtkSource.Buffer log_buffer {};
           }
         }
 

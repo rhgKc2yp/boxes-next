@@ -26,9 +26,16 @@ public class UI.MachineTroubleshootPage : Adw.NavigationPage {
     [GtkChild]
     private unowned Adw.ToastOverlay toast_overlay;
     [GtkChild]
-    private unowned Gtk.TextView log_view;
+    private unowned GtkSource.View log_view;
+    [GtkChild]
+    private unowned GtkSource.Buffer log_buffer;
 
     private string machine_title = "";
+
+    construct {
+        GtkSource.init ();
+        log_buffer.style_scheme = GtkSource.StyleSchemeManager.get_default().get_scheme ("oblivion");
+    }
 
     public void set_machine (Virt.Machine machine) {
         machine_title = machine.info.get_machine_title ();

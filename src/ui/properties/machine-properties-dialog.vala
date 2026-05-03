@@ -89,6 +89,7 @@ public class UI.MachinePropertiesDialog : Adw.Dialog {
 
         if (path == null) {
             cdrom_row.set_title (_("No CD/DVD Image"));
+            cdrom_row.set_tooltip_text ("");
 
             return;
         }
