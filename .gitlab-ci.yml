@@ -6,9 +6,6 @@ include:
   - component: "gitlab.gnome.org/GNOME/citemplates/release-service@master"
     inputs:
       dist-job-name: "flatpak"
-  - component: "gitlab.gnome.org/GNOME/citemplates/basic-deploy-docs@master"
-    inputs:
-      docs-job-name: "flatpak"
 
 variables:
   MANIFEST_PATH: "org.gnome.Boxes.Devel.json"
