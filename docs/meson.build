@@ -1,4 +1,5 @@
 valadoc = find_program('valadoc', required: true)
+python3 = find_program('python3', required: true)
 
 valadoc_pkgs = []
 foreach dep : dependencies
@@ -10,16 +11,36 @@ foreach source : sources
   vala_sources += source.full_path()
 endforeach
 
-docs_dir = join_paths(meson.current_build_dir(), 'src')
-custom_target('generate-docs',
+foreach source : libvm_sources
+  vala_sources += source.full_path()
+endforeach
+
+docs_public = join_paths(meson.current_source_dir(), 'public')
+generate_docs_py = join_paths(meson.current_source_dir(), 'generate-docs.py')
+
+custom_target(
+  'generate-docs',
   input: vala_sources,
-  output: 'src',
-  command: [valadoc,
-    '-o', docs_dir,
+  output: 'valadoc.stamp',
+  # Valadoc writes under docs/public in the source tree; Ninja only tracks this stamp in
+  # the build dir, so deleting docs/public leaves a stale stamp and "ninja" will skip docs.
+  build_always_stale: true,
+  depend_files: files('generate-docs.py'),
+  command: [
+    python3,
+    generate_docs_py,
+    '--stamp', '@OUTPUT@',
+    '--docs-public', docs_public,
+    '--',
+    valadoc,
+    '-o', docs_public,
+    '--force',
     '--package-name=Boxes',
-    '--package-version=48.alpha',
-    '--vapidir=', join_paths(src_dir, 'config.vapi'),
+    '--package-version=' + meson.project_version(),
+    '--pkg=config',
+    '--vapidir=' + src_dir,
     valadoc_pkgs,
-    '@INPUT@'
+    '@INPUT@',
   ],
+  build_by_default: true,
 )

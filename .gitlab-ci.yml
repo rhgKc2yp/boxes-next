@@ -37,7 +37,7 @@ nightly-aarch64:
 pages:
   when: manual
   script:
-    - mv docs public
+    - mv docs/public public
   artifacts:
     paths:
       - public

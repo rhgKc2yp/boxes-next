@@ -62,8 +62,7 @@ public class Virt.Machine: GLib.Object {
 
     public Virt.Snapshots snapshots;
 
-    /** The [[https://www.qemu.org/docs/master/interop/dbus-display.html|QEMU DBus Display]]
-     * display connection for this VM. */
+    /** The [[https://www.qemu.org/docs/master/interop/dbus-display.html|QEMU DBus Display]] display connection for this VM. */
     public GLib.DBusConnection display_connection { private set; get; }
 
     public string name {
