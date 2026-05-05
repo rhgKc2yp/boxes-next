@@ -239,6 +239,8 @@
                 "--disable-gtk",
                 "--disable-sdl",
                 "--disable-vnc",
+                "--disable-usb-redir",
+                "--disable-virglrenderer",
                 "-Ddbus_display=enabled",
                 "--python=/bin/python3",
                 "--target-list=x86_64-softmmu,i386-softmmu,aarch64-softmmu"
@@ -259,44 +261,6 @@
                             "type": "git",
                             "url": "https://gitlab.com/qemu-project/libslirp",
                             "tag": "v4.7.0"
-                        }
-                    ]
-                },
-                {
-                    "name": "virglrenderer",
-                    "buildsystem": "meson",
-                    "sources": [
-                        {
-                            "type": "archive",
-                            "url": "https://gitlab.freedesktop.org/virgl/virglrenderer/-/archive/1.0.0/virglrenderer-1.0.0.tar.gz",
-                            "sha256": "130c417bfcc8d35063245322609fd310e981a33e2a6c73beac7fb98c4beed8e6"
-                        }
-                    ]
-                },
-                                {
-                    "name": "libusb",
-                    "config-opts": [
-                        "--disable-udev"
-                    ],
-                    "sources": [
-                        {
-                            "type": "archive",
-                            "url": "https://github.com/libusb/libusb/releases/download/v1.0.24/libusb-1.0.24.tar.bz2",
-                            "sha256": "7efd2685f7b327326dcfb85cee426d9b871fd70e22caa15bb68d595ce2a2b12a"
-                        }
-                    ]
-                },
-                {
-                    "name": "usbredir",
-                    "buildsystem" : "meson",
-                    "config-opts": [
-                        "-Dtools=disabled"
-                    ],
-                    "sources": [
-                        {
-                            "type": "archive",
-                            "url": "https://spice-space.org/download/usbredir/usbredir-0.13.0.tar.xz",
-                            "sha256": "4ba6faa02c0ae6deeb4c53883d66ab54b3a5899bead42ce4ded9568b9a7dc46e"
                         }
                     ]
                 },
