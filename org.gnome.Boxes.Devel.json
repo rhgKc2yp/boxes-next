@@ -230,26 +230,42 @@
         {
             "name": "qemu",
             "config-opts": [
-                "--disable-user",
                 "--enable-spice",
                 "--enable-kvm",
                 "--enable-opengl",
-                "--enable-virglrenderer",
                 "--enable-slirp",
+                "-Ddbus_display=enabled",
+                "--python=/bin/python3",
+                "--target-list=x86_64-softmmu,i386-softmmu,aarch64-softmmu",
+                "--disable-user",
                 "--disable-gtk",
                 "--disable-sdl",
                 "--disable-vnc",
                 "--disable-usb-redir",
                 "--disable-virglrenderer",
-                "-Ddbus_display=enabled",
-                "--python=/bin/python3",
-                "--target-list=x86_64-softmmu,i386-softmmu,aarch64-softmmu"
+                "--disable-alsa",
+                "--disable-oss",
+                "--disable-jack",
+                "--disable-smartcard",
+                "--disable-debug-info",
+                "--disable-asan",
+                "--disable-ubsan",
+                "--disable-tsan",
+                "--disable-xen",
+                "--disable-docs",
+                "--disable-curl",
+                "--disable-glusterfs",
+                "--disable-rbd",
+                "--disable-libnfs",
+                "--disable-libiscsi",
+                "--disable-virtfs",
+                "--disable-valgrind"
             ],
             "sources": [
                 {
                     "type": "archive",
-                    "url": "https://download.qemu.org/qemu-10.1.0-rc4.tar.xz",
-                    "sha256": "2e4af5b78f97808ddf726ecc0f0a9f1467e1c3929bcd13a563e2bb498440cf8a"
+                    "url": "https://download.qemu.org/qemu-11.0.0.tar.xz",
+                    "sha256": "c04ca36012653f32d11c674d370cf52a710e7d3f18c2d8b63e4932052a4854d6"
                 }
             ],
             "modules": [
