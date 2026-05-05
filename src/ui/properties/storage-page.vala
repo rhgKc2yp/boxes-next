@@ -57,13 +57,19 @@ public class UI.MachineStoragePage : Adw.NavigationPage {
     construct {
         adjustment = max_storage_row.get_adjustment ();
         adjustment_value_handler = adjustment.notify["value"].connect (on_max_disk_size_changed);
+
+        /* Reset page when "hiding" so that uncompleted resize operations aren't left behind. */
+        hiding.connect (setup_page);
     }
 
     public void set_machine (Virt.Machine machine) {
         machine_storage = machine.storage;
 
         title = _("%s Storage").printf (machine.info.title);
+        setup_page ();
+    }
 
+    private void setup_page () {
         var host = Virt.Broker.get_default ().get_host_resources ();
         used_space = machine_storage.get_used_space ();
         max_storage = (double) host.disk;
