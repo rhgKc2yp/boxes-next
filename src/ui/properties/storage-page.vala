@@ -30,6 +30,18 @@ public class UI.MachineStoragePage : Adw.NavigationPage {
     private Gtk.Adjustment adjustment;
     private ulong adjustment_value_handler;
 
+    public bool changed {
+        get {
+            if (machine_storage == null)
+                return false;
+            try {
+                return max_storage_row.value != machine_storage.get_capacity ();
+            } catch (GLib.Error e) {
+                return false;
+            }
+        }
+    }
+
     [GtkChild]
     private unowned Gtk.Scale disk_scale;
     [GtkChild]
@@ -75,6 +87,7 @@ public class UI.MachineStoragePage : Adw.NavigationPage {
     private void on_resize_button_activated_cb () {
         try {
             machine_storage.set_capacity (max_storage_row.value);
+            notify_property ("changed");
         } catch (GLib.Error error) {
             warning ("Failed to resize disk: %s", error.message);
         }
@@ -82,12 +95,12 @@ public class UI.MachineStoragePage : Adw.NavigationPage {
 
     private void on_max_disk_size_changed () {
         double v = adjustment.value;
-        if (v >= (double) used_space && v <= max_storage)
-            return;
-
-        GLib.SignalHandler.block (adjustment, adjustment_value_handler);
-        adjustment.value = clamp_to_host_limits (v);
-        GLib.SignalHandler.unblock (adjustment, adjustment_value_handler);
+        if (v < (double) used_space || v > max_storage) {
+            GLib.SignalHandler.block (adjustment, adjustment_value_handler);
+            adjustment.value = clamp_to_host_limits (v);
+            GLib.SignalHandler.unblock (adjustment, adjustment_value_handler);
+        }
+        notify_property ("changed");
     }
 
     private double clamp_to_host_limits (double capacity) {

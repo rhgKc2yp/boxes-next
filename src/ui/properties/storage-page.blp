@@ -76,9 +76,10 @@ template $UIMachineStoragePage: Adw.NavigationPage {
         }
 
         Adw.PreferencesGroup {
-          Adw.ButtonRow {
+          Adw.ButtonRow resize_button {
             title: _("Resize…");
             activated => $on_resize_button_activated_cb ();
+            sensitive: bind template.changed;
 
             styles [ "destructive-action" ]
           }
