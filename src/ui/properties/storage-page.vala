@@ -63,6 +63,8 @@ public class UI.MachineStoragePage : UI.BasePropertiesPage {
     }
 
     public void set_machine (Virt.Machine machine) {
+        this.machine = machine;
+
         machine_storage = machine.storage;
 
         title = _("%s Storage").printf (machine.info.title);

@@ -6,7 +6,20 @@ template $UIBasePropertiesPage: Adw.NavigationPage {
     [top]
     Adw.HeaderBar {}
 
-    content: Adw.ToastOverlay toast_overlay {
+    content: Box {
+      orientation: vertical;
+
+      Adw.Banner banner {
+        revealed: true;
+
+        title: _("Some settings require the box to be stopped");
+        button-label: _("Force Shutdown");
+
+        button-clicked => $shutdown_machine();
+      }
+
+      Adw.ToastOverlay toast_overlay {}
     };
+
   }
 }

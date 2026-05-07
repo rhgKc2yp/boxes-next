@@ -36,6 +36,8 @@ public class UI.MachineTroubleshootPage : UI.BasePropertiesPage {
     }
 
     public void set_machine (Virt.Machine machine) {
+        this.machine = machine;
+
         machine_title = machine.info.get_machine_title ();
         /* Translators: %s is the title of the virtual machine. e.g. "GNOME OS" */
         title = _("%s Logs").printf (machine_title);

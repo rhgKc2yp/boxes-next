@@ -23,10 +23,29 @@
 
 [GtkTemplate (ui = "/org/gnome/Boxes/properties/base-properties-page.ui")]
 public class UI.BasePropertiesPage : Adw.NavigationPage {
+    private Virt.Machine _machine;
+    protected Virt.Machine machine {
+        get {
+            return _machine;
+        }
+
+        set {
+            _machine = value;
+
+            machine.info.bind_property ("is-running", banner, "revealed",
+                                        GLib.BindingFlags.SYNC_CREATE);
+            machine.info.bind_property ("is-running", child, "sensitive",
+                                        GLib.BindingFlags.SYNC_CREATE |
+                                        GLib.BindingFlags.INVERT_BOOLEAN);
+        }
+    }
+
+    [GtkChild]
+    private unowned Adw.Banner banner;
     [GtkChild]
     public unowned Adw.ToastOverlay toast_overlay;
 
-    public Gtk.Widget child {
+    public new Gtk.Widget child {
         get {
             return toast_overlay.child;
         }
@@ -34,6 +53,21 @@ public class UI.BasePropertiesPage : Adw.NavigationPage {
         protected set {
             toast_overlay.child = value;
         }
+    }
+
+    [GtkCallback]
+    private void shutdown_machine () {
+        try {
+            machine.force_shutdown ();
+
+            machine.stopped.connect (() => {
+                toast_overlay.add_toast (new Adw.Toast ("'%s' has stopped".printf (machine.info.title)));
+            });
+        } catch (GLib.Error error) {
+            toast_overlay.add_toast (new Adw.Toast (error.message));
+        }
+
+        child.sensitive = true;
     }
 
     construct {
