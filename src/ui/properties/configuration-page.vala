@@ -54,12 +54,19 @@ public class UI.MachineConfigurationPage : Adw.NavigationPage {
         GtkSource.init ();
         xml_buffer.style_scheme = GtkSource.StyleSchemeManager.get_default().get_scheme ("oblivion");
         xml_buffer.language = GtkSource.LanguageManager.get_default ().get_language ("xml");
+
+        /* Reset page when config changes. */
+        changed.connect (setup_page);
     }
 
     public void set_machine (Virt.Machine machine) {
         this.machine_editor = machine.editor;
         machine.info.bind_property ("title", this, "title", GLib.BindingFlags.SYNC_CREATE);
 
+        setup_page ();
+    }
+
+    private void setup_page () {
         domain_xml = machine_editor.get_xml () ?? "";
         xml_buffer.set_text (domain_xml, domain_xml.length);
 
