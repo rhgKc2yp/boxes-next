@@ -1,90 +1,81 @@
 using Gtk 4.0;
 using Adw 1;
 
-template $UIMachineStoragePage: Adw.NavigationPage {
+template $UIMachineStoragePage: $UI.BasePropertiesPage {
   tag: "storage-page";
   title: _("Storage");
 
-  child: Adw.ToolbarView {
-    [top]
-    Adw.HeaderBar {}
+  child: Adw.PreferencesPage {
+    description: _("Changing the disk size can break some guest operating systems. <a href='help:disk-resize'>Learn more.</a>");
 
-    content: Gtk.Box {
-      orientation: vertical;
+    Adw.PreferencesGroup {
+      Gtk.Overlay {
+        [overlay]
+        Gtk.Scale disk_scale {
+          width-request: 300;
+          draw-value: false;
+          hexpand: true;
+          valign: center;
+          halign: fill;
 
-      Adw.PreferencesPage {
-        description: _("Changing the disk size can break some guest operating systems. <a href='help:disk-resize'>Learn more.</a>");
-
-        Adw.PreferencesGroup {
-          Gtk.Overlay {
-            [overlay]
-            Gtk.Scale disk_scale {
-              width-request: 300;
-              draw-value: false;
-              hexpand: true;
-              valign: center;
-              halign: fill;
-
-              styles [ "disk-resize-scale" ]
-            }
-
-            child: Gtk.LevelBar used_level {
-              min-value: 0.0;
-              max-value: 1.0;
-              value: 0.0;
-              mode: continuous;
-              can-focus: false;
-              can-target: false;
-
-              styles [ "disk-used-level" ]
-            };
-
-            Gtk.EventControllerScroll {
-              flags: both_axes;
-              propagation-phase: capture;
-              scroll => $on_disk_size_scroll_event ();
-            }
-          }
+          styles [ "disk-resize-scale" ]
         }
 
-        Adw.PreferencesGroup {
-          $UI.DiskRow max_storage_row {
-            title: _("Disk Size");
+        child: Gtk.LevelBar used_level {
+          min-value: 0.0;
+          max-value: 1.0;
+          value: 0.0;
+          mode: continuous;
+          can-focus: false;
+          can-target: false;
 
-            Gtk.EventControllerScroll {
-              flags: both_axes;
-              propagation-phase: capture;
-              scroll => $on_disk_size_scroll_event ();
-            }
-          }
+          styles [ "disk-used-level" ]
+        };
 
-          Adw.ActionRow {
-            title: _("Used Space");
-
-            Label used_space_label {
-              styles [ "dim-label" ]
-            }
-          }
-
-          Adw.ActionRow {
-            title: _("Available Space");
-
-            Label available_space_label {
-              styles ["dim-label" ]
-            }
-          }
-        }
-
-        Adw.PreferencesGroup {
-          Adw.ButtonRow resize_button {
-            title: _("Resize…");
-            activated => $on_resize_button_activated_cb ();
-            sensitive: bind template.changed;
-
-            styles [ "destructive-action" ]
-          }
+        Gtk.EventControllerScroll {
+          flags: both_axes;
+          propagation-phase: capture;
+          scroll => $on_disk_size_scroll_event ();
         }
       }
-    };
+    }
+
+    Adw.PreferencesGroup {
+      $UI.DiskRow max_storage_row {
+        title: _("Disk Size");
+
+        Gtk.EventControllerScroll {
+          flags: both_axes;
+          propagation-phase: capture;
+          scroll => $on_disk_size_scroll_event ();
+        }
+      }
+
+      Adw.ActionRow {
+        title: _("Used Space");
+
+        Label used_space_label {
+          styles [ "dim-label" ]
+        }
+      }
+
+      Adw.ActionRow {
+        title: _("Available Space");
+
+        Label available_space_label {
+          styles ["dim-label" ]
+        }
+      }
+    }
+
+    Adw.PreferencesGroup {
+      Adw.ButtonRow resize_button {
+        title: _("Resize…");
+        activated => $on_resize_button_activated_cb ();
+        sensitive: bind template.changed;
+
+        styles [ "destructive-action" ]
+      }
+    }
   };
 }

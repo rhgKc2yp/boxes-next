@@ -26,6 +26,7 @@ int main (string[] args) {
     Intl.bind_textdomain_codeset (Config.GETTEXT_PACKAGE, "UTF=8");
     Intl.textdomain (Config.GETTEXT_PACKAGE);
 
+    typeof (UI.BasePropertiesPage).ensure ();
     typeof (UI.GlobalMenu).ensure ();
     typeof (UI.MachineActionsMenu).ensure ();
     typeof (UI.MachineConfigurationPage).ensure ();

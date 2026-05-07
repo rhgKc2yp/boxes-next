@@ -22,7 +22,7 @@
  */
 
 [GtkTemplate (ui = "/org/gnome/Boxes/properties/storage-page.ui")]
-public class UI.MachineStoragePage : Adw.NavigationPage {
+public class UI.MachineStoragePage : UI.BasePropertiesPage {
     private Virt.MachineStorage machine_storage;
 
     private int64 used_space;

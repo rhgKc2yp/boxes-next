@@ -22,9 +22,7 @@
  */
 
 [GtkTemplate (ui = "/org/gnome/Boxes/properties/troubleshoot-page.ui")]
-public class UI.MachineTroubleshootPage : Adw.NavigationPage {
-    [GtkChild]
-    private unowned Adw.ToastOverlay toast_overlay;
+public class UI.MachineTroubleshootPage : UI.BasePropertiesPage {
     [GtkChild]
     private unowned GtkSource.View log_view;
     [GtkChild]

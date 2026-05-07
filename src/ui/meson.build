@@ -17,6 +17,7 @@ blueprints = custom_target(
     'creator/os-row.blp',
     'creator/os-selection-page.blp',
 
+    'properties/base-properties-page.blp',
     'properties/machine-properties-dialog.blp',
     'properties/configuration-page.blp',
     'properties/snapshot-page.blp',

@@ -1,58 +1,50 @@
 using Gtk 4.0;
-using Adw 1;
 using GtkSource 5;
 
-template $UIMachineTroubleshootPage: Adw.NavigationPage {
+template $UIMachineTroubleshootPage: $UI.BasePropertiesPage {
   tag: "troubleshoot-page";
 
-  Adw.ToolbarView {
-    [top]
-    Adw.HeaderBar {}
+  child: Box {
+    orientation: vertical;
 
-    content: Adw.ToastOverlay toast_overlay {
-      child: Box {
-        orientation: vertical;
+    ScrolledWindow {
+      vexpand: true;
 
-        ScrolledWindow {
-          vexpand: true;
+      GtkSource.View log_view {
+        editable: false;
+        monospace: true;
+        wrap-mode: word_char;
 
-          GtkSource.View log_view {
-            editable: false;
-            monospace: true;
-            wrap-mode: word_char;
+        pixels-above-lines: 5;
+        pixels-below-lines: 5;
+        show-line-numbers: true;
+        highlight-current-line: true;
+        left-margin: 8;
+        right-margin: 8;
+        top-margin: 8;
+        bottom-margin: 8;
 
-            pixels-above-lines: 5;
-            pixels-below-lines: 5;
-            show-line-numbers: true;
-            highlight-current-line: true;
-            left-margin: 8;
-            right-margin: 8;
-            top-margin: 8;
-            bottom-margin: 8;
+        buffer: GtkSource.Buffer log_buffer {};
+      }
+    }
 
-            buffer: GtkSource.Buffer log_buffer {};
-          }
-        }
+    ActionBar {
+      [start]
+      Button copy_button {
+        label: _("Copy");
 
-        ActionBar {
-          [start]
-          Button copy_button {
-            label: _("Copy");
+        clicked => $copy_logs_to_clipboard();
+      }
 
-            clicked => $copy_logs_to_clipboard();
-          }
+      [end]
+      Button report_issue_button {
+        label: _("Report Issue");
+        styles [ "suggested-action" ]
 
-          [end]
-          Button report_issue_button {
-            label: _("Report Issue");
-            styles [ "suggested-action" ]
-
-            clicked => $report_issue();
-          }
-        }
-      };
-    };
-  }
+        clicked => $report_issue();
+      }
+    }
+  };
 }
 
 SizeGroup {
