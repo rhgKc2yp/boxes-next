@@ -38,6 +38,7 @@ public class UI.SnapshotPage : UI.BasePropertiesPage {
         machine_snapshot = snapshot;
 
         update_title ();
+        banner.revealed = false;
     }
 
     private void update_title () {
