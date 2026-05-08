@@ -39,14 +39,15 @@ public class UI.MachineTroubleshootPage : UI.BasePropertiesPage {
         /* Translators: %s is the title of the virtual machine. e.g. "GNOME OS" */
         title = _("%s Logs").printf (machine_title);
 
-        try {
-            shown.connect (() => {
-                machine.fetch_logs ();
-                stack.visible_child_name = "logs-page";
-                action_bar.revealed = true;
-            });
+        shown.connect (page_shown);
+        log_group.bind_model (machine.logs, create_log_row);
+    }
 
-            log_group.bind_model (machine.logs, create_log_row);
+    private async void page_shown () {
+        try {
+            yield machine.fetch_logs ();
+            stack.visible_child_name = "logs-page";
+            action_bar.revealed = true;
         } catch (GLib.Error error) {
             toast_overlay.add_toast (new Adw.Toast (error.message));
         }

@@ -207,7 +207,7 @@ public class Virt.Machine: GLib.Object {
         GLib.Source.remove (timeout_id);
     }
 
-    public GLib.ListStore fetch_logs () throws GLib.Error {
+    public async GLib.ListStore fetch_logs () throws GLib.Error {
         logs.remove_all ();
 
         string path = Path.build_filename (Environment.get_user_cache_dir (),
@@ -215,7 +215,7 @@ public class Virt.Machine: GLib.Object {
                                            name + ".log");
         uint8[] raw;
         GLib.File file = GLib.File.new_for_path (path);
-        file.load_contents (null, out raw, null);
+        yield file.load_contents_async (null, out raw, null); // FIXME: cancellable
 
         string[] log_lines = ((string) raw).split ("\n", -1);
         foreach (string log_message in log_lines) {
