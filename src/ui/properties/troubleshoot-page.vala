@@ -24,16 +24,13 @@
 [GtkTemplate (ui = "/org/gnome/Boxes/properties/troubleshoot-page.ui")]
 public class UI.MachineTroubleshootPage : UI.BasePropertiesPage {
     [GtkChild]
-    private unowned GtkSource.View log_view;
+    private unowned Gtk.Stack stack;
     [GtkChild]
-    private unowned GtkSource.Buffer log_buffer;
+    private unowned Adw.PreferencesGroup log_group;
+    [GtkChild]
+    private unowned Gtk.ActionBar action_bar;
 
     private string machine_title = "";
-
-    construct {
-        GtkSource.init ();
-        log_buffer.style_scheme = GtkSource.StyleSchemeManager.get_default().get_scheme ("oblivion");
-    }
 
     public void set_machine (Virt.Machine machine) {
         this.machine = machine;
@@ -42,31 +39,44 @@ public class UI.MachineTroubleshootPage : UI.BasePropertiesPage {
         /* Translators: %s is the title of the virtual machine. e.g. "GNOME OS" */
         title = _("%s Logs").printf (machine_title);
 
-        string path = Path.build_filename (Environment.get_user_cache_dir (),
-                                             "libvirt", "qemu", "log",
-                                             machine.name + ".log");
         try {
-            uint8[] raw;
-            GLib.File file = GLib.File.new_for_path (path);
-            file.load_contents (null, out raw, null);
-            log_view.buffer.set_text ((string) raw, -1);
-        } catch (Error e) {
-            log_view.buffer.set_text (_("Could not read log file: %s").printf (e.message), -1);
+            shown.connect (() => {
+                machine.fetch_logs ();
+                stack.visible_child_name = "logs-page";
+                action_bar.revealed = true;
+            });
+
+            log_group.bind_model (machine.logs, create_log_row);
+        } catch (GLib.Error error) {
+            toast_overlay.add_toast (new Adw.Toast (error.message));
         }
     }
 
-    private string get_log_text_from_text_view () {
-        Gtk.TextIter start, end;
+    private Gtk.Widget create_log_row (GLib.Object item) {
+        var log = item as Gtk.StringObject;
 
-        log_view.buffer.get_start_iter (out start);
-        log_view.buffer.get_end_iter (out end);
-
-        return log_view.buffer.get_text (start, end, false);
+        return new Adw.ActionRow () {
+            title = log.string,
+        };
     }
+
+    private string? get_log_text () {
+        var text = new GLib.StringBuilder ();
+
+        GLib.ListStore logs = machine.logs;
+        for (uint i = 0; i < logs.get_n_items (); i++) {
+            var log = logs.get_item (i) as Gtk.StringObject;
+
+            text.prepend (log.string + "\n");
+        }
+
+        return text.str;
+    }
+
 
     [GtkCallback]
     private async void copy_logs_to_clipboard () {
-        log_view.get_clipboard ().set_text (get_log_text_from_text_view ());
+        get_clipboard ().set_text (get_log_text ());
 
         toast_overlay.add_toast (new Adw.Toast (_("Logs copied to clipboard")));
     }
@@ -74,15 +84,15 @@ public class UI.MachineTroubleshootPage : UI.BasePropertiesPage {
     private const string REPORT_EMAIL = "issues@gnomeboxes.org";
     [GtkCallback]
     private async void report_issue () {
-        string text = get_log_text_from_text_view ();
+        string text = get_log_text ();
 
-        log_view.get_clipboard ().set_text (text);
+        get_clipboard ().set_text (text);
         /* Translators: email body when the user is reporting a Boxes issue */
         string body = GLib.Uri.escape_string (
             _("The full log was copied to your clipboard, please paste it below.\n\nBriefly describe your issue in the email subject. Feel free to add more information in the message body."), null, true);
         string uri = "mailto:%s?body=%s".printf (REPORT_EMAIL, body);
 
-        var win = log_view.get_root () as Gtk.Window;
+        var win = get_root () as Gtk.Window;
         var launcher = new Gtk.UriLauncher (uri);
         try {
             yield launcher.launch (win, null);

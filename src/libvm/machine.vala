@@ -65,6 +65,8 @@ public class Virt.Machine: GLib.Object {
     /** The [[https://www.qemu.org/docs/master/interop/dbus-display.html|QEMU DBus Display]] display connection for this VM. */
     public GLib.DBusConnection display_connection { private set; get; }
 
+    public GLib.ListStore logs { get; private set; }
+
     public string name {
         get {
             return domain.get_name ();
@@ -92,6 +94,8 @@ public class Virt.Machine: GLib.Object {
         snapshots = new Virt.Snapshots (domain);
 
         info.refresh_domain_state ();
+
+        logs = new GLib.ListStore (typeof (Gtk.StringObject));
     }
 
     /**
@@ -201,6 +205,27 @@ public class Virt.Machine: GLib.Object {
         });
 
         GLib.Source.remove (timeout_id);
+    }
+
+    public GLib.ListStore fetch_logs () throws GLib.Error {
+        logs.remove_all ();
+
+        string path = Path.build_filename (Environment.get_user_cache_dir (),
+                                           "libvirt", "qemu", "log",
+                                           name + ".log");
+        uint8[] raw;
+        GLib.File file = GLib.File.new_for_path (path);
+        file.load_contents (null, out raw, null);
+
+        string[] log_lines = ((string) raw).split ("\n", -1);
+        foreach (string log_message in log_lines) {
+            if (log_message == "")
+                continue;
+
+            logs.insert (0, new Gtk.StringObject (log_message));
+        }
+
+        return logs;
     }
 
     private void on_domain_started_cb () {

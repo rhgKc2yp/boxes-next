@@ -1,5 +1,5 @@
 using Gtk 4.0;
-using GtkSource 5;
+using Adw 1;
 
 template $UIMachineTroubleshootPage: $UI.BasePropertiesPage {
   tag: "troubleshoot-page";
@@ -7,28 +7,30 @@ template $UIMachineTroubleshootPage: $UI.BasePropertiesPage {
   child: Box {
     orientation: vertical;
 
-    ScrolledWindow {
-      vexpand: true;
+    Stack stack {
+      StackPage {
+        child: Adw.StatusPage {
+          vexpand: true;
 
-      GtkSource.View log_view {
-        editable: false;
-        monospace: true;
-        wrap-mode: word_char;
+          title: _("Loading logs");
+          child: Adw.Spinner {
+            height-request: 48;
+            width-request: 48;
+          };
+        };
+      }
 
-        pixels-above-lines: 5;
-        pixels-below-lines: 5;
-        show-line-numbers: true;
-        highlight-current-line: true;
-        left-margin: 8;
-        right-margin: 8;
-        top-margin: 8;
-        bottom-margin: 8;
-
-        buffer: GtkSource.Buffer log_buffer {};
+      StackPage {
+        name: "logs-page";
+        child: Adw.PreferencesPage {
+          Adw.PreferencesGroup log_group {}
+        };
       }
     }
 
-    ActionBar {
+    ActionBar action_bar {
+      revealed: false;
+
       [start]
       Button copy_button {
         label: _("Copy");
