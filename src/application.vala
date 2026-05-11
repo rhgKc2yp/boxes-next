@@ -137,6 +137,14 @@ public class Boxes.Application : Adw.Application {
         about.artists = { "Jakub Steiner" };
         about.copyright = "© 2024 Red Hat, Inc";
 
+        about.add_credit_section (_("Created by"), {
+            "Alexander Larsson",
+            "Christophe Fergeau",
+            "Felipe Borges",
+            "Marc-André Lureau",
+            "Zeeshan Ali (Khattak)",
+        });
+
         about.present (this.active_window);
     }
 
