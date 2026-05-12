@@ -85,6 +85,8 @@ public class UI.MachineStoragePage : UI.BasePropertiesPage {
         GLib.SignalHandler.block (adjustment, adjustment_value_handler);
         try {
             max_storage_row.value = clamp_to_host_limits (machine_storage.get_capacity ());
+        } catch (GLib.Error error) {
+            warning ("Failed to get machine storage capacity: %s", error.message);
         } finally {
             GLib.SignalHandler.unblock (adjustment, adjustment_value_handler);
         }
