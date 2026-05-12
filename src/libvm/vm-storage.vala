@@ -23,10 +23,19 @@
 
 public class Virt.MachineStorage : GLib.Object {
     private GVir.StorageVol volume;
+
     public bool is_internal { get; private set; }
 
-    public string get_path () throws GLib.Error {
-        return volume.get_path ();
+    public GLib.File? file {
+        owned get {
+            try {
+                return GLib.File.new_for_path (volume.get_path ());
+            } catch (GLib.Error error) {
+                warning ("Failed to get storage file %s", error.message);
+            }
+
+            return null;
+        }
     }
 
     public double get_capacity () throws GLib.Error {
@@ -45,19 +54,28 @@ public class Virt.MachineStorage : GLib.Object {
     }
 
     public bool is_empty () {
-        string path = get_path ();
-        var file = GLib.File.new_for_path (path);
+        try {
+            var info = file.query_info ("unix::blocks", 0);
+            var blocks = info.get_attribute_uint64 ("unix::blocks");
 
-        var info = file.query_info ("unix::blocks", 0);
-        var blocks = info.get_attribute_uint64 ("unix::blocks");
+            return (blocks < 82696);
+        } catch (GLib.Error error) {
+            warning ("Failed to verify that volume is empty: %s", error.message);
+        }
 
-        return (blocks < 82696);
+        return true;
     }
 
     public int64 get_used_space () {
-        var file = GLib.File.new_for_path (get_path ());
-        var info = file.query_info(FileAttribute.STANDARD_SIZE, FileQueryInfoFlags.NONE);
+        try {
+            var info = file.query_info (FileAttribute.STANDARD_SIZE, FileQueryInfoFlags.NONE);
 
-        return info.get_size ();
+            return info.get_size ();
+        } catch (GLib.Error error) {
+            warning ("Failed to get the used space of volume: %s", error.message);
+        }
+
+        return 0;
+
     }
 }

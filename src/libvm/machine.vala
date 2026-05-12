@@ -186,7 +186,6 @@ public class Virt.Machine: GLib.Object {
     }
 
     public async void export (string destination_path) throws GLib.Error {
-        var source = GLib.File.new_for_path (storage.get_path ());
         var destination = GLib.File.new_for_path (destination_path);
 
         int64 current_bytes = 0;
@@ -197,9 +196,9 @@ public class Virt.Machine: GLib.Object {
             return GLib.Source.CONTINUE;
         });
 
-        yield source.copy_async (destination, GLib.FileCopyFlags.OVERWRITE,
-                                 GLib.Priority.DEFAULT, null,
-                                 (current, total) => {
+        yield storage.file.copy_async (destination, GLib.FileCopyFlags.OVERWRITE,
+                                       GLib.Priority.DEFAULT, null,
+                                       (current, total) => {
             current_bytes = current;
             total_bytes = total;
         });
