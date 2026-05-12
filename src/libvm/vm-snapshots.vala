@@ -151,7 +151,7 @@ public class Virt.Snapshot: GLib.Object {
     }
 
     public async void revert_to_snapshot () throws GLib.Error {
-        domain_snapshot.revert_to_async (0, null);
+        yield domain_snapshot.revert_to_async (0, null);
     }
 
     public async void destroy () {

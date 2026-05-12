@@ -50,9 +50,9 @@ public class UI.SnapshotPage : UI.BasePropertiesPage {
     }
 
     [GtkCallback]
-    private void revert_to_snapshot () {
+    private async void revert_to_snapshot () {
         try {
-            machine_snapshot.revert_to_snapshot ();
+            yield machine_snapshot.revert_to_snapshot ();
             revert_button.sensitive = false;
         } catch (GLib.Error error) {
             warning ("Failed to revert to snapshot %s", error.message);
