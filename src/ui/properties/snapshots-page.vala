@@ -51,7 +51,11 @@ public class UI.SnapshotsPage : Adw.Bin {
 
     [GtkCallback]
     private async void on_create_snapshot_button_clicked_cb () {
-        yield machine_snapshots.create_snapshot ();
+        try {
+            yield machine_snapshots.create_snapshot ();
+        } catch (GLib.Error error) {
+            toast_overlay.add_toast (new Adw.Toast (_("Failed to create snapshot: %s").printf (error.message)));
+        }
     }
 
     private async void on_snapshot_deleted_cb (UI.SnapshotRow row, Virt.Snapshot snapshot) {

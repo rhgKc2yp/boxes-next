@@ -62,7 +62,7 @@ public class Virt.Snapshots: GLib.Object {
         yield fetch_snapshots ();
     }
 
-    public async void create_snapshot (string? description = null) {
+    public async void create_snapshot (string? description = null) throws GLib.Error {
         var config = new GVirConfig.DomainSnapshot ();
 
         if (description != null)
@@ -111,12 +111,18 @@ public class Virt.Snapshot: GLib.Object {
 
     public string? description {
         owned get {
-            unowned string? raw = domain_snapshot.get_config (0).get_description ();
-            if (raw == null)
-                return null;
+            try {
+                unowned string? raw = domain_snapshot.get_config (0).get_description ();
+                if (raw == null)
+                    return null;
 
-            /* Libvirt XML is not guaranteed to be valid UTF-8 while GTK requires it. */
-            return raw.make_valid ();
+                /* Libvirt XML is not guaranteed to be valid UTF-8 while GTK requires it. */
+                return raw.make_valid ();
+            } catch (GLib.Error error) {
+                warning ("Failed to get snapshot description: %s", error.message);
+            }
+
+            return null;
         }
     }
 
@@ -154,8 +160,7 @@ public class Virt.Snapshot: GLib.Object {
         yield domain_snapshot.revert_to_async (0, null);
     }
 
-    public async void destroy () {
-        print ("Destroy snapshot!");
+    public async void destroy () throws GLib.Error {
         yield domain_snapshot.delete_async (GVir.DomainSnapshotDeleteFlags.CHILDREN, null); // FIXME: cancellable
 
         updated ();
