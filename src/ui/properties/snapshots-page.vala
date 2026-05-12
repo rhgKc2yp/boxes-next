@@ -74,7 +74,13 @@ public class UI.SnapshotsPage : Adw.Bin {
             if (undone)
                 return;
 
-            snapshot.destroy ();
+            snapshot.destroy.begin ((obj, result) => {
+                try {
+                    snapshot.destroy.end (result);
+                } catch (GLib.Error error) {
+                    toast_overlay.add_toast (new Adw.Toast (_("Failed to delete snapshot: %s").printf (error.message)));
+                }
+            });
         });
 
         toast_overlay.add_toast (toast);
