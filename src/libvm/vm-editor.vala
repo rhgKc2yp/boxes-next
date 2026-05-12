@@ -148,16 +148,10 @@ public class Virt.MachineEditor: GLib.Object {
     }
 
     private bool os_is_installed () {
-        try {
-            Virt.MachineStorage machine_storage =
-                Virt.Broker.get_default ().storage_manager.get_machine_storage (domain);
+        Virt.MachineStorage machine_storage =
+            Virt.Broker.get_default ().storage_manager.get_machine_storage (domain);
 
-            return !machine_storage.is_empty ();
-        } catch (GLib.Error error) {
-            warning ("Failed to detect OS install in machine disk: %s", error.message);
-        }
-
-        return false;
+        return !machine_storage.is_empty ();
     }
 
     /**
