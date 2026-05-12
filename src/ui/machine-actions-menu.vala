@@ -94,7 +94,12 @@ public class UI.MachineActionsMenu : Adw.Bin {
     }
 
     private void force_shutdown (string action_name, Variant? param) {
-        machine.force_shutdown ();
+        try {
+            machine.force_shutdown ();
+        } catch (GLib.Error error) {
+            warning ("Failed to force shutdown: %s", error.message);
+            // This will rarely fail, and there's nothing we can do about it.
+        }
     }
 
     private void open_properties (string action_name, Variant? param) {

@@ -154,15 +154,11 @@ public class Virt.Machine: GLib.Object {
     }
 
 
-    public void force_shutdown () {
+    public void force_shutdown () throws GLib.Error {
         debug ("Force shutdown '%s'", info.title);
-        stopped ();
 
-        try {
-            this.domain.stop (0);
-        } catch (GLib.Error error) {
-            warning ("Failed to shutdown '%s': %s", info.title, error.message );
-        }
+        this.domain.stop (0);
+        stopped ();
     }
 
     public async void delete () throws GLib.Error {
