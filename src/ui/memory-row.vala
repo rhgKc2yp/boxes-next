@@ -92,7 +92,7 @@ public class UI.RamRow : UI.MemoryRow {
         uint64 min_ram = 64 * Osinfo.MEBIBYTES;
         set_range (min_ram, max_ram);
 
-        title = _("RAM / Memory");
+        title = _("Memory");
     }
 }
 
