@@ -150,11 +150,12 @@ template $UIMachinePropertiesDialog: Adw.Dialog {
 
                   notify::selected => $on_boot_device_changed_cb();
                 }
-              }
 
-              Adw.PreferencesGroup {
-                title: _("CDROM");
                 Adw.ActionRow cdrom_row {
+                  title: _("Disc Image");
+
+                  styles [ "property" ]
+
                   [prefix]
                   Image {
                     icon-name: "drive-optical-symbolic";
@@ -164,7 +165,7 @@ template $UIMachinePropertiesDialog: Adw.Dialog {
                   Button eject_button {
                     icon-name: "media-eject-symbolic";
                     valign: center;
-                    tooltip-text: _("Eject CDROM Device");
+                    tooltip-text: _("Eject disc media");
 
                     clicked => $on_eject_cdrom_button_clicked_cb();
                   }

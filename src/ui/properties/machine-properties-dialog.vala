@@ -92,14 +92,14 @@ public class UI.MachinePropertiesDialog : Adw.Dialog {
         eject_button.visible = path != null;
 
         if (path == null) {
-            cdrom_row.set_title (_("No CD/DVD Image"));
+            cdrom_row.set_subtitle (_("Select a disc image…"));
             cdrom_row.set_tooltip_text ("");
 
             return;
         }
 
         GLib.File file = GLib.File.new_for_path (path);
-        cdrom_row.set_title (file.get_basename ());
+        cdrom_row.set_subtitle (file.get_basename ());
         cdrom_row.set_tooltip_text (path);
     }
 
