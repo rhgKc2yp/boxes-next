@@ -29,6 +29,8 @@
 public class UI.MachinePropertiesDialog : Adw.Dialog {
     private Virt.Machine machine;
 
+    private string vsock_ssh_command;
+
     [GtkChild]
     private unowned Adw.EntryRow name_row;
 
@@ -36,6 +38,8 @@ public class UI.MachinePropertiesDialog : Adw.Dialog {
     private unowned Adw.PreferencesGroup memory_group;
     [GtkChild]
     private unowned UI.RamRow ram_row;
+    [GtkChild]
+    private unowned Adw.ActionRow ssh_cmd_row;
     [GtkChild]
     private unowned Adw.ComboRow boot_devices_row;
     [GtkChild]
@@ -58,7 +62,6 @@ public class UI.MachinePropertiesDialog : Adw.Dialog {
                                     GLib.BindingFlags.BIDIRECTIONAL | GLib.BindingFlags.SYNC_CREATE);
         machine.info.bind_property ("ram-memory", ram_row, "value",
                                     GLib.BindingFlags.BIDIRECTIONAL | GLib.BindingFlags.SYNC_CREATE);
-
         setup ();
         configuration_page.changed.connect (setup);
     }
@@ -67,9 +70,10 @@ public class UI.MachinePropertiesDialog : Adw.Dialog {
         storage_page.set_machine (machine);
         setup_boot_devices_row ();
         setup_cdrom_device_row ();
+        setup_vsock_row ();
 
         if (machine.info.is_running)
-           memory_group.description = _("Changes to the settings below take effect after you restart your box.");
+            memory_group.description = _("Changes to the settings below take effect after you restart your box.");
 
         snapshots_page.set_machine (machine);
         troubleshoot_page.set_machine (machine);
@@ -133,5 +137,31 @@ public class UI.MachinePropertiesDialog : Adw.Dialog {
     private void on_eject_cdrom_button_clicked_cb () {
         machine.editor.eject_cdrom ();
         setup_cdrom_device_row ();
+    }
+
+    private void setup_vsock_row () {
+        try {
+            vsock_ssh_command = ssh_cmd_row.subtitle = "ssh vsock/%d".printf ((int)machine.info.get_vsock_device_address ());
+        } catch (GLib.Error error) {
+            ssh_cmd_row.visible = false;
+        }
+    }
+
+    [GtkCallback]
+    private async void launch_ssh_command_in_terminal () {
+        try {
+            var quoted_command = GLib.Shell.quote (vsock_ssh_command);
+            var script = "exec \"${SHELL:-/bin/sh}\" -c %s".printf (quoted_command);
+            var command_line = "flatpak-spawn --host xdg-terminal-exec /bin/sh -c %s".printf (GLib.Shell.quote (script));
+            var app_info = GLib.AppInfo.create_from_commandline (command_line, null, GLib.AppInfoCreateFlags.NONE);
+            app_info.launch (null, null);
+        } catch (GLib.Error error) {
+            warning ("Failed to launch terminal with SSH command: %s", error.message);
+        }
+    }
+
+    [GtkCallback]
+    private async void copy_ssh_login_command () {
+        get_clipboard ().set_text (vsock_ssh_command);
     }
 }

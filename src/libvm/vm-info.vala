@@ -268,4 +268,21 @@ public class Virt.MachineInfo: GLib.Object {
 
         return list;
     }
+
+    public uint64 get_vsock_device_address () throws GLib.Error {
+        GVirConfig.DomainVsock? vsock_device = null;
+        GVirConfig.Domain config = domain.get_config (GVir.DomainXMLFlags.NONE);
+
+        foreach (var device in config.get_devices ()) {
+            if (device is GVirConfig.DomainVsock) {
+                vsock_device = device as GVirConfig.DomainVsock;
+                break;
+            }
+        }
+
+        if (vsock_device == null)
+            return 0;
+
+        return vsock_device.get_cid_address();
+    }
 }

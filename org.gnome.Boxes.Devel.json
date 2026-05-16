@@ -13,6 +13,7 @@
         "--socket=fallback-x11",
         "--device=dri",
         "--device=kvm",
+        "--device=all",
         "--socket=wayland",
         "--socket=pulseaudio",
         "--socket=session-bus",
@@ -52,9 +53,9 @@
             ],
             "sources": [
                 {
-                    "type": "archive",
-                    "url": "https://download.libvirt.org/glib/libvirt-glib-5.0.0.tar.xz",
-                    "sha256": "9bfec346382416a3575d87299bc641b2a464aa519fd9b1287e318aa43a2f3b8b"
+                    "type": "git",
+                    "url": "https://gitlab.com/felipeborges/libvirt-glib.git",
+                    "branch": "vsock"
                 }
             ],
             "modules": [

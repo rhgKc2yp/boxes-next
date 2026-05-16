@@ -116,6 +116,7 @@ public class Virt.MachineCreator: GLib.Object {
         add_video_device ();
         add_audio_device ();
         add_network_device ();
+        domain.add_device (new GVirConfig.DomainVsock ());
 
         add_input_device (GVirConfig.DomainInputDeviceType.MOUSE);
         add_input_device (GVirConfig.DomainInputDeviceType.KEYBOARD);
