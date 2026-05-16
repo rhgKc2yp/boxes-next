@@ -41,8 +41,6 @@ public class UI.MachinePropertiesDialog : Adw.Dialog {
     [GtkChild]
     private unowned Adw.ActionRow ssh_cmd_row;
     [GtkChild]
-    private unowned Adw.ComboRow boot_devices_row;
-    [GtkChild]
     private unowned Adw.ActionRow cdrom_row;
     [GtkChild]
     private unowned Gtk.Button eject_button;
@@ -68,7 +66,6 @@ public class UI.MachinePropertiesDialog : Adw.Dialog {
 
     private void setup () {
         storage_page.set_machine (machine);
-        setup_boot_devices_row ();
         setup_cdrom_device_row ();
         setup_vsock_row ();
 
@@ -78,13 +75,6 @@ public class UI.MachinePropertiesDialog : Adw.Dialog {
         snapshots_page.set_machine (machine);
         troubleshoot_page.set_machine (machine);
         configuration_page.set_machine (machine);
-    }
-
-    private void setup_boot_devices_row () {
-        Gtk.Expression expression = new Gtk.PropertyExpression (typeof (Virt.BootOption), null, "title");
-        boot_devices_row.set_expression (expression);
-
-        boot_devices_row.set_model (machine.info.get_bootable_devices ());
     }
 
     private void setup_cdrom_device_row () {
@@ -101,14 +91,6 @@ public class UI.MachinePropertiesDialog : Adw.Dialog {
         GLib.File file = GLib.File.new_for_path (path);
         cdrom_row.set_subtitle (file.get_basename ());
         cdrom_row.set_tooltip_text (path);
-    }
-
-    [GtkCallback]
-    private void on_boot_device_changed_cb () {
-        var selected = (Virt.BootOption)boot_devices_row.get_selected_item ();
-
-        if (selected != null)
-            machine.editor.set_boot_device (selected.device);
     }
 
     [GtkCallback]

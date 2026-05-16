@@ -12,11 +12,10 @@ template $UIMachineConfigurationPage: Adw.NavigationPage {
       show-end-title-buttons: false;
       show-start-title-buttons: false;
 
-      /* Uncomment when adding "Configuration" page
       title-widget: Adw.ViewSwitcher {
         stack: stack;
         policy: wide;
-      };*/
+      };
 
       [end]
       Button save_button {
@@ -52,7 +51,6 @@ template $UIMachineConfigurationPage: Adw.NavigationPage {
       child: Adw.ViewStack stack {
         notify::visible-child-name => $update_info_label();
 
-        /* Stub "Configuration" page
         Adw.ViewStackPage {
           name: "configuration";
           title: _("_Configuration");
@@ -61,9 +59,18 @@ template $UIMachineConfigurationPage: Adw.NavigationPage {
 
           child: Adw.PreferencesPage {
             Adw.PreferencesGroup {
+              Adw.ComboRow boot_devices_row {
+                title: _("_Startup Device");
+                use-underline: true;
+
+                [prefix]
+                Image {
+                  icon-name: "view-list-symbolic";
+                }
+              }
             }
           };
-        }*/
+        }
 
         Adw.ViewStackPage {
           name: "xml";

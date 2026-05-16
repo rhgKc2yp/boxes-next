@@ -24,7 +24,10 @@
 [GtkTemplate (ui = "/org/gnome/Boxes/properties/configuration-page.ui")]
 public class UI.MachineConfigurationPage : Adw.NavigationPage {
     private Virt.MachineEditor machine_editor;
+    private Virt.MachineInfo machine_info;
 
+    [GtkChild]
+    private unowned Adw.ComboRow boot_devices_row;
     [GtkChild]
     private unowned Gtk.Label info_label;
     [GtkChild]
@@ -61,6 +64,7 @@ public class UI.MachineConfigurationPage : Adw.NavigationPage {
 
     public void set_machine (Virt.Machine machine) {
         this.machine_editor = machine.editor;
+        this.machine_info = machine.info;
         machine.info.bind_property ("title", this, "title", GLib.BindingFlags.SYNC_CREATE);
 
         setup_page ();
@@ -71,6 +75,19 @@ public class UI.MachineConfigurationPage : Adw.NavigationPage {
         xml_buffer.set_text (domain_xml, domain_xml.length);
 
         update_info_label ();
+
+        setup_boot_devices_row ();
+    }
+
+    private void setup_boot_devices_row () {
+        Gtk.Expression expression = new Gtk.PropertyExpression (typeof (Virt.BootOption), null, "title");
+        boot_devices_row.set_expression (expression);
+
+        boot_devices_row.set_model (machine_info.get_bootable_devices ());
+
+        boot_devices_row.notify["selected"].connect (() => {
+          save_button.sensitive = true;
+        });
     }
 
     [GtkCallback]
@@ -82,6 +99,10 @@ public class UI.MachineConfigurationPage : Adw.NavigationPage {
         } catch (GLib.Error error) {
             toast_overlay.add_toast (new Adw.Toast (_("Failed to save XML: %s").printf (error.message)));
         }
+
+        var selected = (Virt.BootOption)boot_devices_row.get_selected_item ();
+        if (selected != null)
+            machine_editor.set_boot_device (selected.device);
 
         update_save_button_sensitivity ();
         changed ();
