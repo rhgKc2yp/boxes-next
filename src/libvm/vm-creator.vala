@@ -116,7 +116,6 @@ public class Virt.MachineCreator: GLib.Object {
         add_video_device ();
         add_audio_device ();
         add_network_device ();
-        domain.add_device (new GVirConfig.DomainVsock ());
 
         add_input_device (GVirConfig.DomainInputDeviceType.MOUSE);
         add_input_device (GVirConfig.DomainInputDeviceType.KEYBOARD);
@@ -124,7 +123,18 @@ public class Virt.MachineCreator: GLib.Object {
 
         add_spice_agent_channel ();
 
+        add_os_specifics ();
+
         return domain;
+    }
+
+    private void add_os_specifics () {
+        if (os.family == "linux")
+            add_linux_specifics ();
+    }
+
+    private void add_linux_specifics () {
+        domain.add_device (new GVirConfig.DomainVsock ());
     }
 
     private void add_cpu () {
