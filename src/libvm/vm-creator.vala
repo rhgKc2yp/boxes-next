@@ -75,7 +75,7 @@ public class Virt.MachineCreator: GLib.Object {
         disk_size = (double)resources.storage;
     }
 
-    public async GVirConfig.Domain create_domain_config () throws Virt.VMCreationError {
+    public async GVirConfig.Domain create_domain_config (Virt.Resources host_resources) throws Virt.VMCreationError {
         dev_index = 0;
         uint64 memory_kib = (uint64) ram_memory / Osinfo.KIBIBYTES;
 
@@ -99,7 +99,7 @@ public class Virt.MachineCreator: GLib.Object {
 
         domain.set_virt_type (GVirConfig.DomainVirtType.KVM);
 
-        add_cpu ();
+        add_cpu (host_resources.cpus);
         add_domain_os (use_uefi);
 
         if (use_uefi) {
@@ -151,11 +151,11 @@ public class Virt.MachineCreator: GLib.Object {
         domain.add_device (new GVirConfig.DomainVsock ());
     }
 
-    private void add_cpu () {
+    private void add_cpu (uint64 n_cpus) {
         var cpu = new GVirConfig.DomainCpu ();
         cpu.set_mode (GVirConfig.DomainCpuMode.HOST_PASSTHROUGH);
 
-        domain.vcpu = 2; // FIXME: make this a function of host topology
+        domain.vcpu = n_cpus;
 
         domain.set_cpu (cpu);
     }

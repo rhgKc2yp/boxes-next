@@ -150,7 +150,8 @@ public class Virt.Broker: GLib.Object {
             throw new Virt.VMCreationError.FAILED_TO_CREATE_STORAGE_VOLUME (error.message);
         }
 
-        GVirConfig.Domain config = yield vm_creator.create_domain_config ();
+        Virt.Resources host_resources = get_host_resources ();
+        GVirConfig.Domain config = yield vm_creator.create_domain_config (host_resources);
 
         try {
             connection.create_domain (config);
@@ -185,6 +186,12 @@ public class Virt.Broker: GLib.Object {
             }
 
             resources.disk = storage_manager.get_available_storage_space ();
+
+            GVirConfig.Capabilities capabilities = connection.get_capabilities (); // FIXME: make async
+            GVirConfig.CapabilitiesCpu host_cpu = capabilities.get_host ().get_cpu ();
+            GVirConfig.CapabilitiesCpuTopology topology = host_cpu.get_topology ();
+
+            resources.cpus = topology.get_sockets () * topology.get_cores () * topology.get_threads ();
         } catch (GLib.Error error) {
             critical (error.message);
         }
@@ -205,4 +212,5 @@ public class Virt.Broker: GLib.Object {
 public class Virt.Resources {
     public uint64 memory;
     public uint64 disk;
+    public uint64 cpus;
 }
