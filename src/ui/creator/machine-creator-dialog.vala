@@ -170,15 +170,17 @@ public class UI.MachineCreatorDialog : Adw.Dialog {
         }
 
         /* Check for existing VMs with the same name. */
+        bool duplicate = false;
+        string title = name_row.text.chomp ();
+
         Virt.Broker.get_default ().foreach_machine ((machine) => {
-            string title = name_row.text.chomp ();
-            bool duplicate = machine.info.title == title;
-
-            create_button.sensitive = !duplicate;
-            name_error_label.visible = duplicate;
-
-            if (duplicate)
-                name_error_label.label = _("A box with this title already exists.");
+            if (machine.info.title == title)
+                duplicate = true;
         });
+
+        create_button.sensitive = !duplicate;
+        name_error_label.visible = duplicate;
+        if (duplicate)
+            name_error_label.label = _("A box with this title already exists.");
     }
 }
