@@ -1,0 +1,37 @@
+From f9a0632472994e87a6aaa08cb51b408760b471fc Mon Sep 17 00:00:00 2001
+From: Felipe Borges <felipeborges@gnome.org>
+Date: Wed, 20 May 2026 11:51:10 +0200
+Subject: [PATCH] virtpm: Look for swtpm binaries in the flatpak prefix
+
+---
+ src/util/virtpm.c | 11 +++++++++--
+ 1 file changed, 9 insertions(+), 2 deletions(-)
+
+diff --git a/src/util/virtpm.c b/src/util/virtpm.c
+index 4016ad8fc4..3e0d84ffc5 100644
+--- a/src/util/virtpm.c
++++ b/src/util/virtpm.c
+@@ -297,11 +297,18 @@ virTPMEmulatorInit(bool quiet)
+         if (findit) {
+             VIR_FREE(swtpmBinaries[i].path);
+ 
+-            path = virFindFileInPath(virTPMBinaryTypeToString(i));
++            /* Try /app/bin first (for Flatpak environments) */
++            path = g_strdup_printf("/app/bin/%s", virTPMBinaryTypeToString(i));
++            if (!virFileExists(path)) {
++                /* Fall back to searching in $PATH */
++                VIR_FREE(path);
++                path = virFindFileInPath(virTPMBinaryTypeToString(i));
++            }
++
+             if (!path) {
+                 if (!quiet)
+                     virReportSystemError(ENOENT,
+-                                         _("Unable to find '%1$s' binary in $PATH"),
++                                         _("Unable to find '%1$s' binary in /app/bin or $PATH"),
+                                          virTPMBinaryTypeToString(i));
+                 return -1;
+             }
+-- 
+2.52.0
+

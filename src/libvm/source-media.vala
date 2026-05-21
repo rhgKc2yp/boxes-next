@@ -86,7 +86,13 @@ public class Virt.SourceMedia: GLib.Object {
 
     public bool prefers_q35 {
         get {
-            return supports ("qemu-x36-q35") && supports_virtio_net;
+            return supports ("qemu-x86-q35");
+        }
+    }
+
+    public bool requires_secure_boot {
+        get {
+            return os.id == ("http://microsoft.com/win/11");
         }
     }
 

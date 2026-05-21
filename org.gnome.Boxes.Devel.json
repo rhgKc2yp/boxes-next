@@ -126,6 +126,14 @@
                         {
                             "type": "patch",
                             "path": "flatpak/libvirt-use-monitor-in-xdg-runtime-dir.patch"
+                        },
+                        {
+                            "type": "patch",
+                            "path": "flatpak/libvirt-add-flatpak-firmware-path.patch"
+                        },
+                        {
+                            "type": "patch",
+                            "path": "flatpak/libvirt-find-swtpm-in-app-bin.patch"
                         }
                     ],
                     "modules": [
@@ -140,6 +148,29 @@
                                     "type": "archive",
                                      "url": "https://github.com/json-c/json-c/archive/refs/tags/json-c-0.18-20240915.tar.gz",
                                      "sha256": "3112c1f25d39eca661fe3fc663431e130cc6e2f900c081738317fba49d29e298"
+                                }
+                            ]
+                        },
+                                                {
+                            "name": "libtpms",
+                            "sources": [
+                                {
+                                    "type": "archive",
+                                    "url": "https://github.com/stefanberger/libtpms/archive/refs/tags/v0.10.2.tar.gz",
+                                    "sha256": "edac03680f8a4a1c5c1d609a10e3f41e1a129e38ff5158f0c8deaedc719fb127"
+                                }
+                            ]
+                        },
+                        {
+                            "name": "swtpm",
+                            "config-opts": [
+                                "--disable-tests"
+                            ],
+                            "sources" : [
+                                {
+                                    "type": "archive",
+                                    "url": "https://github.com/stefanberger/swtpm/archive/refs/tags/v0.10.1.tar.gz",
+                                    "sha256": "f8da11cadfed27e26d26c5f58a7b8f2d14d684e691927348906b5891f525c684"
                                 }
                             ]
                         }
@@ -435,6 +466,22 @@
                             "branch" : "main"
                         }
                     ]
+                }
+            ]
+        },
+        {
+            "name": "edk2-ovmf",
+            "buildsystem": "simple",
+            "build-commands": [
+                "install -d /app/share/qemu/firmware",
+                "install -d /app/share/edk2/ovmf",
+                "install -m 644 *.fd *.qcow2 *.iso *.bin *.efi *.pcrlock *.igvm *.json /app/share/edk2/ovmf/ || true",
+                "for json in firmware/*.json; do sed 's|/usr/share|/app/share|g' \"$json\" > \"/app/share/qemu/firmware/$(basename $json)\"; done"
+            ],
+            "sources": [
+                {
+                    "type": "dir",
+                    "path": "flatpak/edk2"
                 }
             ]
         },

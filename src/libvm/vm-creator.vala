@@ -131,6 +131,20 @@ public class Virt.MachineCreator: GLib.Object {
     private void add_os_specifics () {
         if (os.family == "linux")
             add_linux_specifics ();
+
+        if (os.id == "http://microsoft.com/win/11")
+            add_tpm_device ();
+    }
+
+    private void add_tpm_device () {
+        try {
+            var object =
+                new GVirConfig.Object.from_xml (typeof (GVirConfig.DomainDevice), "tpm", "",
+                    "<tpm model='tpm-crb'><backend type='emulator' version='2.0'/></tpm>");
+            domain.add_device (object as GVirConfig.DomainDevice);
+        } catch (GLib.Error error) {
+            warning ("Failed to create TPM device: %s", error.message);
+        }
     }
 
     private void add_linux_specifics () {
@@ -141,6 +155,8 @@ public class Virt.MachineCreator: GLib.Object {
         var cpu = new GVirConfig.DomainCpu ();
         cpu.set_mode (GVirConfig.DomainCpuMode.HOST_PASSTHROUGH);
 
+        domain.vcpu = 2; // FIXME: make this a function of host topology
+
         domain.set_cpu (cpu);
     }
 
@@ -148,10 +164,16 @@ public class Virt.MachineCreator: GLib.Object {
         var domain_os = new GVirConfig.DomainOs ();
         domain_os.set_os_type (GVirConfig.DomainOsType.HVM);
 
+        if (source_media.prefers_q35)
+            domain_os.set_machine ("q35");
+
         if (uefi) {
             domain_os.set_firmware (GVirConfig.DomainOsFirmware.EFI);
-            domain_os.enable_firmware_feature ("secure-boot", false);
         }
+
+        /* Currently this only applies to Windows 11 */
+        domain_os.enable_firmware_feature ("secure-boot", source_media.requires_secure_boot);
+        domain_os.enable_firmware_feature ("enrolled-keys", source_media.requires_secure_boot);
 
         var boot_devices = new GLib.List<GVirConfig.DomainOsBootDevice> ();
         boot_devices.append (GVirConfig.DomainOsBootDevice.CDROM);

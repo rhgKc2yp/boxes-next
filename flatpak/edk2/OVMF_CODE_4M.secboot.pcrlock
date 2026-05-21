@@ -1,0 +1,58 @@
+{
+    "records": [
+        {
+            "pcr": 0,
+            "digests": [
+                {
+                    "hashAlg": "sha256",
+                    "digest": "8fe41055e2ccc9b328d36ec82a0d440ef48f7508bf9366ddd3995c33775a26fb"
+                },
+                {
+                    "hashAlg": "sha384",
+                    "digest": "1d66e20e3205c668b2555f64c92f84876312255537a6d216ee2a0f5bd8778b2ceeff157a6579d5b0c0919ea1ba9e5448"
+                }
+            ],
+            "content_type": "pcclient_std",
+            "content": {
+                "event_type": "EV_S_CRTM_VERSION",
+                "event_data": "650064006b0032002d00320030003200360030003200310033002d0034002e0066006300340034000000"
+            }
+        },
+        {
+            "pcr": 0,
+            "digests": [
+                {
+                    "hashAlg": "sha256",
+                    "digest": "3353f2c807ada52dcb1ed0131bd394c3a178fb3928ef9ff6919e71f1690141ca"
+                },
+                {
+                    "hashAlg": "sha384",
+                    "digest": "3f763538fca32895766aa504f6dc8961b68cd3addc2e7c12acb31b6021ea29abd922fcc78bc58ad2f94c51cd9754405c"
+                }
+            ],
+            "content_type": "pcclient_std",
+            "content": {
+                "event_type": "EV_EFI_PLATFORM_FIRMWARE_BLOB",
+                "event_data": "000082000000000000000d0000000000"
+            }
+        },
+        {
+            "pcr": 0,
+            "digests": [
+                {
+                    "hashAlg": "sha256",
+                    "digest": "3e491b686b4f73b0c0ae02dc75049192d43417826e59584f8f62ed539d14109e"
+                },
+                {
+                    "hashAlg": "sha384",
+                    "digest": "d0fd4bcf9ce712171ce06aaf5c18e61cd8899b4b2cd28568565d4c74bd11d3afd01ca05e9a9f5f2c23f4f061b401d93d"
+                }
+            ],
+            "content_type": "pcclient_std",
+            "content": {
+                "event_type": "EV_EFI_PLATFORM_FIRMWARE_BLOB",
+                "event_data": "00009000000000000000e80000000000"
+            }
+        }
+    ]
+}

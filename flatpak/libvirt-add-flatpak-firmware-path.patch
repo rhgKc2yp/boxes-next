@@ -1,0 +1,32 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Felipe Borges <felipeborges@gnome.org>
+Date: Wed, 20 May 2026 00:00:00 +0000
+Subject: [PATCH] qemu: Add /app/share/qemu/firmware to firmware search paths
+
+In Flatpak environments, firmware descriptors and files are installed
+under /app prefix instead of /usr. Add /app/share/qemu/firmware to the
+list of directories searched for QEMU firmware descriptors.
+---
+ src/qemu/qemu_interop_config.c | 4 ++++
+ 1 file changed, 4 insertions(+)
+
+--- a/src/qemu/qemu_interop_config.c
++++ b/src/qemu/qemu_interop_config.c
+@@ -87,6 +87,7 @@ qemuInteropFetchConfigs(const char *name,
+     g_autoptr(GHashTable) files = virHashNew(g_free);
+     g_autofree char *homeConfig = NULL;
+     g_autofree char *xdgConfig = NULL;
++    g_autofree char *flatpakLocation = virFileBuildPath("/app/share/qemu", name, NULL);
+     g_autofree char *dataLocation = virFileBuildPath(QEMU_DATADIR, name, NULL);
+     g_autofree char *confLocation = virFileBuildPath(QEMU_CONFDIR, name, NULL);
+     g_autoptr(virHashKeyValuePair) pairs = NULL;
+@@ -113,6 +114,9 @@ qemuInteropFetchConfigs(const char *name,
+         homeConfig = g_strdup_printf("%s/qemu/%s", xdgConfig, name);
+     }
+
++    if (qemuBuildFileList(files, flatpakLocation) < 0)
++        return -1;
++
+     if (qemuBuildFileList(files, dataLocation) < 0)
+         return -1;
+
