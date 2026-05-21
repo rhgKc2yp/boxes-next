@@ -168,11 +168,12 @@ public class Virt.MachineCreator: GLib.Object {
 
         if (uefi) {
             domain_os.set_firmware (GVirConfig.DomainOsFirmware.EFI);
+
+            /* Currently this only applies to Windows 11 */
+            domain_os.enable_firmware_feature ("secure-boot", source_media.requires_secure_boot);
+            domain_os.enable_firmware_feature ("enrolled-keys", source_media.requires_secure_boot);
         }
 
-        /* Currently this only applies to Windows 11 */
-        domain_os.enable_firmware_feature ("secure-boot", source_media.requires_secure_boot);
-        domain_os.enable_firmware_feature ("enrolled-keys", source_media.requires_secure_boot);
 
         var boot_devices = new GLib.List<GVirConfig.DomainOsBootDevice> ();
         boot_devices.append (GVirConfig.DomainOsBootDevice.CDROM);
