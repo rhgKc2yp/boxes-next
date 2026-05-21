@@ -56,10 +56,12 @@ public class UI.MachinePropertiesDialog : Adw.Dialog {
     public MachinePropertiesDialog (Virt.Machine machine) {
         this.machine = machine;
 
-        machine.info.bind_property ("title", name_row, "text",
-                                    GLib.BindingFlags.BIDIRECTIONAL | GLib.BindingFlags.SYNC_CREATE);
-        machine.info.bind_property ("ram-memory", ram_row, "value",
-                                    GLib.BindingFlags.BIDIRECTIONAL | GLib.BindingFlags.SYNC_CREATE);
+        name_row.text = machine.info.title;
+        name_row.bind_property ("text", machine.info, "title", GLib.BindingFlags.DEFAULT);
+
+        ram_row.value = machine.info.ram_memory;
+        ram_row.bind_property ("value", machine.info, "ram-memory", GLib.BindingFlags.DEFAULT);
+
         setup ();
         configuration_page.changed.connect (setup);
     }
