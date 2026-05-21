@@ -36,6 +36,7 @@
 public class Virt.MachineInfo: GLib.Object {
     private GVir.Domain domain;
     private unowned Virt.MachineEditor? _editor;
+    private unowned Virt.MachineMetadata? _metadata;
 
     public MachineInfo (GVir.Domain domain) {
         this.domain = domain;
@@ -48,6 +49,10 @@ public class Virt.MachineInfo: GLib.Object {
 
     internal void bind_editor (Virt.MachineEditor editor) {
         _editor = editor;
+    }
+
+    internal void bind_metadata (Virt.MachineMetadata metadata) {
+        _metadata = metadata;
     }
 
     public string title {
@@ -65,7 +70,10 @@ public class Virt.MachineInfo: GLib.Object {
 
     public string logo {
         owned get {
-            string? path = get_os_logo ();
+            if (_metadata == null)
+                return "";
+
+            string? path = _metadata.get_os_logo ();
             if (path != null) {
                 return path;
             }
@@ -75,7 +83,10 @@ public class Virt.MachineInfo: GLib.Object {
 
     public bool is_installing {
         get {
-            return get_metadata_property ("installation-state") == "installing";
+            if (_metadata == null)
+                return false;
+
+            return _metadata.get_metadata_property ("os-state") == "installing";
         }
     }
 
@@ -224,26 +235,17 @@ public class Virt.MachineInfo: GLib.Object {
     }
 
     public string? get_metadata_property (string property) {
-        try {
-            GVirConfig.Domain config = domain.get_config (GVir.DomainXMLFlags.INACTIVE);
-            return Virt.MachineMetadata.get_metadata_property (config, property);
-        } catch (GLib.Error error) {
-            warning ("Failed to get metadata for property '%s': %s", property, error.message);
-        }
+        if (_metadata == null)
+            return null;
 
-        return null;
+        return _metadata.get_metadata_property (property);
     }
 
     public string? get_os_logo () {
-        try {
-            GVirConfig.Domain config = domain.get_config (GVir.DomainXMLFlags.INACTIVE);
+        if (_metadata == null)
+            return null;
 
-            return Virt.MachineMetadata.get_os_logo (config);
-        } catch (GLib.Error error) {
-            warning ("Failed to get operating system logo: %s", error.message);
-        }
-
-        return null;
+        return _metadata.get_os_logo ();
     }
 
     public GLib.ListStore get_bootable_devices () {

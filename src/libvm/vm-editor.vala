@@ -31,10 +31,15 @@
 public class Virt.MachineEditor: GLib.Object {
     private GVir.Domain domain;
     private Virt.MachineInfo machine_info;
+    private unowned Virt.MachineMetadata? _metadata;
 
     public MachineEditor (GVir.Domain domain, Virt.MachineInfo machine_info) {
         this.domain = domain;
         this.machine_info = machine_info;
+    }
+
+    internal void bind_metadata (Virt.MachineMetadata metadata) {
+        _metadata = metadata;
     }
 
     public string? get_xml () {
@@ -159,37 +164,27 @@ public class Virt.MachineEditor: GLib.Object {
      * disk. Also updates the machine metadata and ejects the cdrom (installation media).
      */
     public void finish_installation () {
-        if (machine_info.get_metadata_property ("os-state") == "installed") {
+        if (_metadata == null)
+            return;
+
+        if (_metadata.get_metadata_property ("os-state") == "installed") {
             /* Machine is marked as "installed". Nothing to do. */
             return;
         }
 
         /* Empty metadata means the VM was created with the Boxes SPICE version.
          * Let's recreate the metadata. */
-        string? property = machine_info.get_metadata_property ("os-state");
+        string? property = _metadata.get_metadata_property ("os-state");
         if (property == null) {
-            try {
-                GVirConfig.Domain config = domain.get_config (GVir.DomainXMLFlags.INACTIVE);
-                Virt.MachineMetadata.add_metadata (config, {
-                    "os-state", "installed",
-                 });
-                 domain.set_config (config);
-            } catch (GLib.Error error) {
-                warning ("Failed to update metadata: %s", error.message);
-            }
+            _metadata.set_metadata_property ("os-state", "installed");
         }
 
         if (os_is_installed ()) {
             eject_cdrom ();
 
-            try {
-                GVirConfig.Domain config = domain.get_config (GVir.DomainXMLFlags.INACTIVE);
-
-                var metadata = Virt.MachineMetadata.get_metadata (config);
-                Virt.MachineMetadata.set_metadata (config, metadata.replace ("installing", "installed"));
-                domain.set_config (config);
-            } catch (GLib.Error error) {
-                warning ("Failed to set VM metadata: %s", error.message);
+            string? os_state = _metadata.get_metadata_property ("os-state");
+            if (os_state == "installing") {
+                _metadata.set_metadata_property ("os-state", "installed");
             }
 
             machine_info.notify_property ("is-installing");

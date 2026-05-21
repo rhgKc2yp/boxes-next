@@ -31,12 +31,87 @@ public class Virt.MachineMetadata: GLib.Object {
     public const string BOXES_XMLNS = "https://gnomeboxes.org/xmlns";
     private const string GENERIC_OS_LOGO = "generic-os-logo";
 
-    public static string? get_metadata (GVirConfig.Domain config, string xmlns = BOXES_XMLNS) {
-        return config.get_custom_xml (xmlns);
+    private GVir.Domain domain;
+    private HashTable<string, string> properties;
+
+    public MachineMetadata (GVir.Domain domain) {
+        this.domain = domain;
+        properties = new HashTable<string, string> (str_hash, str_equal);
+        parse_metadata ();
     }
 
-    public static string? get_os_logo (GVirConfig.Domain config) {
-        string? id = get_metadata_property (config, "osinfo-id");
+    public static void set_initial_metadata (GVirConfig.Domain config, string[] metadata) {
+        var xml = new StringBuilder ("<boxes>");
+        for (int i = 0; i < metadata.length; i += 2) {
+            xml.append (Markup.printf_escaped ("<%s>%s</%s>", metadata[i], metadata[i+1], metadata[i]));
+        }
+        xml.append ("</boxes>");
+
+        try {
+            config.set_custom_xml (xml.str, "gnome", BOXES_XMLNS);
+        } catch (GLib.Error error) {
+            warning ("Failed to store Boxes metadata: %s", error.message);
+        }
+    }
+
+    private void parse_metadata () {
+        try {
+            var config = domain.get_config (GVir.DomainXMLFlags.INACTIVE);
+            string? xml = config.get_custom_xml (BOXES_XMLNS);
+            if (xml == null)
+                return;
+
+            var regex = new Regex ("<([^>]+)>([^<]*)</\\1>");
+            MatchInfo match;
+            regex.match (xml, 0, out match);
+            while (match.matches ()) {
+                properties.set (match.fetch (1), match.fetch (2));
+                match.next ();
+            }
+        } catch (RegexError e) {
+            warning ("Failed to parse metadata: %s", e.message);
+        } catch (GLib.Error error) {
+            warning ("Failed to get domain config: %s", error.message);
+        }
+    }
+
+    public string? get_metadata_property (string key) {
+        return properties.get (key);
+    }
+
+    public void set_metadata_property (string key, string value) {
+        properties.set (key, value);
+        save ();
+    }
+
+    public void add (string[] metadata) {
+        for (int i = 0; i < metadata.length; i += 2) {
+            properties.set (metadata[i], metadata[i+1]);
+        }
+        save ();
+    }
+
+    public string to_string () {
+        var xml = new StringBuilder ("<boxes>");
+        properties.foreach ((key, value) => {
+            xml.append (Markup.printf_escaped ("<%s>%s</%s>", key, value, key));
+        });
+        xml.append ("</boxes>");
+        return xml.str;
+    }
+
+    public void save () {
+        try {
+            var config = domain.get_config (GVir.DomainXMLFlags.INACTIVE);
+            config.set_custom_xml (to_string (), "gnome", BOXES_XMLNS);
+            domain.set_config (config);
+        } catch (GLib.Error error) {
+            warning ("Failed to store Boxes metadata: %s", error.message);
+        }
+    }
+
+    public string? get_os_logo () {
+        string? id = get_metadata_property ("osinfo-id");
         string distro = GENERIC_OS_LOGO;
 
         if (id == null || id == "")
@@ -59,48 +134,5 @@ public class Virt.MachineMetadata: GLib.Object {
         }
 
         return logo_path;
-    }
-
-    public static void set_metadata (GVirConfig.Domain config, string metadata) {
-        try {
-            config.set_custom_xml (metadata, "gnome", BOXES_XMLNS);
-        } catch (GLib.Error error) {
-            warning ("Failed to store Boxes metadata: %s", error.message);
-        }
-    }
-
-    public static void add_metadata (GVirConfig.Domain config, string[] metadata) {
-        var xml = new StringBuilder ();
-        for (int i = 0; i < metadata.length; i += 2) {
-            xml.append (GLib.Markup.printf_escaped ("<%s>%s</%s>", metadata[i], metadata[i+1], metadata[i]));
-        }
-
-        string inner_xml = xml.str;
-        string? full = get_metadata (config);
-        if (full == null || full == "") {
-            set_metadata (config, "<boxes>" + inner_xml + "</boxes>");
-            return;
-        }
-
-        set_metadata (config, full.replace ("</boxes>", inner_xml + "</boxes>"));
-    }
-
-    public static string? get_metadata_property (GVirConfig.Domain config, string key) {
-        string? metadata = get_metadata (config);
-        if (metadata == null)
-            return null;
-
-        Xml.Doc* doc = Xml.Parser.parse_memory (metadata, metadata.length);
-        Xml.Node *root = doc->get_root_element ();
-
-        for (Xml.Node* child = root->children; child != null; child = child->next) {
-            string name = (string) child->name;
-
-            if (name == key) {
-                return child->get_content ();
-            }
-        }
-
-        return null;
     }
 }

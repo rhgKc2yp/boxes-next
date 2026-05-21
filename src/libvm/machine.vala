@@ -58,6 +58,8 @@ public class Virt.Machine: GLib.Object {
     /** Persists changes to the inactive {@link GVirConfig.Domain}. */
     public Virt.MachineEditor editor;
 
+    public Virt.MachineMetadata metadata;
+
     public Virt.MachineStorage? storage;
 
     public Virt.Snapshots snapshots;
@@ -88,6 +90,10 @@ public class Virt.Machine: GLib.Object {
         info = new Virt.MachineInfo (domain);
         editor = new Virt.MachineEditor (domain, info);
         info.bind_editor (editor);
+
+        metadata = new Virt.MachineMetadata (domain);
+        info.bind_metadata (metadata);
+        editor.bind_metadata (metadata);
 
         storage = Virt.Broker.get_default ().storage_manager.get_machine_storage (domain);
 

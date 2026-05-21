@@ -86,9 +86,8 @@ public class Virt.MachineCreator: GLib.Object {
             title = title,
         };
 
-        /* Metadata */
         bool is_installer_media = source_media.is_installer_media;
-        Virt.MachineMetadata.add_metadata (domain, {
+        Virt.MachineMetadata.set_initial_metadata (domain, {
             "os-state", is_installer_media ? "installing" : "installed",
             "install-source", is_installer_media ? "installer-media" : "disk-image",
             "version", Markup.escape_text (Config.VERSION),
