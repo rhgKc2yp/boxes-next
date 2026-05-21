@@ -31,7 +31,7 @@ public class Virt.MachineMetadata: GLib.Object {
     private weak Virt.Machine machine;
 
     public const string BOXES_XMLNS = "https://gnomeboxes.org/xmlns";
-    private const string GENERIC_OS_LOGO = "generic-os-logo";
+    public const string GENERIC_OS_LOGO = "generic";
 
     private HashTable<string, string> properties;
 
@@ -129,12 +129,12 @@ public class Virt.MachineMetadata: GLib.Object {
                 logo_file = GENERIC_OS_LOGO;
         }
 
-        return "/org/gnome/Boxes/%s.svg".printf (logo_file);
+        return "/org/gnome/Boxes/%s.png".printf (logo_file);
     }
 
     public static bool logo_file_exists (string? filename) {
         try {
-            string path = "/org/gnome/Boxes/%s.svg".printf (filename);
+            string path = "/org/gnome/Boxes/%s.png".printf (filename);
             GLib.resources_lookup_data (path, GLib.ResourceLookupFlags.NONE);
 
             return true;
