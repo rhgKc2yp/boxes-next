@@ -22,12 +22,12 @@
  */
 
 public class Virt.Snapshots: GLib.Object {
-    private GVir.Domain domain;
+    private weak Virt.Machine machine;
 
     public GLib.ListStore model;
 
-    public Snapshots (GVir.Domain domain) {
-        this.domain = domain;
+    public Snapshots (Virt.Machine machine) {
+        this.machine = machine;
 
         model = new GLib.ListStore (typeof (Virt.Snapshot));
     }
@@ -37,9 +37,9 @@ public class Virt.Snapshots: GLib.Object {
         GLib.List<GVir.DomainSnapshot>? snapshots_list = null;
 
         try {
-            yield domain.fetch_snapshots_async (GVir.DomainSnapshotListFlags.ALL,
-                                                null); // FIXME: cancellable
-            snapshots_list = domain.get_snapshots ();
+            yield machine.domain.fetch_snapshots_async (GVir.DomainSnapshotListFlags.ALL,
+                                                        null); // FIXME: cancellable
+            snapshots_list = machine.domain.get_snapshots ();
         } catch (GLib.Error error) {
             warning ("Failed to fetch VM snapshots: %s", error.message);
 
@@ -72,7 +72,7 @@ public class Virt.Snapshots: GLib.Object {
         config.set_name (@"$now");
 
         GVir.DomainSnapshot domain_snapshot =
-            yield domain.create_snapshot_async (config, 0, null); // FIXME: cancellable
+            yield machine.domain.create_snapshot_async (config, 0, null); // FIXME: cancellable
 
         add_snapshot (domain_snapshot);
     }

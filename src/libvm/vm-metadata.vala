@@ -28,14 +28,16 @@
  *
  */
 public class Virt.MachineMetadata: GLib.Object {
+    private weak Virt.Machine machine;
+
     public const string BOXES_XMLNS = "https://gnomeboxes.org/xmlns";
     private const string GENERIC_OS_LOGO = "generic-os-logo";
 
-    private GVir.Domain domain;
     private HashTable<string, string> properties;
 
-    public MachineMetadata (GVir.Domain domain) {
-        this.domain = domain;
+    public MachineMetadata (Virt.Machine machine) {
+        this.machine = machine;
+
         properties = new HashTable<string, string> (str_hash, str_equal);
         parse_metadata ();
     }
@@ -56,7 +58,7 @@ public class Virt.MachineMetadata: GLib.Object {
 
     private void parse_metadata () {
         try {
-            var config = domain.get_config (GVir.DomainXMLFlags.INACTIVE);
+            var config = machine.domain.get_config (GVir.DomainXMLFlags.INACTIVE);
             string? xml = config.get_custom_xml (BOXES_XMLNS);
             if (xml == null)
                 return;
@@ -102,9 +104,9 @@ public class Virt.MachineMetadata: GLib.Object {
 
     public void save () {
         try {
-            var config = domain.get_config (GVir.DomainXMLFlags.INACTIVE);
+            var config = machine.domain.get_config (GVir.DomainXMLFlags.INACTIVE);
             config.set_custom_xml (to_string (), "gnome", BOXES_XMLNS);
-            domain.set_config (config);
+            machine.domain.set_config (config);
         } catch (GLib.Error error) {
             warning ("Failed to store Boxes metadata: %s", error.message);
         }

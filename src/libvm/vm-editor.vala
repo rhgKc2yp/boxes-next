@@ -29,22 +29,15 @@
  * @see GVirConfig.Domain
  */
 public class Virt.MachineEditor: GLib.Object {
-    private GVir.Domain domain;
-    private Virt.MachineInfo machine_info;
-    private unowned Virt.MachineMetadata? _metadata;
+    private weak Virt.Machine machine;
 
-    public MachineEditor (GVir.Domain domain, Virt.MachineInfo machine_info) {
-        this.domain = domain;
-        this.machine_info = machine_info;
-    }
-
-    internal void bind_metadata (Virt.MachineMetadata metadata) {
-        _metadata = metadata;
+    public MachineEditor (Virt.Machine machine) {
+        this.machine = machine;
     }
 
     public string? get_xml () {
         try {
-            GVirConfig.Domain config = domain.get_config (GVir.DomainXMLFlags.INACTIVE);
+            GVirConfig.Domain config = machine.domain.get_config (GVir.DomainXMLFlags.INACTIVE);
 
             return config.to_xml ();
         } catch (GLib.Error error) {
@@ -57,15 +50,15 @@ public class Virt.MachineEditor: GLib.Object {
     public void set_xml (string xml) throws GLib.Error {
         var new_config = new GVirConfig.Domain.from_xml (xml);
 
-        domain.set_config (new_config);
+        machine.domain.set_config (new_config);
     }
 
     public void update_machine_title (string title) {
         try {
-            GVirConfig.Domain config = domain.get_config (GVir.DomainXMLFlags.INACTIVE);
+            GVirConfig.Domain config = machine.domain.get_config (GVir.DomainXMLFlags.INACTIVE);
             config.set_title (title);
-            domain.set_config (config);
-            machine_info.notify_property ("title");
+            machine.domain.set_config (config);
+            machine.info.notify_property ("title");
         } catch (GLib.Error error) {
             critical ("Failed to update machine title: %s", error.message);
         }
@@ -73,14 +66,14 @@ public class Virt.MachineEditor: GLib.Object {
 
     public void set_ram (double value) {
         try {
-            GVirConfig.Domain config = domain.get_config (GVir.DomainXMLFlags.INACTIVE);
+            GVirConfig.Domain config = machine.domain.get_config (GVir.DomainXMLFlags.INACTIVE);
             config.memory = (uint64)value / Osinfo.KIBIBYTES;
 
             if (config.get_class ().find_property ("current-memory") != null)
                 config.set ("current-memory", config.memory);
 
-            domain.set_config (config);
-            machine_info.notify_property ("ram-memory");
+            machine.domain.set_config (config);
+            machine.info.notify_property ("ram-memory");
         } catch (GLib.Error error) {
             critical (error.message);
         }
@@ -88,7 +81,7 @@ public class Virt.MachineEditor: GLib.Object {
 
     public void add_cdrom_device (string path) {
         try {
-            GVirConfig.Domain config = domain.get_config (GVir.DomainXMLFlags.INACTIVE);
+            GVirConfig.Domain config = machine.domain.get_config (GVir.DomainXMLFlags.INACTIVE);
             GLib.List<GVirConfig.DomainDevice> devices = config.get_devices ();
             foreach (GVirConfig.DomainDevice device in devices) {
                 if (device is GVirConfig.DomainDisk) {
@@ -103,7 +96,7 @@ public class Virt.MachineEditor: GLib.Object {
             }
 
             config.set_devices (devices);
-            domain.set_config (config);
+            machine.domain.set_config (config);
         } catch (GLib.Error error) {
             warning ("Failed to add cdrom device: %s", error.message);
         }
@@ -121,9 +114,9 @@ public class Virt.MachineEditor: GLib.Object {
         disk.set_startup_policy (GVirConfig.DomainDiskStartupPolicy.MANDATORY);
 
         try {
-            GVirConfig.Domain config = domain.get_config (GVir.DomainXMLFlags.INACTIVE);
+            GVirConfig.Domain config = machine.domain.get_config (GVir.DomainXMLFlags.INACTIVE);
             config.add_device (disk);
-            domain.set_config (config);
+            machine.domain.set_config (config);
         } catch (GLib.Error error) {
             warning ("Failed to create cdrom device: %s", error.message);
         }
@@ -131,7 +124,7 @@ public class Virt.MachineEditor: GLib.Object {
 
     public void eject_cdrom () {
         try {
-            GVirConfig.Domain config = domain.get_config (GVir.DomainXMLFlags.INACTIVE);
+            GVirConfig.Domain config = machine.domain.get_config (GVir.DomainXMLFlags.INACTIVE);
             GLib.List<GVirConfig.DomainDevice> devices = config.get_devices ();
 
             foreach (var device in devices) {
@@ -146,7 +139,7 @@ public class Virt.MachineEditor: GLib.Object {
             }
 
             config.set_devices (devices);
-            domain.set_config (config);
+            machine.domain.set_config (config);
         } catch (GLib.Error error) {
             warning ("Failed to eject cdrom device: %s", error.message);
         }
@@ -154,7 +147,7 @@ public class Virt.MachineEditor: GLib.Object {
 
     private bool os_is_installed () {
         Virt.MachineStorage machine_storage =
-            Virt.Broker.get_default ().storage_manager.get_machine_storage (domain);
+            Virt.Broker.get_default ().storage_manager.get_machine_storage (machine.domain);
 
         return !machine_storage.is_empty ();
     }
@@ -164,31 +157,31 @@ public class Virt.MachineEditor: GLib.Object {
      * disk. Also updates the machine metadata and ejects the cdrom (installation media).
      */
     public void finish_installation () {
-        if (_metadata == null)
+        if (machine.metadata == null)
             return;
 
-        if (_metadata.get_metadata_property ("os-state") == "installed") {
+        if (machine.metadata.get_metadata_property ("os-state") == "installed") {
             /* Machine is marked as "installed". Nothing to do. */
             return;
         }
 
         /* Empty metadata means the VM was created with the Boxes SPICE version.
          * Let's recreate the metadata. */
-        string? property = _metadata.get_metadata_property ("os-state");
+        string? property = machine.metadata.get_metadata_property ("os-state");
         if (property == null) {
-            _metadata.set_metadata_property ("os-state", "installed");
+            machine.metadata.set_metadata_property ("os-state", "installed");
         }
 
         if (os_is_installed ()) {
             eject_cdrom ();
 
-            string? os_state = _metadata.get_metadata_property ("os-state");
+            string? os_state = machine.metadata.get_metadata_property ("os-state");
             if (os_state == "installing") {
-                _metadata.set_metadata_property ("os-state", "installed");
+                machine.metadata.set_metadata_property ("os-state", "installed");
             }
 
-            machine_info.notify_property ("is-installing");
-            machine_info.notify_property ("logo");
+            machine.info.notify_property ("is-installing");
+            machine.info.notify_property ("logo");
         }
     }
 
@@ -196,7 +189,7 @@ public class Virt.MachineEditor: GLib.Object {
         GVirConfig.DomainOs? os;
         try {
             /* Let's copy all the DomainOs properties. */
-            GVirConfig.Domain config = domain.get_config (GVir.DomainXMLFlags.INACTIVE);
+            GVirConfig.Domain config = machine.domain.get_config (GVir.DomainXMLFlags.INACTIVE);
             os = new GVirConfig.DomainOs.from_xml (config.get_os ().to_xml ());
 
             var boot_devices = os.get_boot_devices ();
@@ -205,7 +198,7 @@ public class Virt.MachineEditor: GLib.Object {
             os.set_boot_devices (boot_devices);
 
             config.set_os (os);
-            domain.set_config (config);
+            machine.domain.set_config (config);
         } catch (GLib.Error error) {
             warning ("Failed to get domain OS information: %s", error.message);
             return;

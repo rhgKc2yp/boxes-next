@@ -34,25 +34,15 @@
  * @see Virt.MachineEditor
  */
 public class Virt.MachineInfo: GLib.Object {
-    private GVir.Domain domain;
-    private unowned Virt.MachineEditor? _editor;
-    private unowned Virt.MachineMetadata? _metadata;
+    private weak Virt.Machine machine;
 
-    public MachineInfo (GVir.Domain domain) {
-        this.domain = domain;
+    public MachineInfo (Virt.Machine machine) {
+        this.machine = machine;
 
         /* Refresh user-visible properties when domain config changes. */
-        domain.updated.connect (() => {
+        machine.domain.updated.connect (() => {
             notify_property ("title");
         });
-    }
-
-    internal void bind_editor (Virt.MachineEditor editor) {
-        _editor = editor;
-    }
-
-    internal void bind_metadata (Virt.MachineMetadata metadata) {
-        _metadata = metadata;
     }
 
     public string title {
@@ -60,20 +50,20 @@ public class Virt.MachineInfo: GLib.Object {
             return get_machine_title ();
         }
         set {
-            if (_editor == null) {
+            if (machine.editor == null) { // FIXME: do we need this checks since we are initializing now in one go
                 critical ("MachineEditor not bound; cannot set VM title");
                 return;
             }
-            _editor.update_machine_title (value);
+            machine.editor.update_machine_title (value);
         }
     }
 
     public string logo {
         owned get {
-            if (_metadata == null)
+            if (machine.metadata == null)
                 return "";
 
-            string? path = _metadata.get_os_logo ();
+            string? path = machine.metadata.get_os_logo ();
             if (path != null) {
                 return path;
             }
@@ -83,10 +73,10 @@ public class Virt.MachineInfo: GLib.Object {
 
     public bool is_installing {
         get {
-            if (_metadata == null)
+            if (machine.metadata == null)
                 return false;
 
-            return _metadata.get_metadata_property ("os-state") == "installing";
+            return machine.metadata.get_metadata_property ("os-state") == "installing";
         }
     }
 
@@ -95,11 +85,11 @@ public class Virt.MachineInfo: GLib.Object {
             return get_ram () * Osinfo.KIBIBYTES;
         }
         set {
-            if (_editor == null) {
+            if (machine.editor == null) {
                 critical ("MachineEditor not bound; cannot set VM RAM");
                 return;
             }
-            _editor.set_ram (value);
+            machine.editor.set_ram (value);
         }
     }
 
@@ -117,7 +107,7 @@ public class Virt.MachineInfo: GLib.Object {
 
     public void refresh_domain_state () {
         try {
-            var new_domain_state = domain.get_info ().state;
+            var new_domain_state = machine.domain.get_info ().state;
             bool new_is_running = !(new_domain_state == GVir.DomainState.SHUTOFF || new_domain_state == GVir.DomainState.NONE);
             string new_state = new_is_running ? _("Running") : _("Powered Off");
 
@@ -134,27 +124,27 @@ public class Virt.MachineInfo: GLib.Object {
                 notify_property ("state");
             }
 
-            debug ("'%s' machine state changed to: %s", domain.get_name (), state);
+            debug ("'%s' machine state changed to: %s", machine.name, state);
         } catch (GLib.Error error) {
-            warning ("Failed to get domain information: '%s'", domain.get_name ());
+            warning ("Failed to get domain information: '%s'", machine.name);
         }
     }
 
     public string get_machine_title () {
         try {
-            GVirConfig.Domain config = domain.get_config (GVir.DomainXMLFlags.INACTIVE);
+            GVirConfig.Domain config = machine.domain.get_config (GVir.DomainXMLFlags.INACTIVE);
             return config.get_title ();
         } catch (GLib.Error error) {
             warning ("Failed to fetch machine title, fallback to domain name: %s", error.message);
         }
 
-        return domain.get_name ();
+        return machine.domain.get_name ();
     }
 
     public double get_ram () {
         double ram = 0;
         try {
-            GVirConfig.Domain config = domain.get_config (GVir.DomainXMLFlags.INACTIVE);
+            GVirConfig.Domain config = machine.domain.get_config (GVir.DomainXMLFlags.INACTIVE);
             ram = (double)config.get_memory (); // TODO: is it current_memory?
         } catch (GLib.Error error) {
             critical ("Failed to obtain virtual machine memory: %s", error.message);
@@ -176,7 +166,7 @@ public class Virt.MachineInfo: GLib.Object {
     public GVirConfig.DomainGraphics get_display_device () throws Virt.MachineEditorError {
         GLib.List<GVirConfig.DomainDevice>? devices = null;
         try {
-            GVirConfig.Domain runtime_config = domain.get_config (GVir.DomainXMLFlags.NONE);
+            GVirConfig.Domain runtime_config = machine.domain.get_config (GVir.DomainXMLFlags.NONE);
             devices = runtime_config.get_devices ();
             foreach (var device in devices) {
                 if (device is GVirConfig.DomainGraphicsDBus ||
@@ -195,7 +185,7 @@ public class Virt.MachineInfo: GLib.Object {
         int port = 5900;
 
         try {
-            GVirConfig.Domain config = domain.get_config (GVir.DomainXMLFlags.NONE);
+            GVirConfig.Domain config = machine.domain.get_config (GVir.DomainXMLFlags.NONE);
 
             foreach (var device in config.get_devices ()) {
                 if (!(device is GVirConfig.DomainGraphicsSpice))
@@ -215,7 +205,7 @@ public class Virt.MachineInfo: GLib.Object {
         var devices = new GLib.List<GVirConfig.DomainDevice> ();
 
         try {
-            GVirConfig.Domain config = domain.get_config (GVir.DomainXMLFlags.INACTIVE);
+            GVirConfig.Domain config = machine.domain.get_config (GVir.DomainXMLFlags.INACTIVE);
             devices = config.get_devices ();
         } catch (GLib.Error error) {
             warning ("Failed to load domain config: %s", error.message);
@@ -235,24 +225,24 @@ public class Virt.MachineInfo: GLib.Object {
     }
 
     public string? get_metadata_property (string property) {
-        if (_metadata == null)
+        if (machine.metadata == null)
             return null;
 
-        return _metadata.get_metadata_property (property);
+        return machine.metadata.get_metadata_property (property);
     }
 
     public string? get_os_logo () {
-        if (_metadata == null)
+        if (machine.metadata == null)
             return null;
 
-        return _metadata.get_os_logo ();
+        return machine.metadata.get_os_logo ();
     }
 
     public GLib.ListStore get_bootable_devices () {
         GLib.ListStore list = new GLib.ListStore (typeof (Virt.BootOption));
 
         try {
-            GVirConfig.Domain config = domain.get_config (GVir.DomainXMLFlags.INACTIVE);
+            GVirConfig.Domain config = machine.domain.get_config (GVir.DomainXMLFlags.INACTIVE);
 
             var os = config.get_os ();
             var boot_devices = os.get_boot_devices ();
@@ -273,7 +263,7 @@ public class Virt.MachineInfo: GLib.Object {
 
     public uint64 get_vsock_device_address () throws GLib.Error {
         GVirConfig.DomainVsock? vsock_device = null;
-        GVirConfig.Domain config = domain.get_config (GVir.DomainXMLFlags.NONE);
+        GVirConfig.Domain config = machine.domain.get_config (GVir.DomainXMLFlags.NONE);
 
         foreach (var device in config.get_devices ()) {
             if (device is GVirConfig.DomainVsock) {

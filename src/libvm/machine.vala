@@ -50,7 +50,7 @@
  * @see Virt.SourceMedia
  */
 public class Virt.Machine: GLib.Object {
-    private GVir.Domain domain;
+    public GVir.Domain domain;
 
     /** Configuration, runtime XML, and libvirt-reported domain state. */
     public Virt.MachineInfo info { get; construct set; }
@@ -87,20 +87,14 @@ public class Virt.Machine: GLib.Object {
         domain.started.connect (on_domain_started_cb);
         domain.stopped.connect (on_domain_stopped_cb);
 
-        info = new Virt.MachineInfo (domain);
-        editor = new Virt.MachineEditor (domain, info);
-        info.bind_editor (editor);
-
-        metadata = new Virt.MachineMetadata (domain);
-        info.bind_metadata (metadata);
-        editor.bind_metadata (metadata);
+        info = new Virt.MachineInfo (this);
+        editor = new Virt.MachineEditor (this);
+        metadata = new Virt.MachineMetadata (this);
+        snapshots = new Virt.Snapshots (this);
 
         storage = Virt.Broker.get_default ().storage_manager.get_machine_storage (domain);
 
-        snapshots = new Virt.Snapshots (domain);
-
         info.refresh_domain_state ();
-
         logs = new GLib.ListStore (typeof (Gtk.StringObject));
     }
 
