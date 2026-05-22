@@ -145,13 +145,6 @@ public class Virt.MachineEditor: GLib.Object {
         }
     }
 
-    private bool os_is_installed () {
-        Virt.MachineStorage machine_storage =
-            Virt.Broker.get_default ().storage_manager.get_machine_storage (machine.domain, machine.info.get_volume_name ());
-
-        return !machine_storage.is_empty ();
-    }
-
     /**
      * Detects whether an operating system has been installed in the machine
      * disk. Also updates the machine metadata and ejects the cdrom (installation media).
@@ -172,7 +165,8 @@ public class Virt.MachineEditor: GLib.Object {
             machine.metadata.set_metadata_property ("os-state", "installed");
         }
 
-        if (os_is_installed ()) {
+        // A non-empty storage means that an OS is installed.
+        if (!machine.storage.is_empty ()) {
             eject_cdrom ();
 
             string? os_state = machine.metadata.get_metadata_property ("os-state");
