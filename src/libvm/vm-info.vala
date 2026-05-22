@@ -224,6 +224,33 @@ public class Virt.MachineInfo: GLib.Object {
         return null;
     }
 
+    public string? get_volume_name () {
+        string? volume_name = null;
+        var devices = new GLib.List<GVirConfig.DomainDevice> ();
+
+        try {
+            GVirConfig.Domain config = machine.domain.get_config (GVir.DomainXMLFlags.INACTIVE);
+            devices = config.get_devices ();
+        } catch (GLib.Error error) {
+            warning ("Failed to load domain config: %s", error.message);
+        }
+
+        foreach (GVirConfig.DomainDevice device in devices) {
+            if (device is GVirConfig.DomainDisk) {
+                var disk = device as GVirConfig.DomainDisk;
+
+                if (disk.get_guest_device_type () == GVirConfig.DomainDiskGuestDeviceType.DISK) {
+                    GLib.File volume_file = GLib.File.new_for_path (disk.get_source ());
+                    volume_name = volume_file.get_basename ();
+
+                    break;
+                }
+            }
+        }
+
+        return volume_name;
+    }
+
     public string? get_metadata_property (string property) {
         if (machine.metadata == null)
             return null;

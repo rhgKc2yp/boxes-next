@@ -38,6 +38,15 @@ public class Virt.MachineStorage : GLib.Object {
         }
     }
 
+    public string? volume_name {
+        owned get {
+            if (file == null)
+                return null;
+
+            return file.get_basename ();
+        }
+    }
+
     public double get_capacity () throws GLib.Error {
         GVir.StorageVolInfo info = volume.get_info ();
 

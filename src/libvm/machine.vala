@@ -92,7 +92,8 @@ public class Virt.Machine: GLib.Object {
         metadata = new Virt.MachineMetadata (this);
         snapshots = new Virt.Snapshots (this);
 
-        storage = Virt.Broker.get_default ().storage_manager.get_machine_storage (domain);
+        Virt.Storage storage_manager = Virt.Broker.get_default ().storage_manager;
+        storage = storage_manager.get_machine_storage (domain, info.get_volume_name ());
 
         info.refresh_domain_state ();
         logs = new GLib.ListStore (typeof (Gtk.StringObject));

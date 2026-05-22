@@ -69,7 +69,7 @@ public class Virt.Storage: GLib.Object {
 
     public GVir.StorageVol create_volume (string domain_name, uint64 disk_size) throws GLib.Error {
         var volume = new GVirConfig.StorageVol ();
-        volume.set_name (get_volume_name (domain_name));
+        volume.set_name (create_volume_name (domain_name));
         volume.set_capacity (disk_size);
 
         var target = new GVirConfig.StorageVolTarget ();
@@ -82,10 +82,8 @@ public class Virt.Storage: GLib.Object {
         return pool.create_volume (volume);
     }
 
-    public Virt.MachineStorage? get_machine_storage (GVir.Domain domain) {
-        string domain_name = domain.get_name ();
-
-        GVir.StorageVol? volume = pool.get_volume (get_volume_name (domain_name));
+    public Virt.MachineStorage? get_machine_storage (GVir.Domain domain, string volume_name) {
+        GVir.StorageVol? volume = pool.get_volume (volume_name);
         if (volume != null)
             return new Virt.MachineStorage (volume, true);
 
@@ -95,14 +93,14 @@ public class Virt.Storage: GLib.Object {
             if (volume != null)
                 return new Virt.MachineStorage (volume, false);
         } catch (GLib.Error error) {
-            warning ("Failed to resolve disk for '%s': %s", domain_name, error.message);
+            warning ("Failed to resolve disk for '%s': %s", domain.get_name (), error.message);
         }
 
         return null;
     }
 
-    public void delete_volume (string domain_name) throws GLib.Error {
-        GVir.StorageVol? volume = pool.get_volume (get_volume_name (domain_name));
+    public void delete_volume (string volume_name) throws GLib.Error {
+        GVir.StorageVol? volume = pool.get_volume (volume_name);
 
         if (volume == null) {
             debug ("Domain not found in pool, likely the storage is not managed by us");
@@ -172,7 +170,8 @@ public class Virt.Storage: GLib.Object {
         return GLib.Checksum.compute_for_string (GLib.ChecksumType.SHA256, pool_path, pool_path.length);
     }
 
-    private static string get_volume_name (string domain_name) {
+    private static string create_volume_name (string domain_name) {
+        // FIXME find duplicates first
         return domain_name + ".qcow2";
     }
 

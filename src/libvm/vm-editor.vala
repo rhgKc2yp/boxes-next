@@ -147,7 +147,7 @@ public class Virt.MachineEditor: GLib.Object {
 
     private bool os_is_installed () {
         Virt.MachineStorage machine_storage =
-            Virt.Broker.get_default ().storage_manager.get_machine_storage (machine.domain);
+            Virt.Broker.get_default ().storage_manager.get_machine_storage (machine.domain, machine.info.get_volume_name ());
 
         return !machine_storage.is_empty ();
     }

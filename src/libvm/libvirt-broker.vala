@@ -106,15 +106,15 @@ public class Virt.Broker: GLib.Object {
         string domain_name = domain.get_name ();
 
         foreach_machine ((machine, position) => {
-            if (machine.name == domain_name)
+            if (machine.name == domain_name) {
                 model.remove (position);
+                try {
+                    storage_manager.delete_volume (machine.storage.volume_name);
+                } catch (GLib.Error error) {
+                    warning ("Failed to delete storage volume of '%s': %s", domain_name, error.message);
+                }
+            }
         });
-
-        try {
-            storage_manager.delete_volume (domain_name);
-        } catch (GLib.Error error) {
-            warning ("Failed to delete storage volume of '%s': %s", domain_name, error.message);
-        }
     }
 
     public Virt.Machine? get_machine_by_name (string name) {
