@@ -1,0 +1,5 @@
+# Developer docs (valadoc)
+
+- Requires meson build option `-Ddocs=enabled`.
+- Build with `ninja -C builddir generate-docs`
+- Published in https://developer.gnomeboxes.org
