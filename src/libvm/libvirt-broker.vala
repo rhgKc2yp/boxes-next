@@ -168,6 +168,21 @@ public class Virt.Broker: GLib.Object {
         }
     }
 
+    public string create_unique_domain_name (string domain_name_candidate, uint conflict = 0) {
+        string domain_name = domain_name_candidate;
+        if (conflict > 0)
+            domain_name = @"$(domain_name)-$(conflict)";
+
+        for (int idx = 0; idx < model.get_n_items (); idx++) {
+            Virt.Machine machine = model.get_item (idx) as Virt.Machine;
+
+            if (machine.name == domain_name)
+                return create_unique_domain_name (domain_name_candidate, conflict += 1);
+        }
+
+        return domain_name;
+    }
+
     public delegate void MachineForeachFunc (Virt.Machine machine, uint position);
     public void foreach_machine (MachineForeachFunc foreach_func) {
         for (int idx = 0; idx < model.get_n_items (); idx++) {

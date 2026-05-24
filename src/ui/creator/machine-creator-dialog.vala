@@ -159,8 +159,6 @@ public class UI.MachineCreatorDialog : Adw.Dialog {
         if (name_row.text == "Generic Linux 2024")
             name_row.text = Path.get_basename (vm_creator.source_media.get_path ());
 
-        vm_creator.title = name_row.text;
-
         bool name_is_empty = name_row.text.length == 0;
         create_button.sensitive = !name_is_empty;
         name_error_label.visible = name_is_empty;
@@ -171,10 +169,10 @@ public class UI.MachineCreatorDialog : Adw.Dialog {
 
         /* Check for existing VMs with the same name. */
         bool duplicate = false;
-        string title = name_row.text.chomp ();
+        vm_creator.title = name_row.text.chomp ();
 
         Virt.Broker.get_default ().foreach_machine ((machine) => {
-            if (machine.info.title == title)
+            if (machine.info.title == vm_creator.title)
                 duplicate = true;
         });
 
@@ -182,5 +180,8 @@ public class UI.MachineCreatorDialog : Adw.Dialog {
         name_error_label.visible = duplicate;
         if (duplicate)
             name_error_label.label = _("A box with this title already exists.");
+
+        var broker = Virt.Broker.get_default ();
+        vm_creator.domain_name = broker.create_unique_domain_name (vm_creator.title.down ().replace (" ", "-"));
     }
 }

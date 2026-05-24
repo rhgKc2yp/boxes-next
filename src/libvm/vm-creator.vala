@@ -46,11 +46,7 @@ public class Virt.MachineCreator: GLib.Object {
     public double ram_memory { get; set; }
     public double disk_size { get; set; }
     public string title { get; set; }
-    public string domain_name {
-        owned get {
-            return title.down ().replace (" ", "-");
-        }
-    }
+    public string domain_name { get; set; }
     public bool use_uefi;
 
     private GVirConfig.Domain domain;
