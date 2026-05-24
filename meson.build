@@ -1,5 +1,5 @@
 project('gnome-boxes', ['c', 'vala'],
-          version: '50.alpha',
+          version: '51.alpha.1',
     meson_version: '>= 1.4.0',
   default_options: [ 'warning_level=2', 'werror=false', ],
 )
