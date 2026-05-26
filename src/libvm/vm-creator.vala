@@ -90,6 +90,7 @@ public class Virt.MachineCreator: GLib.Object {
             "commit", Config.COMMIT,
             "osinfo-id", Markup.escape_text (os.get_id ()),
             "managed", "yes",
+            "creation-date", new DateTime.now_local ().to_unix ().to_string (),
         });
 
         domain.set_virt_type (GVirConfig.DomainVirtType.KVM);
