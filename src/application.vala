@@ -31,12 +31,25 @@ namespace Boxes {
 
 public class Boxes.Application : Adw.Application {
     public GLib.Cancellable cancellable = new GLib.Cancellable ();
+    public GLib.Settings? settings;
 
     public Application () {
         Object (application_id: Config.APPLICATION_ID, flags: ApplicationFlags.DEFAULT_FLAGS |
                                                               ApplicationFlags.HANDLES_COMMAND_LINE);
 
         Boxes.app = this;
+
+        /* FIXME: once we release, we can drop these safeguards. The schema is guaranteed to exist
+         * for installed flatpaks. We just have these checks now because we are at an early development
+         * phase, and some developers will be running Boxes from the build dir (rather than really installed).
+         */
+        var source = GLib.SettingsSchemaSource.get_default ();
+        if (source != null && source.lookup ("org.gnome.Boxes", false) != null) {
+            settings = new GLib.Settings ("org.gnome.Boxes");
+        } else {
+            warning ("GSettings schema not found, using default values");
+            settings = null;
+        }
     }
 
     construct {

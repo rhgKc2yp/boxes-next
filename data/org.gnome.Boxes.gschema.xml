@@ -1,5 +1,15 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <schemalist gettext-domain="gnome-boxes">
-	<schema id="org.gnome.Boxes" path="/org/gnome/Boxes/">
-	</schema>
+<schema id="org.gnome.Boxes" path="/org/gnome/Boxes/">
+  <key name="sort-criteria" type="s">
+    <default>"last-access"</default>
+    <summary>Collection sorting criteria</summary>
+    <description>The criteria used to sort the virtual machines collection. Valid values are "last-access", "title", and "creation-time".</description>
+  </key>
+  <key name="sort-direction" type="s">
+    <default>"ascending"</default>
+    <summary>Collection sorting direction</summary>
+    <description>The direction used to sort the virtual machines collection. Valid values are "ascending" and "descending".</description>
+  </key>
+</schema>
 </schemalist>

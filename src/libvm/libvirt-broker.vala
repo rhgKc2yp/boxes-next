@@ -97,12 +97,7 @@ public class Virt.Broker: GLib.Object {
             return null;
         }
 
-        model.insert_sorted (machine, (machine_a, machine_b) => {
-            var a = machine_a as Virt.Machine;
-            var b = machine_b as Virt.Machine;
-
-            return a.compare (b, "last-access");
-        });
+        model.append (machine);
 
         return machine;
     }

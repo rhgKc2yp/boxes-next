@@ -65,7 +65,7 @@ public class UI.Window : Adw.ApplicationWindow {
 
     public void show_collection_page (GLib.ListStore model) {
         if (collection_page == null) {
-            collection_page = new UI.CollectionPage ();
+            collection_page = new UI.CollectionPage (Boxes.app.settings);
 
             collection_page.notify["selected-item"].connect (() => {
                 var machine = this.collection_page.selected_item as Virt.Machine;

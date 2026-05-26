@@ -36,19 +36,33 @@ public class UI.CollectionPage : Adw.NavigationPage {
 
     public Virt.Machine selected_item { get; set; }
 
+    private weak GLib.Settings? settings;
+
     construct {
         empty_state.icon_name = Config.APPLICATION_ID + "-symbolic";
+    }
+
+    public CollectionPage (GLib.Settings? settings) {
+        this.settings = settings;
+
+        sort_criteria = "last-access";
+        string direction = "ascending";
+        if (settings != null) {
+            sort_criteria = settings.get_string ("sort-criteria") ?? "last-access";
+            direction = settings.get_string ("sort-direction") ?? "ascending";
+        }
+        sort_ascending = direction == "ascending";
 
         var action_group = new GLib.SimpleActionGroup ();
         var sort_action = new GLib.SimpleAction.stateful ("set-sort-criteria",
                                                            new GLib.VariantType ("s"),
-                                                           new GLib.Variant.string ("last-access"));
+                                                           new GLib.Variant.string (sort_criteria));
         sort_action.activate.connect (set_sort_criteria);
         action_group.add_action (sort_action);
 
         var direction_action = new GLib.SimpleAction.stateful ("set-sort-direction",
                                                                 new GLib.VariantType ("s"),
-                                                                new GLib.Variant.string ("ascending"));
+                                                                new GLib.Variant.string (direction));
         direction_action.activate.connect (set_sort_direction);
         action_group.add_action (direction_action);
 
@@ -96,6 +110,8 @@ public class UI.CollectionPage : Adw.NavigationPage {
 
     public void set_model (GLib.ListModel? model) {
         this.selection.set_model (model);
+        sort ();
+
         selection.items_changed.connect (on_items_changed);
 
         set_visible_page ();
@@ -119,14 +135,14 @@ public class UI.CollectionPage : Adw.NavigationPage {
         return model.get_item (position) as Virt.Machine;
     }
 
-    /* FIXME: sort_ascending and sorting_criteria are hardcode defaults.
-     * We should read them from gsettings instead */
     private bool sort_ascending = true;
     private string sort_criteria = "last-access";
     private void set_sort_direction (GLib.SimpleAction action, Variant? param) {
         string direction = param.get_string ();
         sort_ascending = direction == "ascending";
         action.set_state (param);
+        if (settings != null)
+            settings.set_string ("sort-direction", direction);
 
         sort ();
     }
@@ -134,6 +150,8 @@ public class UI.CollectionPage : Adw.NavigationPage {
     private void set_sort_criteria (GLib.SimpleAction action, Variant? param) {
         sort_criteria = param.get_string ();
         action.set_state (param);
+        if (settings != null)
+            settings.set_string ("sort-criteria", sort_criteria);
 
         sort ();
     }
