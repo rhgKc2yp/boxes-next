@@ -152,6 +152,8 @@ public class Virt.Machine: GLib.Object {
         } catch (Virt.MachineError error) {
             warning ("Failed to connect SPICE agent: %s", error.message);
         }
+
+        metadata.set_metadata_property ("last-access", new DateTime.now_local ().to_unix ().to_string ());
     }
 
 
@@ -222,6 +224,16 @@ public class Virt.Machine: GLib.Object {
         }
 
         return logs;
+    }
+
+    public int compare_last_access (Virt.Machine other) {
+        string? this_last_access = metadata.get_metadata_property ("last-access");
+        string? other_last_access = other.metadata.get_metadata_property ("last-access");
+
+        int64 this_time = (this_last_access != null) ? int64.parse (this_last_access) : 0;
+        int64 other_time = (other_last_access != null) ? int64.parse (other_last_access) : 0;
+
+        return (int) (other_time - this_time);
     }
 
     private void on_domain_started_cb () {
