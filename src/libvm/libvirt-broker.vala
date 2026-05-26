@@ -101,7 +101,7 @@ public class Virt.Broker: GLib.Object {
             var a = machine_a as Virt.Machine;
             var b = machine_b as Virt.Machine;
 
-            return a.compare_last_access (b);
+            return a.compare (b, "last-access");
         });
 
         return machine;

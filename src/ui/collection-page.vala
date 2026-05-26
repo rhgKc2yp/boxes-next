@@ -38,6 +38,21 @@ public class UI.CollectionPage : Adw.NavigationPage {
 
     construct {
         empty_state.icon_name = Config.APPLICATION_ID + "-symbolic";
+
+        var action_group = new GLib.SimpleActionGroup ();
+        var sort_action = new GLib.SimpleAction.stateful ("set-sort-criteria",
+                                                           new GLib.VariantType ("s"),
+                                                           new GLib.Variant.string ("last-access"));
+        sort_action.activate.connect (set_sort_criteria);
+        action_group.add_action (sort_action);
+
+        var direction_action = new GLib.SimpleAction.stateful ("set-sort-direction",
+                                                                new GLib.VariantType ("s"),
+                                                                new GLib.Variant.string ("ascending"));
+        direction_action.activate.connect (set_sort_direction);
+        action_group.add_action (direction_action);
+
+        insert_action_group ("collection", action_group);
     }
 
     [GtkCallback]
@@ -102,6 +117,35 @@ public class UI.CollectionPage : Adw.NavigationPage {
     private Virt.Machine get_machine (uint position) {
         var model = selection.get_model ();
         return model.get_item (position) as Virt.Machine;
+    }
+
+    /* FIXME: sort_ascending and sorting_criteria are hardcode defaults.
+     * We should read them from gsettings instead */
+    private bool sort_ascending = true;
+    private string sort_criteria = "last-access";
+    private void set_sort_direction (GLib.SimpleAction action, Variant? param) {
+        string direction = param.get_string ();
+        sort_ascending = direction == "ascending";
+        action.set_state (param);
+
+        sort ();
+    }
+
+    private void set_sort_criteria (GLib.SimpleAction action, Variant? param) {
+        sort_criteria = param.get_string ();
+        action.set_state (param);
+
+        sort ();
+    }
+
+    private void sort () {
+        var model = selection.model as GLib.ListStore;
+        model.sort ((a, b) => {
+            var machine_a = a as Virt.Machine;
+            var machine_b = b as Virt.Machine;
+
+            return machine_a.compare (machine_b, sort_criteria, sort_ascending);
+        });
     }
 }
 

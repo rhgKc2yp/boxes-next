@@ -226,14 +226,24 @@ public class Virt.Machine: GLib.Object {
         return logs;
     }
 
-    public int compare_last_access (Virt.Machine other) {
-        string? this_last_access = metadata.get_metadata_property ("last-access");
-        string? other_last_access = other.metadata.get_metadata_property ("last-access");
+    public int compare (Virt.Machine other, string criteria, bool ascending = true) {
+        int result;
 
-        int64 this_time = (this_last_access != null) ? int64.parse (this_last_access) : 0;
-        int64 other_time = (other_last_access != null) ? int64.parse (other_last_access) : 0;
+        if (criteria == "title") {
+             result = info.title.collate (other.info.title);
 
-        return (int) (other_time - this_time);
+             return ascending ? result : -result;
+        }
+
+        string? this_machine = metadata.get_metadata_property (criteria);
+        string? other_machine = other.metadata.get_metadata_property (criteria);
+
+        int64 this_time = (this_machine != null) ? int64.parse (this_machine) : 0;
+        int64 other_time = (other_machine != null) ? int64.parse (other_machine) : 0;
+
+        result = (int) (other_time - this_time);
+
+        return ascending ? result : -result;
     }
 
     private void on_domain_started_cb () {
