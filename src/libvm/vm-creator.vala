@@ -96,6 +96,7 @@ public class Virt.MachineCreator: GLib.Object {
         domain.set_virt_type (GVirConfig.DomainVirtType.KVM);
 
         add_cpu (host_resources.cpus);
+        add_clock ();
         add_domain_os (use_uefi);
 
         domain.set_features ({"acpi"});
@@ -143,6 +144,25 @@ public class Virt.MachineCreator: GLib.Object {
 
     private void add_linux_specifics () {
         domain.add_device (new GVirConfig.DomainVsock ());
+    }
+
+    private void add_clock () {
+        var clock = new GVirConfig.DomainClock ();
+        clock.set_offset (GVirConfig.DomainClockOffset.LOCALTIME);
+
+        GVirConfig.DomainTimer timer = new GVirConfig.DomainTimerRtc ();
+        timer.set_tick_policy (GVirConfig.DomainTimerTickPolicy.CATCHUP);
+        clock.add_timer (timer);
+
+        timer = new GVirConfig.DomainTimerPit ();
+        timer.set_tick_policy (GVirConfig.DomainTimerTickPolicy.DELAY);
+        clock.add_timer (timer);
+
+        timer = new GVirConfig.DomainTimerHpet ();
+        timer.set_present (false);
+        clock.add_timer (timer);
+
+        domain.set_clock (clock);
     }
 
     private void add_cpu (uint64 n_cpus) {
