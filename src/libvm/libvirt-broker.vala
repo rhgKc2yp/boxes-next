@@ -155,7 +155,7 @@ public class Virt.Broker: GLib.Object {
             throw new Virt.VMCreationError.FAILED_TO_CREATE_STORAGE_VOLUME (error.message);
         }
 
-        GVirConfig.Domain config = yield vm_creator.create_domain_config (host_resources);
+        GVirConfig.Domain config = yield vm_creator.create_domain_config ();
 
         try {
             connection.create_domain (config);

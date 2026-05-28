@@ -71,7 +71,7 @@ public class Virt.MachineCreator: GLib.Object {
         disk_size = (double)resources.storage;
     }
 
-    public async GVirConfig.Domain create_domain_config (Virt.Resources host_resources) throws Virt.VMCreationError {
+    public async GVirConfig.Domain create_domain_config () throws Virt.VMCreationError {
         dev_index = 0;
         uint64 memory_kib = (uint64) ram_memory / Osinfo.KIBIBYTES;
 
@@ -95,7 +95,7 @@ public class Virt.MachineCreator: GLib.Object {
 
         domain.set_virt_type (GVirConfig.DomainVirtType.KVM);
 
-        add_cpu (host_resources.cpus);
+        add_cpu ();
         add_clock ();
         add_domain_os (use_uefi);
         add_power_management_device ();
@@ -166,7 +166,9 @@ public class Virt.MachineCreator: GLib.Object {
         domain.set_clock (clock);
     }
 
-    private void add_cpu (uint64 n_cpus) {
+    private void add_cpu () {
+        uint64 n_cpus = Broker.get_default ().host_resources.cpus;
+
         var cpu = new GVirConfig.DomainCpu ();
         cpu.set_mode (GVirConfig.DomainCpuMode.HOST_PASSTHROUGH);
 
