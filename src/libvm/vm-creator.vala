@@ -58,6 +58,9 @@ public class Virt.MachineCreator: GLib.Object {
         os = source_media.os;
         title = os.get_name ();
         load_recommended_resources ();
+
+        /* Sync Source Media OS with the user choice. */
+        notify["os"].connect (() => { source_media.os = os; });
     }
 
     private void load_recommended_resources () {
