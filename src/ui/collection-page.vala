@@ -120,6 +120,8 @@ public class UI.CollectionPage : Adw.NavigationPage {
     private void on_items_changed (uint position, uint removed, uint added) {
         if (added > 0 && removed == 0) {
             selected_item  = get_machine (position);
+
+            sort ();
         }
 
         set_visible_page ();
