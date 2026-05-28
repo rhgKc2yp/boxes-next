@@ -98,9 +98,7 @@ public class Virt.MachineCreator: GLib.Object {
         add_cpu (host_resources.cpus);
         add_domain_os (use_uefi);
 
-        if (use_uefi) {
-            domain.set_features ({"acpi"});
-        }
+        domain.set_features ({"acpi"});
 
         string source_path = source_media.get_path ();
         /* For installed_media we set an empty CDROM device, so that one can be attached
