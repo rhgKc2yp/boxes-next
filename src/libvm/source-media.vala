@@ -86,6 +86,9 @@ public class Virt.SourceMedia: GLib.Object {
 
     public bool prefers_q35 {
         get {
+            if (supports ("virtio-net") && !supports ("virtio1.0-net"))
+                return false;
+
             return supports ("qemu-x86-q35");
         }
     }
