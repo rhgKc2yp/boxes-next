@@ -98,6 +98,7 @@ public class Virt.MachineCreator: GLib.Object {
         add_cpu (host_resources.cpus);
         add_clock ();
         add_domain_os (use_uefi);
+        add_power_management_device ();
 
         domain.set_features ({"acpi"});
 
@@ -197,6 +198,18 @@ public class Virt.MachineCreator: GLib.Object {
         domain_os.enable_boot_menu (true);
 
         domain.set_os (domain_os);
+    }
+
+    private void add_power_management_device () {
+        var pm = new GVirConfig.DomainPowerManagement ();
+
+        /* Disable S3 and S4 states because of known issues in qemu/libvirt.
+         * Virtio layer still lacks proper state save/restore for S3/S4.
+         * This would cause guests to fail to wake up from suspend.
+         * See also https://www.linux-kvm.org/page/PowerManagement */
+        pm.set_mem_suspend_enabled (false);
+        pm.set_disk_suspend_enabled (false);
+        domain.set_power_management (pm);
     }
 
     private void add_cdrom_device (string source_path) {
