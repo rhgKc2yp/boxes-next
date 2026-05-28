@@ -59,6 +59,8 @@ public class Virt.Broker: GLib.Object {
 
     public Virt.Storage storage_manager;
 
+    public Virt.Resources host_resources;
+
     /**
      * Connects to the Libvirt daemon and fetches the available virtual machines.
      */
@@ -79,6 +81,9 @@ public class Virt.Broker: GLib.Object {
         }
         connection.domain_added.connect ((domain) => add_machine (domain as GVir.Domain));
         connection.domain_removed.connect ((domain) => { remove_machine (domain as GVir.Domain); });
+
+        /* Gather host resources in a non-blocking way. This can be slow. */
+        get_host_resources.begin ((obj, res) => { get_host_resources.end (res); });
     }
 
     private Virt.Machine? add_machine (GVir.Domain domain) {
@@ -150,7 +155,6 @@ public class Virt.Broker: GLib.Object {
             throw new Virt.VMCreationError.FAILED_TO_CREATE_STORAGE_VOLUME (error.message);
         }
 
-        Virt.Resources host_resources = get_host_resources ();
         GVirConfig.Domain config = yield vm_creator.create_domain_config (host_resources);
 
         try {
@@ -192,26 +196,24 @@ public class Virt.Broker: GLib.Object {
         }
     }
 
-    public Virt.Resources get_host_resources () {
-        var resources = new Virt.Resources ();
+    private async void get_host_resources () {
+        host_resources = new Virt.Resources ();
         try {
             GVir.NodeInfo? node = connection.get_node_info ();
             if (node != null) {
-                resources.memory = node.memory;
+                host_resources.memory = node.memory;
             }
 
-            resources.disk = storage_manager.get_available_storage_space ();
+            host_resources.disk = storage_manager.get_available_storage_space ();
 
-            GVirConfig.Capabilities capabilities = connection.get_capabilities (); // FIXME: make async
+            GVirConfig.Capabilities capabilities = yield connection.get_capabilities_async (null); // FIXME: make cancellable
             GVirConfig.CapabilitiesCpu host_cpu = capabilities.get_host ().get_cpu ();
             GVirConfig.CapabilitiesCpuTopology topology = host_cpu.get_topology ();
 
-            resources.cpus = topology.get_sockets () * topology.get_cores () * topology.get_threads ();
+            host_resources.cpus = topology.get_sockets () * topology.get_cores () * topology.get_threads ();
         } catch (GLib.Error error) {
             critical (error.message);
         }
-
-        return resources;
     }
 
     public void close_connection () {

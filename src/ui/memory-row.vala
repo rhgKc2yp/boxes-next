@@ -86,7 +86,7 @@ public abstract class UI.MemoryRow : Adw.ActionRow {
  */
 public class UI.RamRow : UI.MemoryRow {
     construct {
-        Virt.Resources host = Virt.Broker.get_default ().get_host_resources ();
+        Virt.Resources host = Virt.Broker.get_default ().host_resources;
 
         uint64 max_ram = host.memory * Osinfo.KIBIBYTES;
         uint64 min_ram = 64 * Osinfo.MEBIBYTES;
@@ -101,7 +101,7 @@ public class UI.RamRow : UI.MemoryRow {
  */
 public class UI.DiskRow : UI.MemoryRow {
     construct {
-        Virt.Resources host = Virt.Broker.get_default ().get_host_resources ();
+        Virt.Resources host = Virt.Broker.get_default ().host_resources;
 
         uint64 available_disk_space = host.disk;
         Gtk.Adjustment adjustment = spin_button.get_adjustment ();

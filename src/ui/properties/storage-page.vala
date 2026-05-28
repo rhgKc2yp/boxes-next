@@ -72,7 +72,7 @@ public class UI.MachineStoragePage : UI.BasePropertiesPage {
     }
 
     private void setup_page () {
-        var host = Virt.Broker.get_default ().get_host_resources ();
+        var host = Virt.Broker.get_default ().host_resources;
         used_space = machine_storage.get_used_space ();
         max_storage = (double) host.disk;
         used_level.set_value ((double) used_space / (double) host.disk);
