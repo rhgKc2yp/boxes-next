@@ -114,18 +114,23 @@ public class Virt.MachineMetadata: GLib.Object {
 
     public string? get_os_logo () {
         string? id = get_metadata_property ("osinfo-id");
-        string distro = GENERIC_OS_LOGO;
+        string? distro = null;
 
         if (id == null || id == "")
-            return null;
+            return GENERIC_OS_LOGO;
 
-        Osinfo.Db db = Virt.OsinfoDb.get_default ();
-        Osinfo.Os os = db.get_os (id);
+        distro = get_metadata_property ("vendor");
+        if (distro == null || distro == "") {
+            distro = GENERIC_OS_LOGO;
 
-        if (os != null)
-            distro = os.get_distro () ?? distro;
-        else
-            warning ("Cannot find os with id: '%s'", id);
+            /* If the "vendor" metadata property is not set, we try to derive a logo from the Osinfo OS id. */
+            Osinfo.Db db = Virt.OsinfoDb.get_default ();
+            Osinfo.Os os = db.get_os (id);
+            if (os != null)
+                distro = os.get_distro () ?? distro;
+            else
+                warning ("Cannot find os with id: '%s'", id);
+        }
 
         string logo_path = "/org/gnome/Boxes/%s.svg".printf (distro);
 
