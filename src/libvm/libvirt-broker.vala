@@ -216,8 +216,12 @@ public class Virt.Broker: GLib.Object {
         }
     }
 
+    public signal void connection_closed ();
     public void close_connection () {
+        connection.connection_closed.connect (() => { connection_closed (); });
         connection.close ();
+
+        connection = null;
 
         debug ("Closing connection with libvirt daemon");
     }

@@ -111,9 +111,14 @@ public class Boxes.Application : Adw.Application {
     public override void shutdown () {
         cancellable.cancel ();
 
-        Virt.Broker.get_default ().close_connection ();
+        var broker = Virt.Broker.get_default ();
+        broker.connection_closed.connect (() => {
+            debug ("Libvirt daemon will shutdown in 5 seconds");
 
-        base.shutdown ();
+            base.shutdown ();
+        });
+        broker.close_connection ();
+        debug ("Closing Libvirt daemon connection...");
     }
 
     private void on_about_action () {

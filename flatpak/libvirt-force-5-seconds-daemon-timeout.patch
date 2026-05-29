@@ -1,0 +1,27 @@
+From 13d48d3226998d289f054681b2b8f3fc79b5fe41 Mon Sep 17 00:00:00 2001
+From: Felipe Borges <felipeborges@gnome.org>
+Date: Fri, 29 May 2026 11:09:52 +0200
+Subject: [PATCH] Force 5 seconds timeout for virtqemud
+
+Boxes manages its own libvirt daemon, so we need it to exit when
+Boxes exits.
+---
+ src/remote/remote_daemon.c | 2 ++
+ 1 file changed, 2 insertions(+)
+
+diff --git a/src/remote/remote_daemon.c b/src/remote/remote_daemon.c
+index 9e82132654..407f6f462e 100644
+--- a/src/remote/remote_daemon.c
++++ b/src/remote/remote_daemon.c
+@@ -1125,6 +1125,8 @@ int main(int argc, char **argv) {
+         goto cleanup;
+     }
+ 
++    /* Hardcode timeout to 5 seconds regardless of command line option */
++    timeout = 5;
+     if (timeout > 0) {
+         if (virNetDaemonAutoShutdown(dmn, timeout) < 0)
+             goto cleanup;
+-- 
+2.52.0
+

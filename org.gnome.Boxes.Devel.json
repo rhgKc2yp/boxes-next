@@ -134,6 +134,10 @@
                         {
                             "type": "patch",
                             "path": "flatpak/libvirt-find-swtpm-in-app-bin.patch"
+                        },
+                        {
+                            "type": "patch",
+                            "path": "flatpak/libvirt-force-5-seconds-daemon-timeout.patch"
                         }
                     ],
                     "modules": [
