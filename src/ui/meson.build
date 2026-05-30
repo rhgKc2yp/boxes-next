@@ -8,6 +8,7 @@ sources += files(
   'window.vala',
 )
 
+subdir('help')
 subdir('creator')
 subdir('properties')
 
@@ -16,6 +17,8 @@ blueprints = custom_target(
     'creator/machine-creator-dialog.blp',
     'creator/os-row.blp',
     'creator/os-selection-page.blp',
+
+    'help/help-page.blp',
 
     'properties/base-properties-page.blp',
     'properties/machine-properties-dialog.blp',

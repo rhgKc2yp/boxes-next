@@ -41,6 +41,8 @@ public class UI.BasePropertiesPage : Adw.NavigationPage {
     }
 
     [GtkChild]
+    public unowned Gtk.Button info_button;
+    [GtkChild]
     public unowned Adw.Banner banner;
     [GtkChild]
     public unowned Adw.ToastOverlay toast_overlay;

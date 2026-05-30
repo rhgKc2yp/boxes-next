@@ -91,6 +91,11 @@ public class UI.MachineStoragePage : UI.BasePropertiesPage {
             GLib.SignalHandler.unblock (adjustment, adjustment_value_handler);
         }
         on_max_disk_size_changed ();
+
+        info_button.visible = true;
+        info_button.clicked.connect (() => {
+            open_help ("vm-storage");
+        });
     }
 
     [GtkCallback]
