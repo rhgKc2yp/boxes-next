@@ -1,0 +1,33 @@
+using Gtk 4.0;
+using GtkSource 5;
+
+template $UIXMLEditorPage: $UI.BasePropertiesPage {
+  tag: "xml-editor-page";
+
+  child: Gtk.ScrolledWindow {
+    vexpand: true;
+
+    child: GtkSource.View {
+      show-line-numbers: true;
+      show-line-marks: true;
+      highlight-current-line: true;
+      show-right-margin: true;
+      right-margin-position: 80;
+
+      monospace: true;
+      tab-width: 2;
+      insert-spaces-instead-of-tabs: true;
+      auto-indent: true;
+      indent-on-tab: true;
+      wrap-mode: word_char;
+
+      smart-backspace: true;
+      background-pattern: grid;
+
+      buffer: GtkSource.Buffer xml_buffer {
+        highlight-syntax: true;
+        changed => $update_save_button_sensitivity();
+      };
+    };
+  };
+}

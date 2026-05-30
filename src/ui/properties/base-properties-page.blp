@@ -4,7 +4,17 @@ using Adw 1;
 template $UIBasePropertiesPage: Adw.NavigationPage {
   Adw.ToolbarView {
     [top]
-    Adw.HeaderBar {
+    Adw.HeaderBar header_bar {
+      [end]
+      Button save_button {
+        visible: false;
+        sensitive: false;
+        label: _("_Save");
+        use-underline: true;
+
+        styles [ "suggested-action" ]
+      }
+
       [end]
       Button info_button {
         visible: false;

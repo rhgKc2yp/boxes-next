@@ -27,6 +27,7 @@ blueprints = custom_target(
     'properties/snapshots-page.blp',
     'properties/storage-page.blp',
     'properties/troubleshoot-page.blp',
+    'properties/xml-editor-page.blp',
 
     'collection-page.blp',
     'collection-item.blp',

@@ -51,6 +51,8 @@ public class UI.MachinePropertiesDialog : Adw.Dialog {
     [GtkChild]
     private unowned UI.MachineConfigurationPage configuration_page;
     [GtkChild]
+    private unowned UI.XMLEditorPage xml_editor_page;
+    [GtkChild]
     private unowned UI.SnapshotsPage snapshots_page;
 
     public MachinePropertiesDialog (Virt.Machine machine) {
@@ -77,6 +79,7 @@ public class UI.MachinePropertiesDialog : Adw.Dialog {
         snapshots_page.set_machine (machine);
         troubleshoot_page.set_machine (machine);
         configuration_page.set_machine (machine);
+        xml_editor_page.set_machine (machine);
     }
 
     private void setup_cdrom_device_row () {

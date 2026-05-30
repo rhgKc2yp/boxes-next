@@ -6,4 +6,5 @@ sources += files(
   'snapshots-page.vala',
   'storage-page.vala',
   'troubleshoot-page.vala',
+  'xml-editor-page.vala',
 )

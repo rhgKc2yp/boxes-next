@@ -22,31 +22,9 @@
  */
 
 [GtkTemplate (ui = "/org/gnome/Boxes/properties/configuration-page.ui")]
-public class UI.MachineConfigurationPage : Adw.NavigationPage {
-    private Virt.MachineEditor machine_editor;
-    private Virt.MachineInfo machine_info;
-
+public class UI.MachineConfigurationPage : UI.BasePropertiesPage {
     [GtkChild]
     private unowned Adw.ComboRow boot_devices_row;
-    [GtkChild]
-    private unowned Gtk.Label info_label;
-    [GtkChild]
-    private unowned Gtk.Button save_button;
-    [GtkChild]
-    private unowned Adw.ToastOverlay toast_overlay;
-
-    [GtkChild]
-    private unowned Adw.ViewStack stack;
-
-    [GtkChild]
-    private unowned GtkSource.Buffer xml_buffer;
-
-    private const string config_view_info_label =
-        _("Boxes uses Libvirt for managing virtual machine configurations. Adjust the domain properties to customize your box.");
-    private const string libvirt_domain_xml_docs_url =
-        "https://libvirt.org/formatdomain.html#element-and-attribute-overview";
-    private string xml_view_info_label =
-        _("Boxes uses Libvirt for managing virtual machine configurations. <a href='%s'>Learn more about the Libvirt Domain XML format</a>".printf (libvirt_domain_xml_docs_url));
 
     private string? domain_xml { get; private set; }
 
@@ -54,27 +32,24 @@ public class UI.MachineConfigurationPage : Adw.NavigationPage {
     public signal void changed ();
 
     construct {
-        GtkSource.init ();
-        xml_buffer.style_scheme = GtkSource.StyleSchemeManager.get_default().get_scheme ("oblivion");
-        xml_buffer.language = GtkSource.LanguageManager.get_default ().get_language ("xml");
-
+        save_button.visible = true;
+        save_button.clicked.connect (save_config_changes);
         /* Reset page when config changes. */
         changed.connect (setup_page);
     }
 
     public void set_machine (Virt.Machine machine) {
-        this.machine_editor = machine.editor;
-        this.machine_info = machine.info;
+        this.machine = machine;
+
         machine.info.bind_property ("title", this, "title", GLib.BindingFlags.SYNC_CREATE);
 
         setup_page ();
     }
 
     private void setup_page () {
-        domain_xml = machine_editor.get_xml () ?? "";
-        xml_buffer.set_text (domain_xml, domain_xml.length);
-
-        update_info_label ();
+        info_button.visible = true;
+        info_button.clicked.connect (() => { open_help ("vm-config-page"); });
+        header_bar.show_start_title_buttons = header_bar.show_end_title_buttons = false;
 
         setup_boot_devices_row ();
     }
@@ -83,41 +58,17 @@ public class UI.MachineConfigurationPage : Adw.NavigationPage {
         Gtk.Expression expression = new Gtk.PropertyExpression (typeof (Virt.BootOption), null, "title");
         boot_devices_row.set_expression (expression);
 
-        boot_devices_row.set_model (machine_info.get_bootable_devices ());
+        boot_devices_row.set_model (machine.info.get_bootable_devices ());
 
         boot_devices_row.notify["selected"].connect (() => {
           save_button.sensitive = true;
         });
     }
 
-    [GtkCallback]
-    private async void save_xml_config () {
-        domain_xml = xml_buffer.text;
-
-        try {
-            machine_editor.set_xml (domain_xml);
-        } catch (GLib.Error error) {
-            toast_overlay.add_toast (new Adw.Toast (_("Failed to save XML: %s").printf (error.message)));
-        }
-
+    private void save_config_changes () {
         var selected = (Virt.BootOption)boot_devices_row.get_selected_item ();
         if (selected != null)
-            machine_editor.set_boot_device (selected.device);
-
-        update_save_button_sensitivity ();
-        changed ();
-    }
-
-    [GtkCallback]
-    private void update_save_button_sensitivity () {
-        save_button.sensitive = (xml_buffer.text != domain_xml);
-    }
-
-    [GtkCallback]
-    private void update_info_label () {
-        if (stack.get_visible_child_name () == "configuration")
-            info_label.label = config_view_info_label;
-        else
-            info_label.label = xml_view_info_label;
+            machine.editor.set_boot_device (selected.device);
+        save_button.sensitive = false;
     }
 }

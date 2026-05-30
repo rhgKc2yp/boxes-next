@@ -1,111 +1,38 @@
 using Gtk 4.0;
 using Adw 1;
-using GtkSource 5;
 
-template $UIMachineConfigurationPage: Adw.NavigationPage {
+template $UIMachineConfigurationPage: $UI.BasePropertiesPage {
   title: _("Configuration");
   tag: "configuration-page";
 
-  Adw.ToolbarView {
-    [top]
-    Adw.HeaderBar {
-      show-end-title-buttons: false;
-      show-start-title-buttons: false;
+  child: Adw.PreferencesPage {
+    description: _("Boxes uses Libvirt for managing virtual machine configurations. Adjust the domain properties to customize your box");
+    Adw.PreferencesGroup {
+      Adw.ActionRow {
+        title: _("Libvirt Domain XML");
+        icon-name: "accessories-text-editor-symbolic";
+        activatable: true;
+        action-name: "navigation.push";
+        action-target: "'xml-editor-page'";
 
-      title-widget: Adw.ViewSwitcher {
-        stack: stack;
-        policy: wide;
-      };
-
-      [end]
-      Button save_button {
-        label: _("_Save");
-        use-underline: true;
-        sensitive: false;
-
-        clicked => $save_xml_config();
-
-        styles [ "suggested-action" ]
+        [suffix]
+        Image {
+          icon-name: "go-next-symbolic";
+        }
       }
 
-      [end]
-      MenuButton {
-        icon-name: "info-outline-symbolic";
-
-        popover: Gtk.Popover {
-          child: Label info_label {
-            use-markup: true;
-            wrap: true;
-            lines: 3;
-            max-width-chars: 30;
-            margin-start: 6;
-            margin-top: 6;
-            margin-end: 6;
-            margin-bottom: 6;
-          };
-        };
-      }
     }
 
-    content: Adw.ToastOverlay toast_overlay {
-      child: Adw.ViewStack stack {
-        notify::visible-child-name => $update_info_label();
+    Adw.PreferencesGroup {
+      Adw.ComboRow boot_devices_row {
+        title: _("_Startup Device");
+        use-underline: true;
 
-        Adw.ViewStackPage {
-          name: "configuration";
-          title: _("_Configuration");
-          use-underline: true;
-          icon-name: "preferences-system-symbolic";
-
-          child: Adw.PreferencesPage {
-            Adw.PreferencesGroup {
-              Adw.ComboRow boot_devices_row {
-                title: _("_Startup Device");
-                use-underline: true;
-
-                [prefix]
-                Image {
-                  icon-name: "view-list-symbolic";
-                }
-              }
-            }
-          };
+        [prefix]
+        Image {
+          icon-name: "view-list-symbolic";
         }
-
-        Adw.ViewStackPage {
-          name: "xml";
-          title: _("_XML");
-          use-underline: true;
-          icon-name: "accessories-text-editor-symbolic";
-
-          child: Gtk.ScrolledWindow {
-            vexpand: true;
-
-            GtkSource.View {
-              show-line-numbers: true;
-              show-line-marks: true;
-              highlight-current-line: true;
-              show-right-margin: true;
-              right-margin-position: 80;
-
-              monospace: true;
-              tab-width: 2;
-              insert-spaces-instead-of-tabs: true;
-              auto-indent: true;
-              indent-on-tab: true;
-              wrap-mode: word_char;
-
-              smart-backspace: true;
-              background-pattern: grid;
-
-              buffer: GtkSource.Buffer xml_buffer {
-                highlight-syntax: true;
-                changed => $update_save_button_sensitivity();
-              };
-            }
-          };
-        }
-      };
-    };
-  }
+      }
+    }
+  };
 }
