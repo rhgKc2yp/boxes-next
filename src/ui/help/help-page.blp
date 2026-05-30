@@ -3,11 +3,18 @@ using Adw 1;
 
 template $UIHelpPage: Adw.Dialog {
   content-width: 600;
+  content-height: 400;
   title: _("Virtual Machine Storage");
 
   child: Adw.ToolbarView {
     [top]
     Adw.HeaderBar {
+      [start]
+      Button new_window_button {
+        icon-name: "window-new-symbolic";
+
+        clicked => $on_new_window_button_clicked();
+      }
     }
 
     content: Adw.PreferencesPage preferences_page {

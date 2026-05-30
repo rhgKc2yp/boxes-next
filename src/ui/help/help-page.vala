@@ -23,13 +23,31 @@
 
 void open_help (string article_id) {
     var dialog = new UI.HelpPage (article_id);
+    var help_page = dialog.child;
 
+    dialog.open_in_new_window.connect (() => {
+        var window = new Adw.Window () {
+            title = dialog.title,
+            default_width = dialog.content_width,
+            default_height = dialog.content_height,
+        };
+
+        help_page.unparent ();
+        window.set_content (help_page);
+
+        window.present ();
+        dialog.close ();
+    });
     dialog.present (Boxes.app.active_window);
 }
 
 [GtkTemplate (ui = "/org/gnome/Boxes/help/help-page.ui")]
 public class UI.HelpPage : Adw.Dialog {
     public string text { get; set; }
+
+    [GtkChild]
+    private unowned Gtk.Button new_window_button;
+    public signal void open_in_new_window ();
 
     public HelpPage (string article_id) {
         load_article (article_id);
@@ -72,5 +90,12 @@ public class UI.HelpPage : Adw.Dialog {
         }
 
         this.text = string.joinv ("\n", formatted_lines);
+    }
+
+    [GtkCallback]
+    private void on_new_window_button_clicked () {
+        new_window_button.visible = false;
+
+        open_in_new_window ();
     }
 }
