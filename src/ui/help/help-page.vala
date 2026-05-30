@@ -36,7 +36,7 @@ void open_help (string article_id) {
         window.set_content (help_page);
 
         window.present ();
-        dialog.close ();
+        GLib.Timeout.add_once (200, () => { dialog.close (); });
     });
     dialog.present (Boxes.app.active_window);
 }
