@@ -60,22 +60,7 @@ template $UIMachinePropertiesDialog: Adw.Dialog {
               }
 
               Adw.PreferencesGroup {
-                Adw.ActionRow {
-                  title: _("Logs");
-                  activatable: true;
-                  action-name: "navigation.push";
-                  action-target: "'troubleshoot-page'";
 
-                  [prefix]
-                  Image {
-                    icon-name: "accessories-text-editor-symbolic";
-                  }
-
-                  [suffix]
-                  Gtk.Image {
-                    icon-name: "go-next-symbolic";
-                  }
-                }
 
                 Adw.ActionRow {
                   title: _("Configuration");
