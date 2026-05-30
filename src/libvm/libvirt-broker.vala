@@ -222,8 +222,19 @@ public class Virt.Broker: GLib.Object {
         connection.close ();
 
         connection = null;
-
         debug ("Closing connection with libvirt daemon");
+    }
+
+    public GLib.List<Virt.Machine> get_running_vms () {
+        var list = new GLib.List<Virt.Machine> ();
+        for (int idx = 0; idx < model.get_n_items (); idx++) {
+            Virt.Machine machine = model.get_item (idx) as Virt.Machine;
+
+            if (machine.info.is_running)
+                list.append (machine);
+        }
+
+        return list;
     }
 }
 

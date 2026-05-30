@@ -76,6 +76,8 @@ public class Boxes.Application : Adw.Application {
         var win = this.active_window;
         if (win == null) {
             win = new UI.Window (this);
+
+            win.close_request.connect (window_close_request);
         }
         win.present ();
 
@@ -108,17 +110,77 @@ public class Boxes.Application : Adw.Application {
         window.show_error (message, description, fatal);
     }
 
+    private bool ready_for_shutdown = false;
+    private bool window_close_request () {
+        var broker = Virt.Broker.get_default ();
+
+        if (get_windows ().length () > 1)
+            return false;
+
+        GLib.List<Virt.Machine> running_vms = broker.get_running_vms ();
+        uint n_running_vms = running_vms.length ();
+        if (ready_for_shutdown || n_running_vms == 0)
+            return false;
+
+        var dialog = new Adw.AlertDialog (null, null);
+        if (n_running_vms == 1) {
+            var machine = running_vms.first ().data as Virt.Machine;
+
+            dialog.set_heading (_("'%s' is still running").printf (machine.info.title));
+            dialog.set_body (_("You have a virtual machine still running. Do you want to stop it?"));
+        } else {
+            dialog.set_heading (_("Stop Virtual Machines?"));
+            dialog.set_body (_("You have %d virtual machines running. Do you want to stop them all?").printf ((int)n_running_vms));
+        }
+        dialog.add_responses ("cancel", _("Cancel"), "force-shutdown", _("Stop All and Close"));
+        dialog.set_response_appearance ("force-shutdown", Adw.ResponseAppearance.DESTRUCTIVE);
+
+        dialog.response.connect ((response) => {
+            if (response != "force-shutdown")
+                return;
+
+            running_vms.foreach ((machine) => {
+                ready_for_shutdown = false;
+
+                machine.stopped.connect (() => {
+                    ready_for_shutdown = true;
+                    active_window.close ();
+                });
+
+                try {
+                    machine.force_shutdown ();
+                } catch (GLib.Error error) {
+                    warning ("Failed to shutdown VM. Trying again...");
+
+                    try {
+                        machine.force_shutdown ();
+                    } catch (GLib.Error error) {
+                        warning ("Failed to shutdown '%s', the Boxes Flatpak process might linger around after the window closes", machine.info.title);
+                    }
+                }
+            });
+        });
+
+        dialog.present (active_window);
+        return !ready_for_shutdown;
+    }
+
+
+    public bool can_close = true;
     public override void shutdown () {
         cancellable.cancel ();
 
         var broker = Virt.Broker.get_default ();
+
+        /* The connection is closed when the last active window is closed.
+         * Let's wait until VMs are shut down so that the broker can be disconnected safely.
+         * Otherwise, the virtqemud daemon is left running in the background when the app window closes. */
         broker.connection_closed.connect (() => {
             debug ("Libvirt daemon will shutdown in 5 seconds");
 
             base.shutdown ();
         });
         broker.close_connection ();
-        debug ("Closing Libvirt daemon connection...");
     }
 
     private void on_about_action () {
