@@ -45,13 +45,32 @@ public class UI.HelpPage : Adw.Dialog {
             var lines = content.split ("\n", 2);
             if (lines.length > 0) {
                 var title_line = lines[0].strip ();
-                this.title = title_line;
+                this.title = title_line.substring (2);
             }
 
-            if (lines.length > 1)
-                this.text = lines[1].strip ();
+            format_text (lines[1].strip ());
         } catch (GLib.Error error) {
             warning ("Failed to load help article '%s': %s", article_id, error.message);
         }
+    }
+
+    private void format_text (string md_text) {
+        var lines = md_text.split ("\n");
+        var formatted_lines = new string[lines.length];
+
+        for (int i = 0; i < lines.length; i++) {
+            var line = lines[i];
+            if (line.has_prefix ("## ")) {
+                var heading = line.substring (3);
+                formatted_lines[i] = "<big><b>%s</b></big>".printf (Markup.escape_text (heading));
+            } else if (line.has_prefix ("### ")) {
+                var heading = line.substring (4);
+                formatted_lines[i] = "<b>%s</b>".printf (Markup.escape_text (heading));
+            } else {
+                formatted_lines[i] = line;
+            }
+        }
+
+        this.text = string.joinv ("\n", formatted_lines);
     }
 }
