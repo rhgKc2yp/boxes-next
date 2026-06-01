@@ -55,7 +55,7 @@ public class Boxes.Application : Adw.Application {
         ActionEntry[] action_entries = {
             { "about", this.on_about_action },
             { "preferences", this.on_preferences_action },
-            { "quit", this.quit }
+            { "quit", this.on_quit_action }
         };
         this.add_action_entries (action_entries, this);
         this.set_accels_for_action ("app.quit", {"<primary>q"});
@@ -110,8 +110,17 @@ public class Boxes.Application : Adw.Application {
         window.show_error (message, description, fatal);
     }
 
+    private void on_quit_action () {
+        if (!check_running_vms ())
+            quit ();
+    }
+
     private bool ready_for_shutdown = false;
     private bool window_close_request () {
+        return check_running_vms ();
+    }
+
+    private bool check_running_vms () {
         var broker = Virt.Broker.get_default ();
 
         if (get_windows ().length () > 1)
