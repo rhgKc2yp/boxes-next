@@ -132,14 +132,14 @@ public class Virt.MachineMetadata: GLib.Object {
         return "/org/gnome/Boxes/%s.svg".printf (logo_file);
     }
 
-    public static bool logo_file_exists (string filename) {
-        string path = "/org/gnome/Boxes/%s.svg".printf (filename);
+    public static bool logo_file_exists (string? filename) {
         try {
+            string path = "/org/gnome/Boxes/%s.svg".printf (filename);
             GLib.resources_lookup_data (path, GLib.ResourceLookupFlags.NONE);
 
             return true;
         } catch (GLib.Error error) {
-            print ("Logo resource '%s' doesn't exist: %s", path, error.message);
+            debug (error.message);
         }
 
         return false;
