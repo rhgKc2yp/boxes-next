@@ -86,6 +86,9 @@ public class Virt.MachineCreator: GLib.Object {
         };
 
         bool is_installer_media = source_media.is_installer_media;
+        string logo = Virt.MachineMetadata.logo_file_exists (os.short_id) ? os.short_id :
+            Virt.MachineMetadata.logo_file_exists (os.distro) ? os.distro : "";
+
         Virt.MachineMetadata.set_initial_metadata (domain, {
             "os-state", is_installer_media ? "installing" : "installed",
             "install-source", is_installer_media ? "installer-media" : "disk-image",
@@ -94,7 +97,7 @@ public class Virt.MachineCreator: GLib.Object {
             "osinfo-id", Markup.escape_text (os.get_id ()),
             "managed", "yes",
             "creation-date", new DateTime.now_local ().to_unix ().to_string (),
-            "vendor", os.get_distro () ?? "",
+            "vendor", logo,
         });
 
         domain.set_virt_type (GVirConfig.DomainVirtType.KVM);

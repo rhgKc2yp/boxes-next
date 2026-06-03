@@ -114,32 +114,34 @@ public class Virt.MachineMetadata: GLib.Object {
 
     public string? get_os_logo () {
         string? id = get_metadata_property ("osinfo-id");
-        string? distro = null;
+        string? logo_file = get_metadata_property ("vendor");
 
-        if (id == null || id == "")
-            return GENERIC_OS_LOGO;
-
-        distro = get_metadata_property ("vendor");
-        if (distro == null || distro == "") {
-            distro = GENERIC_OS_LOGO;
-
+        if (logo_file == null || logo_file == "") {
             /* If the "vendor" metadata property is not set, we try to derive a logo from the Osinfo OS id. */
             Osinfo.Db db = Virt.OsinfoDb.get_default ();
             Osinfo.Os os = db.get_os (id);
-            if (os != null)
-                distro = os.get_distro () ?? distro;
+
+            if (logo_file_exists (os.short_id))
+                logo_file = os.short_id;
+            else if (logo_file_exists (os.distro))
+                logo_file = os.distro;
             else
-                warning ("Cannot find os with id: '%s'", id);
+                logo_file = GENERIC_OS_LOGO;
         }
 
-        string logo_path = "/org/gnome/Boxes/%s.svg".printf (distro);
+        return "/org/gnome/Boxes/%s.svg".printf (logo_file);
+    }
 
+    public static bool logo_file_exists (string filename) {
+        string path = "/org/gnome/Boxes/%s.svg".printf (filename);
         try {
-            GLib.resources_lookup_data (logo_path, GLib.ResourceLookupFlags.NONE);
+            GLib.resources_lookup_data (path, GLib.ResourceLookupFlags.NONE);
+
+            return true;
         } catch (GLib.Error error) {
-            logo_path = "/org/gnome/Boxes/%s.svg".printf (GENERIC_OS_LOGO);
+            print ("Logo resource '%s' doesn't exist: %s", path, error.message);
         }
 
-        return logo_path;
+        return false;
     }
 }
