@@ -34,10 +34,11 @@ public class UI.OsRow : Adw.ActionRow {
     construct {
         activatable = true;
         notify["os"].connect (() => {
-           title = os.name.replace (" Unknown", "");
-           logo.resource = "/org/gnome/Boxes/%s.svg".printf (os.distro);
-           if (logo.resource == null)
-               logo.icon_name = "media-optical-symbolic";
+            title = os.name.replace (" Unknown", "");
+
+            string logo_name = Virt.MachineMetadata.logo_file_exists (os.short_id) ? os.short_id :
+                Virt.MachineMetadata.logo_file_exists (os.distro) ? os.distro : "generic";
+            logo.resource = "/org/gnome/Boxes/%s.png".printf (logo_name);
         });
 
     }
