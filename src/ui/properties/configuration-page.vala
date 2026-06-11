@@ -31,19 +31,11 @@ public class UI.MachineConfigurationPage : UI.BasePropertiesPage {
     /* Emitted when the VM config has been changed. */
     public signal void changed ();
 
-    construct {
-        save_button.visible = true;
-        save_button.clicked.connect (save_config_changes);
-        /* Reset page when config changes. */
-        changed.connect (setup_page);
-    }
-
     public override void setup_page () {
         machine.info.bind_property ("title", this, "title", GLib.BindingFlags.SYNC_CREATE);
 
         info_button.visible = true;
         info_button.clicked.connect (() => { open_help ("vm-config-page"); });
-        header_bar.show_start_title_buttons = header_bar.show_end_title_buttons = false;
 
         setup_boot_devices_row ();
     }
@@ -55,14 +47,9 @@ public class UI.MachineConfigurationPage : UI.BasePropertiesPage {
         boot_devices_row.set_model (machine.info.get_bootable_devices ());
 
         boot_devices_row.notify["selected"].connect (() => {
-          save_button.sensitive = true;
+            var selected = (Virt.BootOption)boot_devices_row.get_selected_item ();
+            if (selected != null)
+                machine.editor.set_boot_device (selected.device);
         });
-    }
-
-    private void save_config_changes () {
-        var selected = (Virt.BootOption)boot_devices_row.get_selected_item ();
-        if (selected != null)
-            machine.editor.set_boot_device (selected.device);
-        save_button.sensitive = false;
     }
 }
