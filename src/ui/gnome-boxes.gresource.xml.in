@@ -24,6 +24,7 @@
 
     <file preprocess="xml-stripblanks">properties/base-properties-page.ui</file>
     <file preprocess="xml-stripblanks">properties/configuration-page.ui</file>
+    <file preprocess="xml-stripblanks">properties/general-page.ui</file>
     <file preprocess="xml-stripblanks">properties/machine-properties-dialog.ui</file>
     <file preprocess="xml-stripblanks">properties/shares-page.ui</file>
     <file preprocess="xml-stripblanks">properties/snapshot-page.ui</file>

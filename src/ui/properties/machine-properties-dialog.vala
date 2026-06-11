@@ -30,12 +30,7 @@ public class UI.MachinePropertiesDialog : Adw.Dialog {
     private Virt.Machine machine;
 
     [GtkChild]
-    private unowned Adw.EntryRow name_row;
-
-    [GtkChild]
-    private unowned Adw.PreferencesGroup memory_group;
-    [GtkChild]
-    private unowned UI.RamRow ram_row;
+    private unowned UI.MachineGeneralPage general_page;
     [GtkChild]
     private unowned UI.MachineStoragePage storage_page;
     [GtkChild]
@@ -60,21 +55,13 @@ public class UI.MachinePropertiesDialog : Adw.Dialog {
         title = machine.info.title;
         bind_property ("title", machine.info, "title", GLib.BindingFlags.DEFAULT);
 
-        name_row.text = machine.info.title;
-        name_row.bind_property ("text", machine.info, "title", GLib.BindingFlags.DEFAULT);
-
-        ram_row.value = machine.info.ram_memory;
-        ram_row.bind_property ("value", machine.info, "ram-memory", GLib.BindingFlags.DEFAULT);
-
         setup ();
         configuration_page.changed.connect (setup);
     }
 
     private void setup () {
+        general_page.set_machine (machine);
         storage_page.set_machine (machine);
-
-        if (machine.info.is_running)
-            memory_group.description = _("Changes to the settings below take effect after you restart your box.");
 
         snapshots_page.set_machine (machine);
         shares_page.set_machine (machine);
