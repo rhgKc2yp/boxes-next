@@ -1,0 +1,75 @@
+using Gtk 4.0;
+using Adw 1;
+
+template $UIMachineSharesPage: $UI.BasePropertiesPage {
+  title: _("Shares");
+
+  child: Adw.ToolbarView {
+    content: Adw.PreferencesPage {
+      description: _("Share resources between your computer and this box. These integration features require the box to be running and properly configured. <a href='#'>Learn more</a>.");
+
+      Adw.PreferencesGroup {
+        visible: bind ssh_cmd_row.visible;
+
+        Adw.ActionRow ssh_cmd_row {
+          title: _("SSH Login Command");
+
+          styles [ "property" ]
+
+          [suffix]
+          Box {
+            Button {
+              icon-name: "edit-copy-symbolic";
+              tooltip-text: _("Copy SSH login command");
+              valign: center;
+
+              clicked => $copy_ssh_login_command();
+
+              styles [ "flat" ]
+            }
+
+            Button {
+              icon-name: "utilities-terminal-symbolic";
+              tooltip-text: _("Launch in a terminal");
+              valign: center;
+
+              clicked => $launch_ssh_command_in_terminal();
+
+              styles [ "flat" ]
+            }
+          }
+        }
+      }
+
+      Adw.PreferencesGroup {
+        Adw.ActionRow cdrom_row {
+          title: _("Disc Image");
+
+          styles [ "property" ]
+
+          [prefix]
+          Image {
+            icon-name: "drive-optical-symbolic";
+          }
+
+          [suffix]
+          Button eject_button {
+            icon-name: "media-eject-symbolic";
+            valign: center;
+            tooltip-text: _("Eject disc media");
+
+            clicked => $on_eject_cdrom_button_clicked_cb();
+          }
+
+          [suffix]
+          Button {
+            label: _("Select");
+            valign: center;
+
+            clicked => $on_select_cdrom_file_clicked();
+          }
+        }
+      }
+    };
+  };
+}
