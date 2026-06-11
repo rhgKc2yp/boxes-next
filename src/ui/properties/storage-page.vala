@@ -25,6 +25,9 @@
 public class UI.MachineStoragePage : UI.BasePropertiesPage {
     private Virt.MachineStorage machine_storage;
 
+    [GtkChild]
+    private unowned UI.RamRow ram_row;
+
     private int64 used_space;
     private double max_storage;
     private Gtk.Adjustment adjustment;
@@ -66,6 +69,10 @@ public class UI.MachineStoragePage : UI.BasePropertiesPage {
         machine_storage = machine.storage;
 
         title = _("%s Storage").printf (machine.info.title);
+
+
+        ram_row.value = machine.info.ram_memory;
+        ram_row.bind_property ("value", machine.info, "ram-memory", GLib.BindingFlags.DEFAULT);
 
         var host = Virt.Broker.get_default ().host_resources;
         used_space = machine_storage.get_used_space ();

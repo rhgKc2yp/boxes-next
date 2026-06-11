@@ -6,9 +6,19 @@ template $UIMachineStoragePage: $UI.BasePropertiesPage {
   title: _("Storage");
 
   child: Adw.PreferencesPage {
-    description: _("Changing the disk size can break some guest operating systems.");
 
     Adw.PreferencesGroup {
+      $UIRamRow ram_row {
+        [prefix]
+        Image {
+          icon-name: "emblem-system-symbolic";
+        }
+      }
+    }
+
+    Adw.PreferencesGroup {
+      description: _("Changing the disk size can break some guest operating systems.");
+
       Gtk.Overlay {
         [overlay]
         Gtk.Scale disk_scale {

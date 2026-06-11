@@ -26,19 +26,8 @@ public class UI.MachineGeneralPage : UI.BasePropertiesPage {
     [GtkChild]
     private unowned Adw.EntryRow name_row;
 
-    [GtkChild]
-    private unowned Adw.PreferencesGroup memory_group;
-    [GtkChild]
-    private unowned UI.RamRow ram_row;
-
     public override void setup_page () {
-        if (machine.info.is_running)
-            memory_group.description = _("Changes to the settings below take effect after you restart your box.");
-
         name_row.text = machine.info.title;
         name_row.bind_property ("text", machine.info, "title", GLib.BindingFlags.DEFAULT);
-
-        ram_row.value = machine.info.ram_memory;
-        ram_row.bind_property ("value", machine.info, "ram-memory", GLib.BindingFlags.DEFAULT);
     }
 }
