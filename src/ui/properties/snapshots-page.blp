@@ -1,26 +1,31 @@
 using Gtk 4.0;
 using Adw 1;
 
-template $UISnapshotsPage: Adw.Bin {
-  child: Adw.ToastOverlay toast_overlay {
-    child: Adw.PreferencesPage {
-      description: _("Snapshots capture the exact state of your virtual machine at a specific moment. Create them to establish restore points that allow you to revert to a stable configuration after updates or experimental changes.");
+template $UISnapshotsPage: Adw.NavigationPage {
+  child: Adw.ToolbarView {
+    [top]
+    Adw.HeaderBar {}
 
-      Adw.PreferencesGroup {
-        Adw.ButtonRow create_snapshot_button {
-          title: _("_Create Snapshot");
-          use-underline: true;
-          start-icon-name: "list-add-symbolic";
+    content: Adw.ToastOverlay toast_overlay {
+      child: Adw.PreferencesPage {
+        description: _("Snapshots capture the exact state of your virtual machine at a specific moment. Create them to establish restore points that allow you to revert to a stable configuration after updates or experimental changes.");
 
-          activated => $on_create_snapshot_button_clicked_cb();
+        Adw.PreferencesGroup {
+          Adw.ButtonRow create_snapshot_button {
+            title: _("_Create Snapshot");
+            use-underline: true;
+            start-icon-name: "list-add-symbolic";
 
-          styles [ "suggested-action" ]
+            activated => $on_create_snapshot_button_clicked_cb();
+
+            styles [ "suggested-action" ]
+          }
         }
-      }
 
-      Adw.PreferencesGroup snapshots_group {
-        visible: false;
-      }
+        Adw.PreferencesGroup snapshots_group {
+          visible: false;
+        }
+      };
     };
   };
 }

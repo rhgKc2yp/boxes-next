@@ -3,29 +3,65 @@ using Adw 1;
 
 template $UIMachinePropertiesDialog: Adw.Dialog {
   title: _("Properties");
-  content-width: 600;
-  content-height: 440;
+  content-width: 960;
+  content-height: 770;
+  width-request: 360;
+  height-request: 150;
 
-  Adw.NavigationView navigation {
-    Adw.NavigationPage {
-      title: _("Properties");
+  child: Adw.NavigationSplitView {
+    sidebar: Adw.NavigationPage sidebar_page {
+      title: bind template.title;
 
       child: Adw.ToolbarView {
         [top]
-        Adw.HeaderBar {
-          title-widget: Adw.ViewSwitcher {
-            stack: stack;
-            policy: wide;
-          };
-        }
+        Adw.HeaderBar {}
 
-        content: Adw.ViewStack stack {
-          Adw.ViewStackPage {
-            title: _("_General");
-            use-underline: true;
-            icon-name: "document-properties-symbolic";
+        content: Adw.Sidebar sidebar {
+          activated => $on_sidebar_activated_cb();
 
-            child: Adw.PreferencesPage {
+          Adw.SidebarSection {
+            $UIPropertiesSidebarItem {
+              title: _("General");
+              icon-name: "document-properties-symbolic";
+              page-tag: "general";
+            }
+            $UIPropertiesSidebarItem {
+              title: _("Resources");
+              icon-name: "emblem-system-symbolic";
+              page-tag: "resources";
+            }
+
+            $UIPropertiesSidebarItem {
+              title: _("Shares");
+              icon-name: "folder-publicshare-symbolic";
+              page-tag: "shares";
+            }
+            $UIPropertiesSidebarItem {
+              title: _("Snapshots");
+              icon-name: "edit-copy-symbolic";
+              page-tag: "snapshots";
+            }
+            $UIPropertiesSidebarItem {
+              title: _("Configuration");
+              icon-name: "preferences-system-symbolic";
+              page-tag: "configuration";
+            }
+          }
+        };
+      };
+    };
+
+    content: Adw.NavigationPage {
+      child: Adw.NavigationView navigation {
+        Adw.NavigationPage {
+          tag: "general";
+          title: _("General");
+
+          child: Adw.ToolbarView {
+            [top]
+            Adw.HeaderBar {}
+
+            content: Adw.PreferencesPage {
               Adw.PreferencesGroup {
                 Adw.EntryRow name_row {
                   title: _("_Name");
@@ -40,54 +76,20 @@ template $UIMachinePropertiesDialog: Adw.Dialog {
                     icon-name: "emblem-system-symbolic";
                   }
                 }
-
-                Adw.ActionRow {
-                  title: _("Storage");
-                  activatable: true;
-                  action-name: "navigation.push";
-                  action-target: "'storage-page'";
-
-                  [prefix]
-                  Image {
-                    icon-name: "drive-harddisk-symbolic";
-                  }
-
-                  [suffix]
-                  Gtk.Image {
-                    icon-name: "go-next-symbolic";
-                  }
-                }
-              }
-
-              Adw.PreferencesGroup {
-
-
-                Adw.ActionRow {
-                  title: _("Configuration");
-                  activatable: true;
-                  action-name: "navigation.push";
-                  action-target: "'configuration-page'";
-
-                  [prefix]
-                  Image {
-                    icon-name: "preferences-system-symbolic";
-                  }
-
-                  [suffix]
-                  Gtk.Image {
-                    icon-name: "go-next-symbolic";
-                  }
-                }
               }
             };
-          }
+          };
+        }
 
-          Adw.ViewStackPage {
-            title: _("Shares");
-            use-underline: true;
-            icon-name: "folder-publicshare-symbolic";
+        Adw.NavigationPage {
+          tag: "shares";
+          title: _("Shares");
 
-            child: Adw.PreferencesPage {
+          child: Adw.ToolbarView {
+            [top]
+            Adw.HeaderBar {}
+
+            content: Adw.PreferencesPage {
               description: _("Share resources between your computer and this box. These integration features require the box to be running and properly configured. <a href='#'>Learn more</a>.");
 
               Adw.PreferencesGroup {
@@ -153,25 +155,26 @@ template $UIMachinePropertiesDialog: Adw.Dialog {
                 }
               }
             };
-          }
+          };
+        }
 
-          Adw.ViewStackPage {
-            title: _("_Snapshots");
-            use-underline: true;
-            icon-name: "edit-copy-symbolic";
+        $UI.SnapshotsPage snapshots_page {
+          tag: "snapshots";
+        }
 
-            child: $UI.SnapshotsPage snapshots_page {};
-          }
-        };
+        $UIMachineStoragePage storage_page {
+          tag: "resources";
+        }
+
+        $UIMachineTroubleshootPage troubleshoot_page {
+        }
+
+        $UIMachineConfigurationPage configuration_page {
+          tag: "configuration";
+        }
+
+        $UIXMLEditorPage xml_editor_page {}
       };
-    }
-
-    $UIMachineStoragePage storage_page {}
-
-    $UIMachineTroubleshootPage troubleshoot_page {}
-
-    $UIMachineConfigurationPage configuration_page {}
-
-    $UIXMLEditorPage xml_editor_page {}
-  }
+    };
+  };
 }

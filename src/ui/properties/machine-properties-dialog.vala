@@ -55,8 +55,16 @@ public class UI.MachinePropertiesDialog : Adw.Dialog {
     [GtkChild]
     private unowned UI.SnapshotsPage snapshots_page;
 
+    [GtkChild]
+    private unowned Adw.Sidebar sidebar;
+    [GtkChild]
+    private unowned Adw.NavigationView navigation;
+
     public MachinePropertiesDialog (Virt.Machine machine) {
         this.machine = machine;
+
+        title = machine.info.title;
+        bind_property ("title", machine.info, "title", GLib.BindingFlags.DEFAULT);
 
         name_row.text = machine.info.title;
         name_row.bind_property ("text", machine.info, "title", GLib.BindingFlags.DEFAULT);
@@ -151,4 +159,20 @@ public class UI.MachinePropertiesDialog : Adw.Dialog {
     private async void copy_ssh_login_command () {
         get_clipboard ().set_text (vsock_ssh_command);
     }
+
+    [GtkCallback]
+    private void on_sidebar_activated_cb () {
+        var item = sidebar.selected_item as UI.PropertiesSidebarItem;
+
+        Adw.NavigationPage page = navigation.find_page (item.page_tag);
+        navigation.replace ({ page });
+    }
+
+    static construct {
+        typeof (PropertiesSidebarItem).ensure ();
+    }
+}
+
+public class UI.PropertiesSidebarItem : Adw.SidebarItem {
+    public string page_tag { get; construct; }
 }

@@ -22,7 +22,7 @@
  */
 
 [GtkTemplate (ui = "/org/gnome/Boxes/properties/snapshots-page.ui")]
-public class UI.SnapshotsPage : Adw.Bin {
+public class UI.SnapshotsPage : Adw.NavigationPage {
     private Virt.Snapshots machine_snapshots;
 
     [GtkChild]
