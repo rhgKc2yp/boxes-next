@@ -19,6 +19,14 @@ template $UIMachineStoragePage: $UI.BasePropertiesPage {
     Adw.PreferencesGroup {
       description: _("Changing the disk size can break some guest operating systems.");
 
+      header-suffix: Button {
+        icon-name: "info-outline-symbolic";
+
+        styles [ "flat" ]
+
+        clicked => $open_help_for_page (template);
+      };
+
       Gtk.Overlay {
         [overlay]
         Gtk.Scale disk_scale {

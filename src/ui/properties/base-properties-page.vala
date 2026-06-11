@@ -80,7 +80,4 @@ public abstract class UI.BasePropertiesPage : Adw.NavigationPage {
 
         child.sensitive = true;
     }
-
-    construct {
-    }
 }

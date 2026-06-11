@@ -90,11 +90,6 @@ public class UI.MachineStoragePage : UI.BasePropertiesPage {
             GLib.SignalHandler.unblock (adjustment, adjustment_value_handler);
         }
         on_max_disk_size_changed ();
-
-        info_button.visible = true;
-        info_button.clicked.connect (() => {
-            open_help ("vm-storage");
-        });
     }
 
     [GtkCallback]
@@ -132,5 +127,10 @@ public class UI.MachineStoragePage : UI.BasePropertiesPage {
     [GtkCallback]
     private bool on_disk_size_scroll_event (Gtk.EventControllerScroll controller, double dx, double dy) {
         return true;
+    }
+
+    [GtkCallback]
+    private void open_help_for_page () {
+        open_help ("vm-storage");
     }
 }
