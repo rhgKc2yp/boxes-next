@@ -22,16 +22,13 @@
  */
 
 [GtkTemplate (ui = "/org/gnome/Boxes/properties/snapshots-page.ui")]
-public class UI.SnapshotsPage : Adw.NavigationPage {
+public class UI.SnapshotsPage : UI.BasePropertiesPage {
     private Virt.Snapshots machine_snapshots;
-
-    [GtkChild]
-    private unowned Adw.ToastOverlay toast_overlay;
 
     [GtkChild]
     private unowned Adw.PreferencesGroup snapshots_group;
 
-    public void set_machine (Virt.Machine machine) {
+    public override void setup_page () {
         this.machine_snapshots = machine.snapshots;
 
         snapshots_group.bind_model (machine_snapshots.model, create_snapshot_row);

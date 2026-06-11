@@ -76,4 +76,6 @@ public class UI.SnapshotPage : UI.BasePropertiesPage {
         var navigation = get_ancestor (typeof (Adw.NavigationView)) as Adw.NavigationView;
         navigation.pop ();
     }
+
+    public override void setup_page () {}
 }

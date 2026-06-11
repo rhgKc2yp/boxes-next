@@ -33,9 +33,7 @@ public class UI.MachineSharesPage : UI.BasePropertiesPage {
     private string vsock_ssh_command;
 
 
-    public void set_machine (Virt.Machine machine) {
-        this.machine = machine;
-
+    public override void setup_page () {
         setup_cdrom_device_row ();
         setup_vsock_row ();
     }

@@ -44,15 +44,9 @@ public class UI.XMLEditorPage : UI.BasePropertiesPage {
         header_bar.show_start_title_buttons = header_bar.show_end_title_buttons = false;
     }
 
-    public void set_machine (Virt.Machine machine) {
-        this.machine = machine;
-
+    public override void setup_page () {
         machine.info.bind_property ("title", this, "title", GLib.BindingFlags.SYNC_CREATE);
 
-        setup_page ();
-    }
-
-    private void setup_page () {
         domain_xml = machine.editor.get_xml () ?? "";
         xml_buffer.set_text (domain_xml, domain_xml.length);
 

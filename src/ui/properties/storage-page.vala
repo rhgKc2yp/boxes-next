@@ -62,16 +62,11 @@ public class UI.MachineStoragePage : UI.BasePropertiesPage {
         hiding.connect (setup_page);
     }
 
-    public void set_machine (Virt.Machine machine) {
-        this.machine = machine;
-
+    public override void setup_page () {
         machine_storage = machine.storage;
 
         title = _("%s Storage").printf (machine.info.title);
-        setup_page ();
-    }
 
-    private void setup_page () {
         var host = Virt.Broker.get_default ().host_resources;
         used_space = machine_storage.get_used_space ();
         max_storage = (double) host.disk;

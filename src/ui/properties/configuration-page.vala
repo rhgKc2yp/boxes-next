@@ -38,15 +38,9 @@ public class UI.MachineConfigurationPage : UI.BasePropertiesPage {
         changed.connect (setup_page);
     }
 
-    public void set_machine (Virt.Machine machine) {
-        this.machine = machine;
-
+    public override void setup_page () {
         machine.info.bind_property ("title", this, "title", GLib.BindingFlags.SYNC_CREATE);
 
-        setup_page ();
-    }
-
-    private void setup_page () {
         info_button.visible = true;
         info_button.clicked.connect (() => { open_help ("vm-config-page"); });
         header_bar.show_start_title_buttons = header_bar.show_end_title_buttons = false;

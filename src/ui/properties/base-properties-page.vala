@@ -22,9 +22,9 @@
  */
 
 [GtkTemplate (ui = "/org/gnome/Boxes/properties/base-properties-page.ui")]
-public class UI.BasePropertiesPage : Adw.NavigationPage {
+public abstract class UI.BasePropertiesPage : Adw.NavigationPage {
     private Virt.Machine _machine;
-    protected Virt.Machine machine {
+    public Virt.Machine machine {
         get {
             return _machine;
         }
@@ -32,11 +32,14 @@ public class UI.BasePropertiesPage : Adw.NavigationPage {
         set {
             _machine = value;
 
+            banner.revealed = machine.info.is_running;
             machine.info.bind_property ("is-running", banner, "revealed",
                                         GLib.BindingFlags.SYNC_CREATE);
             machine.info.bind_property ("is-running", child, "sensitive",
                                         GLib.BindingFlags.SYNC_CREATE |
                                         GLib.BindingFlags.INVERT_BOOLEAN);
+
+            setup_page ();
         }
     }
 
@@ -60,6 +63,8 @@ public class UI.BasePropertiesPage : Adw.NavigationPage {
             toast_overlay.child = value;
         }
     }
+
+    public abstract void setup_page ();
 
     [GtkCallback]
     private void shutdown_machine () {

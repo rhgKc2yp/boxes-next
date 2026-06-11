@@ -30,21 +30,6 @@ public class UI.MachinePropertiesDialog : Adw.Dialog {
     private Virt.Machine machine;
 
     [GtkChild]
-    private unowned UI.MachineGeneralPage general_page;
-    [GtkChild]
-    private unowned UI.MachineStoragePage storage_page;
-    [GtkChild]
-    private unowned UI.MachineTroubleshootPage troubleshoot_page;
-    [GtkChild]
-    private unowned UI.MachineConfigurationPage configuration_page;
-    [GtkChild]
-    private unowned UI.XMLEditorPage xml_editor_page;
-    [GtkChild]
-    private unowned UI.MachineSharesPage shares_page;
-    [GtkChild]
-    private unowned UI.SnapshotsPage snapshots_page;
-
-    [GtkChild]
     private unowned Adw.Sidebar sidebar;
     [GtkChild]
     private unowned Adw.NavigationView navigation;
@@ -55,31 +40,28 @@ public class UI.MachinePropertiesDialog : Adw.Dialog {
         title = machine.info.title;
         bind_property ("title", machine.info, "title", GLib.BindingFlags.DEFAULT);
 
-        setup ();
-        configuration_page.changed.connect (setup);
-    }
-
-    private void setup () {
-        general_page.set_machine (machine);
-        storage_page.set_machine (machine);
-
-        snapshots_page.set_machine (machine);
-        shares_page.set_machine (machine);
-        troubleshoot_page.set_machine (machine);
-        configuration_page.set_machine (machine);
-        xml_editor_page.set_machine (machine);
+        on_sidebar_activated_cb ();
     }
 
     [GtkCallback]
     private void on_sidebar_activated_cb () {
         var item = sidebar.selected_item as UI.PropertiesSidebarItem;
 
-        Adw.NavigationPage page = navigation.find_page (item.page_tag);
+        var page = navigation.find_page (item.page_tag) as UI.BasePropertiesPage;
+        page.machine = machine;
+
         navigation.replace ({ page });
     }
 
     static construct {
         typeof (PropertiesSidebarItem).ensure ();
+        typeof (MachineGeneralPage).ensure ();
+        typeof (MachineConfigurationPage).ensure ();
+        typeof (MachineSharesPage).ensure ();
+        typeof (SnapshotsPage).ensure ();
+        typeof (MachineStoragePage).ensure ();
+        typeof (XMLEditorPage).ensure ();
+        typeof (MachineTroubleshootPage).ensure ();
     }
 }
 

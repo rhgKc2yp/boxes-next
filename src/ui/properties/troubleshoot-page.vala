@@ -32,9 +32,7 @@ public class UI.MachineTroubleshootPage : UI.BasePropertiesPage {
 
     private string machine_title = "";
 
-    public void set_machine (Virt.Machine machine) {
-        this.machine = machine;
-
+    public override void setup_page () {
         machine_title = machine.info.get_machine_title ();
         /* Translators: %s is the title of the virtual machine. e.g. "GNOME OS" */
         title = _("%s Logs").printf (machine_title);

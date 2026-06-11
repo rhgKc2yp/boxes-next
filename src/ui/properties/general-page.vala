@@ -31,9 +31,7 @@ public class UI.MachineGeneralPage : UI.BasePropertiesPage {
     [GtkChild]
     private unowned UI.RamRow ram_row;
 
-    public void set_machine (Virt.Machine machine) {
-        this.machine = machine;
-
+    public override void setup_page () {
         if (machine.info.is_running)
             memory_group.description = _("Changes to the settings below take effect after you restart your box.");
 
