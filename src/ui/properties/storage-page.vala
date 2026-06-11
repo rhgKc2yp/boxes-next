@@ -68,9 +68,6 @@ public class UI.MachineStoragePage : UI.BasePropertiesPage {
     public override void setup_page () {
         machine_storage = machine.storage;
 
-        title = _("%s Storage").printf (machine.info.title);
-
-
         ram_row.value = machine.info.ram_memory;
         ram_row.bind_property ("value", machine.info, "ram-memory", GLib.BindingFlags.DEFAULT);
 
