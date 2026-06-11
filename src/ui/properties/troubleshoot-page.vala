@@ -26,7 +26,7 @@ public class UI.MachineTroubleshootPage : UI.BasePropertiesPage {
     [GtkChild]
     private unowned Gtk.Stack stack;
     [GtkChild]
-    private unowned Adw.PreferencesGroup log_group;
+    private unowned Gtk.ListView log_list_view;
     [GtkChild]
     private unowned Gtk.ActionBar action_bar;
 
@@ -37,8 +37,9 @@ public class UI.MachineTroubleshootPage : UI.BasePropertiesPage {
         /* Translators: %s is the title of the virtual machine. e.g. "GNOME OS" */
         title = _("%s Logs").printf (machine_title);
 
-        shown.connect (page_shown);
-        log_group.bind_model (machine.logs, create_log_row);
+        log_list_view.model = new Gtk.NoSelection (machine.logs);
+
+        page_shown.begin ();
     }
 
     private async void page_shown () {
@@ -49,14 +50,6 @@ public class UI.MachineTroubleshootPage : UI.BasePropertiesPage {
         } catch (GLib.Error error) {
             toast_overlay.add_toast (new Adw.Toast (error.message));
         }
-    }
-
-    private Gtk.Widget create_log_row (GLib.Object item) {
-        var log = item as Gtk.StringObject;
-
-        return new Adw.ActionRow () {
-            title = log.string,
-        };
     }
 
     private string? get_log_text () {
