@@ -211,17 +211,19 @@ public class Virt.Machine: GLib.Object {
         string path = Path.build_filename (Environment.get_user_cache_dir (),
                                            "libvirt", "qemu", "log",
                                            name + ".log");
-        uint8[] raw;
+
         GLib.File file = GLib.File.new_for_path (path);
-        yield file.load_contents_async (null, out raw, null); // FIXME: cancellable
+        var file_stream = yield file.read_async (GLib.Priority.DEFAULT, null);
+        var buffered_stream = new GLib.BufferedInputStream (file_stream);
+        var data_stream = new GLib.DataInputStream (buffered_stream);
 
-        string[] log_lines = ((string) raw).split ("\n", -1);
-        foreach (string log_message in log_lines) {
-            if (log_message == "")
-                continue;
-
-            logs.insert (0, new Gtk.StringObject (log_message));
+        string? line;
+        while ((line = yield data_stream.read_line_async (GLib.Priority.DEFAULT, null)) != null) {
+            if (line != "")
+                logs.append (new Gtk.StringObject (line));
         }
+
+        yield data_stream.close_async (GLib.Priority.DEFAULT, null);
 
         return logs;
     }
