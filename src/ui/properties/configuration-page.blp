@@ -9,23 +9,6 @@ template $UIMachineConfigurationPage: $UI.BasePropertiesPage {
     description: _("Boxes uses Libvirt for managing virtual machine configurations. Adjust the domain properties to customize your box");
     Adw.PreferencesGroup {
       Adw.ActionRow {
-        title: _("Logs");
-        activatable: true;
-        action-name: "navigation.push";
-        action-target: "'troubleshoot-page'";
-
-        [prefix]
-        Image {
-          icon-name: "accessories-text-editor-symbolic";
-        }
-
-        [suffix]
-        Gtk.Image {
-          icon-name: "go-next-symbolic";
-        }
-      }
-
-      Adw.ActionRow {
         title: _("Libvirt Domain XML");
         icon-name: "accessories-text-editor-symbolic";
         activatable: true;

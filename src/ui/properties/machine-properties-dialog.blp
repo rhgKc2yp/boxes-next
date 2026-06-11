@@ -42,6 +42,11 @@ template $UIMachinePropertiesDialog: Adw.Dialog {
               page-tag: "snapshots";
             }
             $UIPropertiesSidebarItem {
+              title: _("Logs");
+              icon-name: "accessories-text-editor-symbolic";
+              page-tag: "logs";
+            }
+            $UIPropertiesSidebarItem {
               title: _("Configuration");
               icon-name: "preferences-system-symbolic";
               page-tag: "configuration";
@@ -70,6 +75,7 @@ template $UIMachinePropertiesDialog: Adw.Dialog {
         }
 
         $UIMachineTroubleshootPage troubleshoot_page {
+          tag: "logs";
         }
 
         $UIMachineConfigurationPage configuration_page {
