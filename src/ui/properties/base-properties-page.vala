@@ -46,8 +46,6 @@ public abstract class UI.BasePropertiesPage : Adw.NavigationPage {
     [GtkChild]
     public unowned Adw.HeaderBar header_bar;
     [GtkChild]
-    public unowned Gtk.Button save_button;
-    [GtkChild]
     public unowned Gtk.Button info_button;
     [GtkChild]
     public unowned Adw.Banner banner;

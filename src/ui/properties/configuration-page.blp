@@ -12,8 +12,8 @@ template $UIMachineConfigurationPage: $UI.BasePropertiesPage {
         title: _("Libvirt Domain XML");
         icon-name: "accessories-text-editor-symbolic";
         activatable: true;
-        action-name: "navigation.push";
-        action-target: "'xml-editor-page'";
+
+        activated => $show_xml_editor_page();
 
         [suffix]
         Image {

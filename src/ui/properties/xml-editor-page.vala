@@ -23,6 +23,7 @@
 
 [GtkTemplate (ui = "/org/gnome/Boxes/properties/xml-editor-page.ui")]
 public class UI.XMLEditorPage : UI.BasePropertiesPage {
+    private Gtk.Button save_button;
     [GtkChild]
     private unowned GtkSource.Buffer xml_buffer;
 
@@ -36,17 +37,20 @@ public class UI.XMLEditorPage : UI.BasePropertiesPage {
         xml_buffer.style_scheme = GtkSource.StyleSchemeManager.get_default().get_scheme ("oblivion");
         xml_buffer.language = GtkSource.LanguageManager.get_default ().get_language ("xml");
 
+        save_button = new Gtk.Button () {
+            label = _("_Save"),
+            use_underline = true,
+            visible = true
+        };
+        save_button.add_css_class ("suggested-action");
+        save_button.clicked.connect (save_xml_config);
+        header_bar.pack_end (save_button);
+
         /* Reset page when config changes. */
         changed.connect (setup_page);
-
-        save_button.visible = true;
-        save_button.clicked.connect (save_xml_config);
-        header_bar.show_start_title_buttons = header_bar.show_end_title_buttons = false;
     }
 
     public override void setup_page () {
-        machine.info.bind_property ("title", this, "title", GLib.BindingFlags.SYNC_CREATE);
-
         domain_xml = machine.editor.get_xml () ?? "";
         xml_buffer.set_text (domain_xml, domain_xml.length);
 
@@ -62,7 +66,7 @@ public class UI.XMLEditorPage : UI.BasePropertiesPage {
         try {
             machine.editor.set_xml (domain_xml);
         } catch (GLib.Error error) {
-            toast_overlay.add_toast (new Adw.Toast (_("Failed to save XML: %s").printf (error.message)));
+            toast_overlay.add_toast (new Adw.Toast (error.message));
         }
 
         update_save_button_sensitivity ();

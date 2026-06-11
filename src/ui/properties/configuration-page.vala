@@ -52,4 +52,14 @@ public class UI.MachineConfigurationPage : UI.BasePropertiesPage {
                 machine.editor.set_boot_device (selected.device);
         });
     }
+
+    [GtkCallback]
+    private void show_xml_editor_page () {
+        var navigation = this.get_ancestor (typeof (Adw.NavigationView)) as Adw.NavigationView;
+        var page = new UI.XMLEditorPage () {
+            machine = this.machine,
+        };
+
+        navigation.push (page);
+    }
 }
