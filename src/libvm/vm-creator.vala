@@ -225,17 +225,12 @@ public class Virt.MachineCreator: GLib.Object {
         var disk = new GVirConfig.DomainDisk ();
         disk.set_type (GVirConfig.DomainDiskType.FILE);
         disk.set_source (source_path);
+        disk.set_target_bus (GVirConfig.DomainDiskBus.SATA);
         disk.set_guest_device_type (GVirConfig.DomainDiskGuestDeviceType.CDROM);
         disk.set_startup_policy (GVirConfig.DomainDiskStartupPolicy.OPTIONAL);
 
         var dev_letter_str = ((char) (dev_index + 97)).to_string ();
-        if (source_media.prefers_q35) {
-            disk.set_target_bus (GVirConfig.DomainDiskBus.SATA);
-            disk.set_target_dev ("sd" + dev_letter_str);
-        } else {
-            disk.set_target_bus (GVirConfig.DomainDiskBus.IDE);
-            disk.set_target_dev ("hd" + dev_letter_str);
-        }
+        disk.set_target_dev ("vd" + dev_letter_str);
         dev_index++;
 
         domain.add_device (disk);
