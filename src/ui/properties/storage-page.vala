@@ -63,6 +63,8 @@ public class UI.MachineStoragePage : UI.BasePropertiesPage {
 
         /* Reset page when "hiding" so that uncompleted resize operations aren't left behind. */
         hiding.connect (setup_page);
+
+        needs_shutdown = true;
     }
 
     public override void setup_page () {

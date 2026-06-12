@@ -32,12 +32,13 @@ public abstract class UI.BasePropertiesPage : Adw.NavigationPage {
         set {
             _machine = value;
 
-            banner.revealed = machine.info.is_running;
-            machine.info.bind_property ("is-running", banner, "revealed",
-                                        GLib.BindingFlags.SYNC_CREATE);
-            machine.info.bind_property ("is-running", child, "sensitive",
-                                        GLib.BindingFlags.SYNC_CREATE |
-                                        GLib.BindingFlags.INVERT_BOOLEAN);
+            if (needs_shutdown) {
+                machine.info.bind_property ("is-running", banner, "revealed",
+                                            GLib.BindingFlags.SYNC_CREATE);
+                machine.info.bind_property ("is-running", child, "sensitive",
+                                            GLib.BindingFlags.SYNC_CREATE |
+                                            GLib.BindingFlags.INVERT_BOOLEAN);
+            }
 
             setup_page ();
         }
@@ -62,6 +63,8 @@ public abstract class UI.BasePropertiesPage : Adw.NavigationPage {
         }
     }
 
+    public bool needs_shutdown { get; set; }
+
     public abstract void setup_page ();
 
     [GtkCallback]
@@ -75,7 +78,5 @@ public abstract class UI.BasePropertiesPage : Adw.NavigationPage {
         } catch (GLib.Error error) {
             toast_overlay.add_toast (new Adw.Toast (error.message));
         }
-
-        child.sensitive = true;
     }
 }
