@@ -4,24 +4,22 @@ using Adw 1;
 template $UIMachineTroubleshootPage: $UI.BasePropertiesPage {
   tag: "troubleshoot-page";
 
-  child: Box {
-    orientation: vertical;
+  child: Stack stack {
+    StackPage {
+      child: Adw.StatusPage {
+        vexpand: true;
 
-    Stack stack {
-      StackPage {
-        child: Adw.StatusPage {
-          vexpand: true;
-
-          title: _("Loading logs");
-          child: Adw.Spinner {
-            height-request: 48;
-            width-request: 48;
-          };
+        title: _("Loading logs");
+        child: Adw.Spinner {
+          height-request: 48;
+          width-request: 48;
         };
-      }
+      };
+    }
 
-      StackPage {
-        name: "logs-page";
+    StackPage {
+      name: "logs-page";
+      child: Overlay {
         child: ScrolledWindow log_scrolled {
           hscrollbar-policy: never;
           vscrollbar-policy: automatic;
@@ -39,26 +37,36 @@ template $UIMachineTroubleshootPage: $UI.BasePropertiesPage {
             };
           }
         };
-      }
-    }
 
-    ActionBar action_bar {
-      revealed: false;
+        [overlay]
+        Adw.WrapBox action_bar {
+          valign: end;
+          margin-top: 16;
+          margin-bottom: 16;
+          margin-start: 16;
+          margin-end: 16;
 
-      [start]
-      Button copy_button {
-        label: _("Copy");
+          Button copy_button {
+            label: _("Copy");
+            halign: start;
 
-        clicked => $copy_logs_to_clipboard();
-      }
+            styles [ "opaque", "pill" ]
 
-      [end]
-      Button report_issue_button {
-        label: _("Report Issue");
-        styles [ "suggested-action" ]
+            clicked => $copy_logs_to_clipboard();
+          }
 
-        clicked => $report_issue();
-      }
+          [end]
+          Button report_issue_button {
+            label: _("Report Issue");
+            halign: end;
+            hexpand: true;
+
+            styles [ "suggested-action", "pill" ]
+
+            clicked => $report_issue();
+          }
+        }
+      };
     }
   };
 }

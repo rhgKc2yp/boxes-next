@@ -27,8 +27,6 @@ public class UI.MachineTroubleshootPage : UI.BasePropertiesPage {
     private unowned Gtk.Stack stack;
     [GtkChild]
     private unowned Gtk.ListView log_list_view;
-    [GtkChild]
-    private unowned Gtk.ActionBar action_bar;
 
     private string machine_title = "";
 
@@ -46,7 +44,6 @@ public class UI.MachineTroubleshootPage : UI.BasePropertiesPage {
         try {
             yield machine.fetch_logs ();
             stack.visible_child_name = "logs-page";
-            action_bar.revealed = true;
         } catch (GLib.Error error) {
             toast_overlay.add_toast (new Adw.Toast (error.message));
         }
