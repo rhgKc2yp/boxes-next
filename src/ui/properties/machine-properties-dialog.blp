@@ -8,7 +8,16 @@ template $UIMachinePropertiesDialog: Adw.Dialog {
   width-request: 360;
   height-request: 150;
 
-  child: Adw.NavigationSplitView {
+  Adw.Breakpoint {
+    condition ("max-width: 450sp")
+
+    setters {
+      split_view.collapsed: true;
+      sidebar.mode: page;
+    }
+  }
+
+  child: Adw.NavigationSplitView split_view {
     sidebar: Adw.NavigationPage sidebar_page {
       title: bind template.title;
 

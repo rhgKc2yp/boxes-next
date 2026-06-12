@@ -30,6 +30,8 @@ public class UI.MachinePropertiesDialog : Adw.Dialog {
     private Virt.Machine machine;
 
     [GtkChild]
+    private unowned Adw.NavigationSplitView split_view;
+    [GtkChild]
     private unowned Adw.Sidebar sidebar;
     [GtkChild]
     private unowned Adw.NavigationView navigation;
@@ -45,6 +47,8 @@ public class UI.MachinePropertiesDialog : Adw.Dialog {
 
     [GtkCallback]
     private void on_sidebar_activated_cb () {
+        split_view.show_content = true;
+
         var item = sidebar.selected_item as UI.PropertiesSidebarItem;
 
         var page = navigation.find_page (item.page_tag) as UI.BasePropertiesPage;
