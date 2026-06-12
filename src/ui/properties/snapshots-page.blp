@@ -5,23 +5,33 @@ template $UISnapshotsPage: $UI.BasePropertiesPage {
   title: _("Snapshots");
 
   child: Adw.ToolbarView {
-    content: Adw.PreferencesPage {
-      description: _("Snapshots capture the exact state of your virtual machine at a specific moment. Create them to establish restore points that allow you to revert to a stable configuration after updates or experimental changes.");
+    content: Overlay {
+      child: Adw.PreferencesPage {
+        description: _("Snapshots capture the exact state of your virtual machine at a specific moment. Create them to establish restore points that allow you to revert to a stable configuration after updates or experimental changes.");
+        vexpand: true;
+        margin-bottom: 48;
 
-      Adw.PreferencesGroup {
-        Adw.ButtonRow create_snapshot_button {
-          title: _("_Create Snapshot");
-          use-underline: true;
-          start-icon-name: "list-add-symbolic";
-
-          activated => $on_create_snapshot_button_clicked_cb();
-
-          styles [ "suggested-action" ]
+        Adw.PreferencesGroup snapshots_group {
+          visible: false;
         }
-      }
+      };
 
-      Adw.PreferencesGroup snapshots_group {
-        visible: false;
+      [overlay]
+      Button create_snapshot_button {
+        halign: center;
+        valign: end;
+        margin-top: 16;
+        margin-bottom: 16;
+
+        child: Adw.ButtonContent {
+          label: _("_Create Snapshot");
+          use-underline: true;
+          icon-name: "list-add-symbolic";
+        };
+
+        clicked => $on_create_snapshot_button_clicked_cb();
+
+        styles [ "suggested-action", "pill" ]
       }
     };
   };
