@@ -61,6 +61,6 @@ gresource = gnome.compile_resources('gnome-boxes-resources',
   ),
   c_name: 'gnome_boxes',
   export: true,
-  dependencies: blueprints,
-  source_dir: meson.current_build_dir(),
+  dependencies: [blueprints, metainfo_file],
+  source_dir: [meson.current_build_dir(), meson.current_source_dir()],
 )

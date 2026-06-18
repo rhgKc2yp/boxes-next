@@ -73,6 +73,11 @@ public class Boxes.Application : Adw.Application {
 
     public override void activate () {
         base.activate ();
+
+        var display = Gdk.Display.get_default ();
+        if (display != null)
+            Gtk.IconTheme.get_for_display (display).add_resource_path ("/org/gnome/Boxes/icons");
+
         var win = this.active_window;
         if (win == null) {
             win = new UI.Window (this);
