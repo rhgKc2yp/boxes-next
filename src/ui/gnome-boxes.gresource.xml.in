@@ -18,11 +18,11 @@
     <file>style.css</file>
     <file alias="appdata" compressed="true" preprocess="xml-stripblanks">./../../data/@appid@.metainfo.xml</file>
 
-    <file>icons/scalable/actions/cogged-wheel-big.svg</file>
-    <file>icons/scalable/actions/resources.svg</file>
-    <file>icons/scalable/actions/arrows-bidirectional.svg</file>
-    <file>icons/scalable/actions/snapshot.svg</file>
-    <file>icons/scalable/actions/document-config.svg</file>
+    <file>icons/scalable/actions/cogged-wheel-big-symbolic.svg</file>
+    <file>icons/scalable/actions/resources-symbolic.svg</file>
+    <file>icons/scalable/actions/arrows-bidirectional-symbolic.svg</file>
+    <file>icons/scalable/actions/snapshot-symbolic.svg</file>
+    <file>icons/scalable/actions/document-config-symbolic.svg</file>
 
     <file preprocess="xml-stripblanks">creator/machine-creator-dialog.ui</file>
     <file preprocess="xml-stripblanks">creator/os-row.ui</file>
