@@ -32,6 +32,11 @@ public class UI.MachineSharesPage : UI.BasePropertiesPage {
 
     private string vsock_ssh_command;
 
+    construct {
+        info_button.visible = true;
+
+        info_button.clicked.connect (() => { open_help ("vm-shares-page"); });
+    }
 
     public override void setup_page () {
         setup_cdrom_device_row ();
