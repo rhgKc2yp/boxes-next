@@ -61,16 +61,26 @@ public class UI.XMLEditorPage : UI.BasePropertiesPage {
     }
 
     private async void save_xml_config () {
-        domain_xml = xml_buffer.text;
-
         try {
-            machine.editor.set_xml (domain_xml);
+            machine.editor.set_xml (xml_buffer.text);
+            domain_xml = xml_buffer.text;
+
+            changed ();
         } catch (GLib.Error error) {
-            toast_overlay.add_toast (new Adw.Toast (error.message));
+            var dialog = new Adw.AlertDialog (_("Failed to Save Configuration"), error.message);
+            dialog.add_responses ("cancel", _("Cancel"), "retry", _("Retry"));
+
+            dialog.set_response_appearance ("cancel", Adw.ResponseAppearance.DESTRUCTIVE);
+            dialog.set_default_response ("cancel");
+            dialog.set_close_response ("cancel");
+
+            string response = yield dialog.choose (this, null);
+            if (response == "cancel") {
+                xml_buffer.set_text (domain_xml, domain_xml.length);
+            }
         }
 
         update_save_button_sensitivity ();
-        changed ();
     }
 
     [GtkCallback]
