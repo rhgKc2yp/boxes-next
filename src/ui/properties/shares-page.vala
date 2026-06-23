@@ -35,7 +35,7 @@ public class UI.MachineSharesPage : UI.BasePropertiesPage {
     construct {
         info_button.visible = true;
 
-        info_button.clicked.connect (() => { open_help ("vm-shares-page"); });
+        info_button.clicked.connect (() => { open_help ("vm-shares"); });
     }
 
     public override void setup_page () {
