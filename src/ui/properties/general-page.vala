@@ -25,9 +25,18 @@
 public class UI.MachineGeneralPage : UI.BasePropertiesPage {
     [GtkChild]
     private unowned Adw.EntryRow name_row;
+    [GtkChild]
+    private unowned Adw.ActionRow creation_date_row;
+    [GtkChild]
+    private unowned Gtk.Label creation_date_label;
 
     public override void setup_page () {
         name_row.text = machine.info.title;
         name_row.bind_property ("text", machine.info, "title", GLib.BindingFlags.DEFAULT);
+
+        string creation_date = machine.info.get_metadata_property ("creation-date");
+        creation_date_row.visible = (creation_date != null) || (creation_date != "");
+        GLib.DateTime date = new GLib.DateTime.from_unix_utc (int64.parse (creation_date));
+        creation_date_label.label = date.format ("%c");
     }
 }

@@ -7,9 +7,20 @@ template $UIMachineGeneralPage: $UI.BasePropertiesPage {
   child: Adw.ToolbarView {
     content: Adw.PreferencesPage {
       Adw.PreferencesGroup {
+        separate-rows: true;
+
         Adw.EntryRow name_row {
           title: _("_Name");
           use-underline: true;
+        }
+
+        Adw.ActionRow creation_date_row {
+          title: _("Creation Date");
+
+          [suffix]
+          Label creation_date_label {
+            styles [ "dim-label" ]
+          }
         }
       }
     };
