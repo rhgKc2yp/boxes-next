@@ -29,6 +29,10 @@ public class UI.MachineGeneralPage : UI.BasePropertiesPage {
     private unowned Adw.ActionRow creation_date_row;
     [GtkChild]
     private unowned Gtk.Label creation_date_label;
+    [GtkChild]
+    private unowned Adw.ActionRow os_row;
+    [GtkChild]
+    private unowned Gtk.Label os_name_label;
 
     public override void setup_page () {
         name_row.text = machine.info.title;
@@ -38,5 +42,11 @@ public class UI.MachineGeneralPage : UI.BasePropertiesPage {
         creation_date_row.visible = (creation_date != null) || (creation_date != "");
         GLib.DateTime date = new GLib.DateTime.from_unix_utc (int64.parse (creation_date));
         creation_date_label.label = date.format ("%c");
+
+        string os_id = machine.info.get_metadata_property ("osinfo-id");
+        Osinfo.Db osinfo_db = Virt.OsinfoDb.get_default ();
+        Osinfo.Os os = osinfo_db.get_os (os_id);
+        os_row.visible = os != null;
+        os_name_label.label = os.name.replace (" Unknown", "");
     }
 }
