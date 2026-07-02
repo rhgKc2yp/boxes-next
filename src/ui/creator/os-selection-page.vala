@@ -39,7 +39,17 @@ public class UI.OsSelectionPage : Adw.NavigationPage {
     [GtkChild]
     private unowned Gtk.SearchEntry search_entry;
 
+    private Adw.StatusPage placeholder;
+
     construct {
+        placeholder = new Adw.StatusPage () {
+           title = "Search for an Operating System",
+           description = "For example, 'Red Hat Enterprise Linux'",
+           icon_name = "media-optical-cd-audio-symbolic",
+           vexpand = true,
+        };
+        list_box.set_placeholder (placeholder);
+
         showing.connect (filter_list);
         hiding.connect (() => {
            list_box.remove_all ();
@@ -110,17 +120,12 @@ public class UI.OsSelectionPage : Adw.NavigationPage {
 
         if (search_results == null) {
             load_os_list ();
-        } else {
-            list_box.remove_all ();
         }
 
+        list_box.remove_all ();
+        list_box.set_placeholder (placeholder);
+
         if (search_term == "") {
-            list_box.append (new Adw.StatusPage () {
-               title = "Search for an Operating System",
-               description = "For example, 'Red Hat Enterprise Linux'",
-               icon_name = "media-optical-cd-audio-symbolic",
-               vexpand = true,
-            });
             return;
         }
 
