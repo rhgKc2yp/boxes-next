@@ -38,7 +38,7 @@ public class UI.MachineStoragePage : UI.BasePropertiesPage {
             if (machine_storage == null)
                 return false;
             try {
-                return max_storage_row.value != machine_storage.get_capacity ();
+                return adjustment.value != machine_storage.get_capacity ();
             } catch (GLib.Error e) {
                 return false;
             }
@@ -97,20 +97,32 @@ public class UI.MachineStoragePage : UI.BasePropertiesPage {
     [GtkCallback]
     private void on_resize_button_activated_cb () {
         try {
-            machine_storage.set_capacity (max_storage_row.value);
+            machine_storage.set_capacity (adjustment.value);
             notify_property ("changed");
         } catch (GLib.Error error) {
             warning ("Failed to resize disk: %s", error.message);
         }
     }
 
+    private int64 round_to_step_increment (double value) {
+        int64 step = (int64) adjustment.step_increment;
+        return ((int64) (value / step + 0.5)) * step;
+    }
+
     private void on_max_disk_size_changed () {
         double v = adjustment.value;
-        if (v < (double) used_space || v > max_storage) {
+        int64 rounded = round_to_step_increment (v);
+
+        if (rounded < used_space || rounded > (int64) max_storage) {
+            rounded = (int64) clamp_to_host_limits (rounded);
+        }
+
+        if ((int64) v != rounded) {
             GLib.SignalHandler.block (adjustment, adjustment_value_handler);
-            adjustment.value = clamp_to_host_limits (v);
+            adjustment.value = rounded;
             GLib.SignalHandler.unblock (adjustment, adjustment_value_handler);
         }
+
         notify_property ("changed");
     }
 
