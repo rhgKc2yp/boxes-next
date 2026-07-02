@@ -32,8 +32,6 @@ public class UI.MachineConfigurationPage : UI.BasePropertiesPage {
     public signal void changed ();
 
     public override void setup_page () {
-        machine.info.bind_property ("title", this, "title", GLib.BindingFlags.SYNC_CREATE);
-
         info_button.visible = true;
         info_button.clicked.connect (() => { open_help ("vm-config-page"); });
 
