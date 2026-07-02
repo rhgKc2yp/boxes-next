@@ -37,12 +37,54 @@ public class UI.DisplayPage : Adw.NavigationPage {
 
     private Mks.Screen screen;
     private Mks.Session session;
+    private Mks.Keyboard keyboard;
 
     private Virt.Machine machine;
+    private GLib.Menu send_key_submenu;
+
+    private struct KeyCombo {
+        uint[] qemu_keycodes;
+        string label;
+
+        public string get_action_id () {
+            return label.down ().replace ("+", "-");
+        }
+    }
+
+    private const uint QEMU_CTRL = 0x1d;
+    private const uint QEMU_ALT = 0x38;
+
+    private KeyCombo[] KEY_COMBOS = {
+        { {QEMU_CTRL, QEMU_ALT, 0x3b}, "Ctrl+Alt+F1" },
+        { {QEMU_CTRL, QEMU_ALT, 0x3c}, "Ctrl+Alt+F2" },
+        { {QEMU_CTRL, QEMU_ALT, 0x3d}, "Ctrl+Alt+F3" },
+        { {QEMU_CTRL, QEMU_ALT, 0x3e}, "Ctrl+Alt+F4" },
+        { {QEMU_CTRL, QEMU_ALT, 0x3f}, "Ctrl+Alt+F5" },
+        { {QEMU_CTRL, QEMU_ALT, 0x40}, "Ctrl+Alt+F6" },
+        { {QEMU_CTRL, QEMU_ALT, 0x41}, "Ctrl+Alt+F7" },
+        { {QEMU_CTRL, QEMU_ALT, 0x42}, "Ctrl+Alt+F8" },
+        { {QEMU_CTRL, QEMU_ALT, 0x43}, "Ctrl+Alt+F9" },
+        { {QEMU_CTRL, QEMU_ALT, 0x44}, "Ctrl+Alt+F10" },
+        { {QEMU_CTRL, QEMU_ALT, 0x57}, "Ctrl+Alt+F11" },
+        { {QEMU_CTRL, QEMU_ALT, 0x58}, "Ctrl+Alt+F12" },
+    };
+
+    construct {
+        var send_key_menu = new GLib.Menu ();
+        for (int i = 0; i < KEY_COMBOS.length; i++) {
+            var action = "display.send-key('%s')".printf (KEY_COMBOS[i].get_action_id ());
+            send_key_menu.append (_(KEY_COMBOS[i].label), action);
+        }
+
+        send_key_submenu = new GLib.Menu ();
+        send_key_submenu.append_submenu (_("Send Key"), send_key_menu);
+    }
 
     static construct {
         install_action ("display.take-screenshot", null,
                         (Gtk.WidgetActionActivateFunc) take_screenshot_action);
+        install_action ("display.send-key", "s",
+                        (Gtk.WidgetActionActivateFunc) send_key_action);
     }
 
     public DisplayPage (Virt.Machine machine) throws UI.DisplayError {
@@ -56,6 +98,7 @@ public class UI.DisplayPage : Adw.NavigationPage {
 
             this.session = new Mks.Session.for_connection_sync (machine.display_connection, null);
             this.screen = this.session.ref_screen ();
+            this.keyboard = this.screen.get_keyboard ();
 
             this.mks_display.set_screen (this.screen);
 
@@ -82,6 +125,40 @@ public class UI.DisplayPage : Adw.NavigationPage {
 
             return GLib.Source.REMOVE;
         });
+    }
+
+    private void send_key_action (string action_name, Variant? param) {
+        if (keyboard == null) {
+            warning ("Keyboard not available");
+            return;
+        }
+
+        string action_id = param.get_string ();
+        int index = -1;
+
+        for (int i = 0; i < KEY_COMBOS.length; i++) {
+            if (KEY_COMBOS[i].get_action_id () == action_id) {
+                index = i;
+                break;
+            }
+        }
+
+        if (index == -1) {
+            warning ("Unknown key combination: %s", action_id);
+            return;
+        }
+
+        try {
+            foreach (uint keycode in KEY_COMBOS[index].qemu_keycodes) {
+                keyboard.press_sync (keycode, null);
+            }
+
+            foreach (uint keycode in KEY_COMBOS[index].qemu_keycodes) {
+                keyboard.release_sync (keycode, null);
+            }
+        } catch (GLib.Error error) {
+            warning ("Failed to send key combination: %s", error.message);
+        }
     }
 
     private void take_screenshot_action (string action_name, Variant? param) {
@@ -128,6 +205,7 @@ public class UI.DisplayPage : Adw.NavigationPage {
     private void update_machine_actions_menu () {
         machine_actions_menu.display_menu.append (_("Take Screenshot"),
                                                   "display.take-screenshot");
+        machine_actions_menu.display_menu.append_section (null, send_key_submenu);
 
         machine_actions_menu.collection_menu.remove_all ();
         machine_actions_menu.delete_menu.remove_all ();
