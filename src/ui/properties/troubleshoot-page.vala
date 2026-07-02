@@ -28,13 +28,7 @@ public class UI.MachineTroubleshootPage : UI.BasePropertiesPage {
     [GtkChild]
     private unowned Gtk.ListView log_list_view;
 
-    private string machine_title = "";
-
     public override void setup_page () {
-        machine_title = machine.info.get_machine_title ();
-        /* Translators: %s is the title of the virtual machine. e.g. "GNOME OS" */
-        title = _("%s Logs").printf (machine_title);
-
         log_list_view.model = new Gtk.NoSelection (machine.logs);
 
         page_shown.begin ();
