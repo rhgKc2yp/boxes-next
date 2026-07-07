@@ -5,7 +5,7 @@ sources += files(
   'machine-properties-dialog.vala',
   'snapshot-page.vala',
   'snapshots-page.vala',
-  'shares-page.vala',
+  'network-page.vala',
   'storage-page.vala',
   'troubleshoot-page.vala',
   'xml-editor-page.vala',

@@ -41,9 +41,9 @@ template $UIMachinePropertiesDialog: Adw.Dialog {
             }
 
             $UIPropertiesSidebarItem {
-              title: _("Shares");
+              title: _("Network");
               icon-name: "arrows-bidirectional-symbolic";
-              page-tag: "shares";
+              page-tag: "network";
             }
             $UIPropertiesSidebarItem {
               title: _("Snapshots");
@@ -71,8 +71,8 @@ template $UIMachinePropertiesDialog: Adw.Dialog {
           tag: "general";
         }
 
-        $UIMachineSharesPage shares_page {
-          tag: "shares";
+        $UIMachineNetworkPage network_page {
+          tag: "network";
         }
 
         $UI.SnapshotsPage snapshots_page {

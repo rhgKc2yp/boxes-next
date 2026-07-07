@@ -1,4 +1,4 @@
-/* shares-page.vala
+/* network-page.vala
  *
  * Copyright 2026 Red Hat
  *
@@ -21,8 +21,8 @@
  * SPDX-License-Identifier: GPL-3.0-or-later
  */
 
-[GtkTemplate (ui = "/org/gnome/Boxes/properties/shares-page.ui")]
-public class UI.MachineSharesPage : UI.BasePropertiesPage {
+[GtkTemplate (ui = "/org/gnome/Boxes/properties/network-page.ui")]
+public class UI.MachineNetworkPage : UI.BasePropertiesPage {
     [GtkChild]
     private unowned Adw.ActionRow ssh_cmd_row;
     [GtkChild]

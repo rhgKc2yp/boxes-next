@@ -61,7 +61,7 @@ public class UI.MachinePropertiesDialog : Adw.Dialog {
         typeof (PropertiesSidebarItem).ensure ();
         typeof (MachineGeneralPage).ensure ();
         typeof (MachineConfigurationPage).ensure ();
-        typeof (MachineSharesPage).ensure ();
+        typeof (MachineNetworkPage).ensure ();
         typeof (SnapshotsPage).ensure ();
         typeof (MachineStoragePage).ensure ();
         typeof (XMLEditorPage).ensure ();
