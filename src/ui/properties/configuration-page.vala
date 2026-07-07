@@ -23,9 +23,6 @@
 
 [GtkTemplate (ui = "/org/gnome/Boxes/properties/configuration-page.ui")]
 public class UI.MachineConfigurationPage : UI.BasePropertiesPage {
-    [GtkChild]
-    private unowned Adw.ComboRow boot_devices_row;
-
     private string? domain_xml { get; private set; }
 
     /* Emitted when the VM config has been changed. */
@@ -34,21 +31,6 @@ public class UI.MachineConfigurationPage : UI.BasePropertiesPage {
     public override void setup_page () {
         info_button.visible = true;
         info_button.clicked.connect (() => { open_help ("vm-config-page"); });
-
-        setup_boot_devices_row ();
-    }
-
-    private void setup_boot_devices_row () {
-        Gtk.Expression expression = new Gtk.PropertyExpression (typeof (Virt.BootOption), null, "title");
-        boot_devices_row.set_expression (expression);
-
-        boot_devices_row.set_model (machine.info.get_bootable_devices ());
-
-        boot_devices_row.notify["selected"].connect (() => {
-            var selected = (Virt.BootOption)boot_devices_row.get_selected_item ();
-            if (selected != null)
-                machine.editor.set_boot_device (selected.device);
-        });
     }
 
     [GtkCallback]

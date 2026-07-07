@@ -24,12 +24,28 @@
 [GtkTemplate (ui = "/org/gnome/Boxes/properties/devices-page.ui")]
 public class UI.MachineDevicesPage : UI.BasePropertiesPage {
     [GtkChild]
+    private unowned Adw.ComboRow boot_devices_row;
+    [GtkChild]
     private unowned Adw.ActionRow cdrom_row;
     [GtkChild]
     private unowned Gtk.Button eject_button;
 
     public override void setup_page () {
+        setup_boot_devices_row ();
         setup_cdrom_device_row ();
+    }
+
+    private void setup_boot_devices_row () {
+        Gtk.Expression expression = new Gtk.PropertyExpression (typeof (Virt.BootOption), null, "title");
+        boot_devices_row.set_expression (expression);
+
+        boot_devices_row.set_model (machine.info.get_bootable_devices ());
+
+        boot_devices_row.notify["selected"].connect (() => {
+            var selected = (Virt.BootOption)boot_devices_row.get_selected_item ();
+            if (selected != null)
+                machine.editor.set_boot_device (selected.device);
+        });
     }
 
     private void setup_cdrom_device_row () {
