@@ -39,11 +39,15 @@ template $UIMachinePropertiesDialog: Adw.Dialog {
               icon-name: "resources-symbolic";
               page-tag: "resources";
             }
-
             $UIPropertiesSidebarItem {
               title: _("Network");
               icon-name: "arrows-bidirectional-symbolic";
               page-tag: "network";
+            }
+            $UIPropertiesSidebarItem {
+              title: _("Devices");
+              icon-name: "input-mouse-symbolic";
+              page-tag: "devices";
             }
             $UIPropertiesSidebarItem {
               title: _("Snapshots");
@@ -73,6 +77,10 @@ template $UIMachinePropertiesDialog: Adw.Dialog {
 
         $UIMachineNetworkPage network_page {
           tag: "network";
+        }
+
+        $UIMachineDevicesPage devices_page {
+          tag: "devices";
         }
 
         $UI.SnapshotsPage snapshots_page {

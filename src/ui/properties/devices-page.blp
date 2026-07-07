@@ -1,0 +1,41 @@
+using Gtk 4.0;
+using Adw 1;
+
+template $UIMachineDevicesPage: $UI.BasePropertiesPage {
+  title: _("Devices");
+
+  child: Adw.ToolbarView {
+    content: Adw.PreferencesPage {
+      Adw.PreferencesGroup {
+        title: _("Removable Devices");
+        Adw.ActionRow cdrom_row {
+          title: _("Disc Image");
+
+          styles [ "property" ]
+
+          [prefix]
+          Image {
+            icon-name: "drive-optical-symbolic";
+          }
+
+          [suffix]
+          Button eject_button {
+            icon-name: "media-eject-symbolic";
+            valign: center;
+            tooltip-text: _("Eject disc media");
+
+            clicked => $on_eject_cdrom_button_clicked_cb();
+          }
+
+          [suffix]
+          Button {
+            label: _("Select");
+            valign: center;
+
+            clicked => $on_select_cdrom_file_clicked();
+          }
+        }
+      }
+    };
+  };
+}

@@ -1,6 +1,7 @@
 sources += files(
   'base-properties-page.vala',
   'configuration-page.vala',
+  'devices-page.vala',
   'general-page.vala',
   'machine-properties-dialog.vala',
   'snapshot-page.vala',

@@ -23,6 +23,7 @@ blueprints = custom_target(
     'properties/base-properties-page.blp',
     'properties/machine-properties-dialog.blp',
     'properties/configuration-page.blp',
+    'properties/devices-page.blp',
     'properties/general-page.blp',
     'properties/network-page.blp',
     'properties/snapshot-page.blp',

@@ -25,10 +25,6 @@
 public class UI.MachineNetworkPage : UI.BasePropertiesPage {
     [GtkChild]
     private unowned Adw.ActionRow ssh_cmd_row;
-    [GtkChild]
-    private unowned Adw.ActionRow cdrom_row;
-    [GtkChild]
-    private unowned Gtk.Button eject_button;
 
     private string vsock_ssh_command;
 
@@ -39,52 +35,7 @@ public class UI.MachineNetworkPage : UI.BasePropertiesPage {
     }
 
     public override void setup_page () {
-        setup_cdrom_device_row ();
         setup_vsock_row ();
-    }
-
-    private void setup_cdrom_device_row () {
-        var path = machine.info.get_cdrom_device_path ();
-        eject_button.visible = path != null;
-
-        if (path == null) {
-            cdrom_row.set_subtitle (_("Select a disc image…"));
-            cdrom_row.set_tooltip_text ("");
-
-            return;
-        }
-
-        GLib.File file = GLib.File.new_for_path (path);
-        cdrom_row.set_subtitle (file.get_basename ());
-        cdrom_row.set_tooltip_text (path);
-    }
-
-    [GtkCallback]
-    private async void on_select_cdrom_file_clicked () {
-        var file_dialog = new Gtk.FileDialog ();
-
-        var filter = new Gtk.FileFilter ();
-        file_dialog.set_default_filter (filter);
-        foreach (string mime_type in Virt.SourceMedia.INSTALLER_MEDIA_CONTENT_TYPES)
-            filter.add_mime_type (mime_type);
-        foreach (string mime_type in Virt.SourceMedia.DISK_MEDIA_CONTENT_TYPES)
-            filter.add_mime_type (mime_type);
-
-        try {
-            var file = yield file_dialog.open (Boxes.main_window, null);
-            string path = file.get_path ();
-            machine.editor.add_cdrom_device (path);
-
-            setup_cdrom_device_row ();
-        } catch (GLib.Error error) {
-            warning ("Failed to select CDROM device file: %s", error.message);
-        }
-    }
-
-    [GtkCallback]
-    private void on_eject_cdrom_button_clicked_cb () {
-        machine.editor.eject_cdrom ();
-        setup_cdrom_device_row ();
     }
 
     private void setup_vsock_row () {

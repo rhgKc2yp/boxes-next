@@ -1,0 +1,78 @@
+/* devices-page.vala
+ *
+ * Copyright 2026 Red Hat
+ *
+ * This program is free software: you can redistribute it and/or modify
+ * it under the terms of the GNU General Public License as published by
+ * the Free Software Foundation, either version 3 of the License, or
+ * (at your option) any later version.
+ *
+ * This program is distributed in the hope that it will be useful,
+ * but WITHOUT ANY WARRANTY; without even the implied warranty of
+ * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+ * GNU General Public License for more details.
+ *
+ * You should have received a copy of the GNU General Public License
+ * along with this program.  If not, see <http://www.gnu.org/licenses/>.
+ *
+ * Author(s):
+ *  Felipe Borges <felipeborges@gnome.org>
+ *
+ * SPDX-License-Identifier: GPL-3.0-or-later
+ */
+
+[GtkTemplate (ui = "/org/gnome/Boxes/properties/devices-page.ui")]
+public class UI.MachineDevicesPage : UI.BasePropertiesPage {
+    [GtkChild]
+    private unowned Adw.ActionRow cdrom_row;
+    [GtkChild]
+    private unowned Gtk.Button eject_button;
+
+    public override void setup_page () {
+        setup_cdrom_device_row ();
+    }
+
+    private void setup_cdrom_device_row () {
+        var path = machine.info.get_cdrom_device_path ();
+        eject_button.visible = path != null;
+
+        if (path == null) {
+            cdrom_row.set_subtitle (_("Select a disc image…"));
+            cdrom_row.set_tooltip_text ("");
+
+            return;
+        }
+
+        GLib.File file = GLib.File.new_for_path (path);
+        cdrom_row.set_subtitle (file.get_basename ());
+        cdrom_row.set_tooltip_text (path);
+    }
+
+    [GtkCallback]
+    private async void on_select_cdrom_file_clicked () {
+        var file_dialog = new Gtk.FileDialog ();
+
+        var filter = new Gtk.FileFilter ();
+        file_dialog.set_default_filter (filter);
+        foreach (string mime_type in Virt.SourceMedia.INSTALLER_MEDIA_CONTENT_TYPES)
+            filter.add_mime_type (mime_type);
+        foreach (string mime_type in Virt.SourceMedia.DISK_MEDIA_CONTENT_TYPES)
+            filter.add_mime_type (mime_type);
+
+        try {
+            var file = yield file_dialog.open (Boxes.main_window, null);
+            string path = file.get_path ();
+            machine.editor.add_cdrom_device (path);
+
+            setup_cdrom_device_row ();
+        } catch (GLib.Error error) {
+            warning ("Failed to select CDROM device file: %s", error.message);
+        }
+    }
+
+    [GtkCallback]
+    private void on_eject_cdrom_button_clicked_cb () {
+        machine.editor.eject_cdrom ();
+        setup_cdrom_device_row ();
+    }
+}
