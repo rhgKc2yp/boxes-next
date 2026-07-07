@@ -125,7 +125,7 @@ public class UI.OsSelectionPage : Adw.NavigationPage {
         list_box.remove_all ();
         list_box.set_placeholder (placeholder);
 
-        if (search_term == "") {
+        if (search_term.strip () == "") {
             return;
         }
 
