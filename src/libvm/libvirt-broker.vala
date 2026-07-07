@@ -172,10 +172,25 @@ public class Virt.Broker: GLib.Object {
         }
     }
 
+    /**
+     * Sanitizes a string to be safe for use in D-Bus addresses.
+     *
+     * D-Bus addresses used by QEMU can only contain ASCII alphanumeric
+     * characters, hyphens, and underscores. Invalid characters (including
+     * non-ASCII UTF-8 sequences) are replaced with hyphens.
+     */
+    private string sanitize_for_dbus (string input) {
+        string sanitized = input.dup ();
+        sanitized.canon ("ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-_", '-');
+        return sanitized;
+    }
+
     public string create_unique_domain_name (string domain_name_candidate, uint conflict = 0) {
-        string domain_name = domain_name_candidate;
+        string sanitized = sanitize_for_dbus (domain_name_candidate);
+
+        string domain_name = sanitized;
         if (conflict > 0)
-            domain_name = @"$(domain_name)-$(conflict)";
+            domain_name = @"$(sanitized)-$(conflict)";
 
         for (int idx = 0; idx < model.get_n_items (); idx++) {
             Virt.Machine machine = model.get_item (idx) as Virt.Machine;
