@@ -8,10 +8,13 @@ template $UIMachineStoragePage: $UI.BasePropertiesPage {
   child: Adw.PreferencesPage {
 
     Adw.PreferencesGroup {
+      title: _("Memory");
+
       $UIRamRow ram_row {}
     }
 
     Adw.PreferencesGroup {
+      title: _("Storage");
       description: _("Changing the disk size is not guaranteed to work in certain guest operating systems.");
 
       header-suffix: Button {
