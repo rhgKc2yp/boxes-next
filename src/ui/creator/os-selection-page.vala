@@ -130,8 +130,22 @@ public class UI.OsSelectionPage : Adw.NavigationPage {
         }
 
         int count = 5;
+        string[] search_words = search_term.down ().split (" ");
         foreach (var search_result in search_results) {
-            if (search_result.name.down ().contains (search_term.down ())) {
+            string os_name = search_result.name.down ();
+            bool matches = true;
+
+            foreach (var word in search_words) {
+                if (word == "")
+                    continue;
+
+                if (!os_name.contains (word)) {
+                    matches = false;
+                    break;
+                }
+            }
+
+            if (matches) {
                 var row = new UI.OsRow ();
                 row.os = osinfo_db.get_os (search_result.id);
                 row.title = search_result.name;
