@@ -136,6 +136,8 @@ public class UI.MachineActionsMenu : Adw.Bin {
     }
 
     private void delete_machine (string action_name, Variant? param) {
+        /* Translators: '%s' is a virtual machine name/title. */
+        delete_machine_dialog.set_heading (_("Delete '%s'?").printf (machine.info.title));
         delete_machine_dialog.present (Boxes.app.active_window);
     }
 
