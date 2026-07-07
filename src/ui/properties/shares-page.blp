@@ -9,6 +9,7 @@ template $UIMachineSharesPage: $UI.BasePropertiesPage {
       description: _("Share resources between your computer and this box. These integration features require the box to be running and properly configured.");
 
       Adw.PreferencesGroup {
+        title: _("Secure Shell (SSH)");
         visible: bind ssh_cmd_row.visible;
 
         Adw.ActionRow ssh_cmd_row {
@@ -42,6 +43,7 @@ template $UIMachineSharesPage: $UI.BasePropertiesPage {
       }
 
       Adw.PreferencesGroup {
+        title: _("Removable Devices");
         Adw.ActionRow cdrom_row {
           title: _("Disc Image");
 
