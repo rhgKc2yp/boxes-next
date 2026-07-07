@@ -81,7 +81,7 @@ public class UI.MachineCreatorDialog : Adw.Dialog {
     protected unowned Adw.ToggleGroup firmware_toggle_group;
 
     public MachineCreatorDialog (Virt.SourceMedia source_media) {
-        vm_creator = new Virt.MachineCreator (source_media);
+        vm_creator = new Virt.MachineCreator (source_media, Boxes.app.settings);
 
         name_row.text = vm_creator.title;
 

@@ -51,9 +51,11 @@ public class Virt.MachineCreator: GLib.Object {
 
     private GVirConfig.Domain domain;
     private int8 dev_index = 0;
+    private GLib.Settings? settings;
 
-    public MachineCreator (Virt.SourceMedia source_media) {
+    public MachineCreator (Virt.SourceMedia source_media, GLib.Settings? settings = null) {
         this.source_media = source_media;
+        this.settings = settings;
 
         os = source_media.os;
         title = os.get_name ();
@@ -151,7 +153,22 @@ public class Virt.MachineCreator: GLib.Object {
     }
 
     private void add_linux_specifics () {
-        domain.add_device (new GVirConfig.DomainVsock ());
+        add_vsock_device ();
+    }
+
+    /* We want each VM to have an unique CID address, so Boxes stores the latest
+     * address created and will create new VMs with the latest-cid-address + 1. */
+    private void add_vsock_device () {
+        int address = 3;
+        if (settings != null) {
+            address = settings.get_int ("latest-cid-address") + 1;
+            settings.set_int ("latest-cid-address", address);
+        }
+
+        var vsock = new GVirConfig.DomainVsock ();
+        vsock.set_cid_address (address);
+
+        domain.add_device (vsock);
     }
 
     private void add_clock () {
