@@ -34,6 +34,10 @@ public class Virt.SpiceAgent : GLib.Object {
     /* vdagent constants (see spice vd_agent.h): PRIMARY follows selection; CLIPBOARD is explicit copy. */
     private const uint CLIPBOARD_SELECTION_CLIPBOARD = 0;
     private const uint32 CLIPBOARD_UTF8_TEXT = 1;
+    private const uint32 CLIPBOARD_IMAGE_PNG = 2;
+    private const uint32 CLIPBOARD_IMAGE_BMP = 3;
+    private const uint32 CLIPBOARD_IMAGE_TIFF = 4;
+    private const uint32 CLIPBOARD_IMAGE_JPG = 5;
     /* Capability index in vd_agent.h (VD_AGENT_CAP_* enums). grab/notify/release by-demand require this. */
     private const uint32 VD_AGENT_CAP_CLIPBOARD_BY_DEMAND = 5;
 
@@ -138,35 +142,62 @@ public class Virt.SpiceAgent : GLib.Object {
             }
         });
 
-        main_channel.main_clipboard_selection_grab.connect (request_guest_clipboard_text);
-        main_channel.main_clipboard_selection.connect (set_host_clipboard_text);
+        main_channel.main_clipboard_selection_grab.connect (request_guest_clipboard_data);
+        main_channel.main_clipboard_selection.connect (set_host_clipboard_data);
         main_channel.main_clipboard_selection_request.connect (on_guest_clipboard_request);
 
         main_channel.connect ();
     }
 
-    private bool request_guest_clipboard_text (Spice.MainChannel channel, uint selection, uint32[] offered_types) {
+    private bool request_guest_clipboard_data (Spice.MainChannel channel, uint selection, uint32[] offered_types) {
         if (selection != CLIPBOARD_SELECTION_CLIPBOARD)
             return false;
         if (offered_types == null || offered_types.length == 0)
             return false;
+
+        /* Prefer images over text when both are available */
+        foreach (uint32 kind in offered_types) {
+            if (kind == CLIPBOARD_IMAGE_PNG) {
+                channel.clipboard_selection_request (selection, CLIPBOARD_IMAGE_PNG);
+                return false;
+            }
+        }
+        foreach (uint32 kind in offered_types) {
+            if (kind == CLIPBOARD_IMAGE_BMP || kind == CLIPBOARD_IMAGE_TIFF || kind == CLIPBOARD_IMAGE_JPG) {
+                channel.clipboard_selection_request (selection, kind);
+                return false;
+            }
+        }
         foreach (uint32 kind in offered_types) {
             if (kind == CLIPBOARD_UTF8_TEXT) {
                 channel.clipboard_selection_request (selection, CLIPBOARD_UTF8_TEXT);
-                break;
+                return false;
             }
         }
         return false;
     }
 
-    private void set_host_clipboard_text (Spice.MainChannel _channel, uint selection, uint kind, uint8[] utf8) {
+    private void set_host_clipboard_data (Spice.MainChannel _channel, uint selection, uint kind, uint8[] data) {
         if (selection != CLIPBOARD_SELECTION_CLIPBOARD)
             return;
-        if (kind != CLIPBOARD_UTF8_TEXT || utf8 == null || utf8.length == 0)
+        if (data == null || data.length == 0)
             return;
 
         GLib.SignalHandler.block_by_func (clipboard, (void*) on_host_clipboard_changed, this);
-        clipboard.set_text ((string) utf8);
+
+        if (kind == CLIPBOARD_UTF8_TEXT) {
+            clipboard.set_text ((string) data);
+        } else if (kind == CLIPBOARD_IMAGE_PNG || kind == CLIPBOARD_IMAGE_BMP ||
+                   kind == CLIPBOARD_IMAGE_TIFF || kind == CLIPBOARD_IMAGE_JPG) {
+            try {
+                var bytes = new GLib.Bytes (data);
+                var texture = Gdk.Texture.from_bytes (bytes);
+                clipboard.set_texture (texture);
+            } catch (Error e) {
+                warning ("Failed to set clipboard image: %s", e.message);
+            }
+        }
+
         GLib.SignalHandler.unblock_by_func (clipboard, (void*) on_host_clipboard_changed, this);
     }
 
@@ -175,29 +206,59 @@ public class Virt.SpiceAgent : GLib.Object {
     }
 
     private async void forward_host_clipboard_to_guest () {
-        uint32[] types = { CLIPBOARD_UTF8_TEXT };
+        var formats = clipboard.get_formats ();
+
+        /* Check for image first, then fall back to text */
+        if (formats.contain_gtype (typeof (Gdk.Texture))) {
+            try {
+                var texture = yield clipboard.read_texture_async (null);
+                if (texture != null) {
+                    var bytes = texture.save_to_png_bytes ();
+                    uint32[] types = { CLIPBOARD_IMAGE_PNG };
+                    main_channel.clipboard_selection_grab (CLIPBOARD_SELECTION_CLIPBOARD, types);
+                    main_channel.clipboard_selection_notify (CLIPBOARD_SELECTION_CLIPBOARD, CLIPBOARD_IMAGE_PNG,
+                                                             bytes.get_data ());
+                    return;
+                }
+            } catch (Error e) {
+                debug ("Failed to read clipboard image: %s", e.message);
+            }
+        }
+
+        /* Try text */
         try {
             string? text = yield clipboard.read_text_async (null);
             if (text != null && text.length > 0) {
+                uint32[] types = { CLIPBOARD_UTF8_TEXT };
                 main_channel.clipboard_selection_grab (CLIPBOARD_SELECTION_CLIPBOARD, types);
                 main_channel.clipboard_selection_notify (CLIPBOARD_SELECTION_CLIPBOARD, CLIPBOARD_UTF8_TEXT,
                                                          utf8_bytes_from_string (text));
-            } else {
-                main_channel.clipboard_selection_release (CLIPBOARD_SELECTION_CLIPBOARD);
+                return;
             }
         } catch (Error e) {
-            main_channel.clipboard_selection_release (CLIPBOARD_SELECTION_CLIPBOARD);
+            debug ("Failed to read clipboard text: %s", e.message);
         }
+
+        /* Nothing available */
+        main_channel.clipboard_selection_release (CLIPBOARD_SELECTION_CLIPBOARD);
     }
 
     private bool on_guest_clipboard_request (uint selection, uint request_type) {
-        if (selection != CLIPBOARD_SELECTION_CLIPBOARD || request_type != CLIPBOARD_UTF8_TEXT)
+        if (selection != CLIPBOARD_SELECTION_CLIPBOARD)
             return false;
         if (!main_channel.agent_test_capability (VD_AGENT_CAP_CLIPBOARD_BY_DEMAND))
             return false;
 
-        forward_host_clipboard_text_to_guest.begin (selection);
-        return true;
+        if (request_type == CLIPBOARD_UTF8_TEXT) {
+            forward_host_clipboard_text_to_guest.begin (selection);
+            return true;
+        } else if (request_type == CLIPBOARD_IMAGE_PNG || request_type == CLIPBOARD_IMAGE_BMP ||
+                   request_type == CLIPBOARD_IMAGE_TIFF || request_type == CLIPBOARD_IMAGE_JPG) {
+            forward_host_clipboard_image_to_guest.begin (selection, request_type);
+            return true;
+        }
+
+        return false;
     }
 
     private async void forward_host_clipboard_text_to_guest (uint selection) {
@@ -209,6 +270,28 @@ public class Virt.SpiceAgent : GLib.Object {
             }
             main_channel.clipboard_selection_notify (selection, CLIPBOARD_UTF8_TEXT,
                                                      utf8_bytes_from_string (text));
+        } catch (Error e) {
+            main_channel.clipboard_selection_release (selection);
+        }
+    }
+
+    private async void forward_host_clipboard_image_to_guest (uint selection, uint32 request_type) {
+        try {
+            var texture = yield clipboard.read_texture_async (null);
+            if (texture == null) {
+                main_channel.clipboard_selection_release (selection);
+                return;
+            }
+
+            GLib.Bytes bytes;
+            if (request_type == CLIPBOARD_IMAGE_PNG) {
+                bytes = texture.save_to_png_bytes ();
+            } else {
+                /* For other formats, convert to PNG as fallback */
+                bytes = texture.save_to_png_bytes ();
+            }
+
+            main_channel.clipboard_selection_notify (selection, request_type, bytes.get_data ());
         } catch (Error e) {
             main_channel.clipboard_selection_release (selection);
         }
