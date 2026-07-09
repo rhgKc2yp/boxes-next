@@ -133,7 +133,10 @@ public class UI.MachineNetworkPage : UI.BasePropertiesPage {
 
     private void setup_vsock_row () {
         try {
-            vsock_ssh_command = ssh_cmd_row.subtitle = "ssh vsock/%d".printf ((int)machine.info.get_vsock_device_address ());
+            int cid = (int)machine.info.get_vsock_device_address ();
+            ssh_cmd_row.visible = cid > 0;
+
+            vsock_ssh_command = ssh_cmd_row.subtitle = "ssh vsock/%d".printf (cid);
         } catch (GLib.Error error) {
             ssh_cmd_row.visible = false;
         }
