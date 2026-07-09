@@ -24,7 +24,7 @@ template $UIMachineNetworkPage: $UI.BasePropertiesPage {
       }
 
       Adw.PreferencesGroup {
-        title: _("Secure Shell (SSH)");
+        title: _("SSH Proxy (vsock)");
         visible: bind ssh_cmd_row.visible;
 
         Adw.ActionRow ssh_cmd_row {
