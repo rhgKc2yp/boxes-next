@@ -26,6 +26,13 @@ public class UI.MachineNetworkPage : UI.BasePropertiesPage {
     [GtkChild]
     private unowned Adw.ActionRow ssh_cmd_row;
 
+    [GtkChild]
+    private unowned Adw.SwitchRow ssh_row;
+    private uint ssh_forward_port;
+    [GtkChild]
+    private unowned Adw.SwitchRow http_row;
+    private uint http_forward_port;
+
     private string vsock_ssh_command;
 
     construct {
@@ -36,6 +43,92 @@ public class UI.MachineNetworkPage : UI.BasePropertiesPage {
 
     public override void setup_page () {
         setup_vsock_row ();
+        setup_port_forwarding_rows ();
+    }
+
+    private void setup_port_forwarding_rows () {
+        try {
+            var forwards = machine.editor.get_port_forwarding ();
+            foreach (var port in forwards) {
+                uint host_port = port.host_port;
+
+                if (port.vm_port == 22) {
+                    ssh_forward_port = host_port;
+                    ssh_row.subtitle = get_ssh_subtitle (host_port);
+                    ssh_row.active = true;
+
+                    continue;
+                }
+                if (port.vm_port == 80) {
+                    http_forward_port = host_port;
+                    http_row.subtitle = get_http_subtitle (host_port);
+                    http_row.active = true;
+
+                    continue;
+                }
+                // TODO: create custom port row
+            }
+        } catch (GLib.Error error) {
+            warning ("Failed to get port forwarding configuration: %s", error.message);
+        }
+
+        var broker = Virt.Broker.get_default ();
+        if (!ssh_row.active) {
+            ssh_forward_port = broker.get_available_forward (22);
+            ssh_row.subtitle = get_ssh_subtitle (ssh_forward_port);
+        }
+        if (!http_row.active) {
+            http_forward_port = broker.get_available_forward (80);
+            http_row.subtitle = get_http_subtitle (http_forward_port);
+        }
+    }
+
+    private void update_port_forwarding (Adw.SwitchRow row, uint vm_port, uint host_port, string subtitle) {
+        try {
+            var forwards = machine.editor.get_port_forwarding ();
+            var updated_forwards = new GenericArray<Virt.PortForward> ();
+
+            foreach (var port in forwards) {
+                if (port.vm_port != vm_port) {
+                    updated_forwards.add (port);
+                }
+            }
+
+            if (row.active) {
+                updated_forwards.add (new Virt.PortForward () {
+                    vm_port = vm_port,
+                    host_port = host_port
+                });
+                row.subtitle = subtitle;
+            }
+
+            machine.editor.set_port_forwarding (updated_forwards.data);
+
+            var broker = Virt.Broker.get_default ();
+            broker.update_forwarded_ports ();
+        } catch (GLib.Error error) {
+            warning ("Failed to update port forwarding for vm_port %u: %s", vm_port, error.message);
+        }
+    }
+
+    [GtkCallback]
+    private void on_ssh_row_active () {
+        update_port_forwarding (
+            ssh_row,
+            22,
+            ssh_forward_port,
+            get_ssh_subtitle (ssh_forward_port)
+        );
+    }
+
+    [GtkCallback]
+    private void on_http_row_active () {
+        update_port_forwarding (
+            http_row,
+            80,
+            http_forward_port,
+            get_http_subtitle (http_forward_port)
+        );
     }
 
     private void setup_vsock_row () {
@@ -62,5 +155,13 @@ public class UI.MachineNetworkPage : UI.BasePropertiesPage {
     [GtkCallback]
     private async void copy_ssh_login_command () {
         get_clipboard ().set_text (vsock_ssh_command);
+    }
+
+    private string get_ssh_subtitle (uint port) {
+        return _(@"Access with <b>ssh localhost -p $(port)</b>");
+    }
+
+    private string get_http_subtitle (uint port) {
+        return _(@"Available at <a href='http://localhost:$(port)'>http://localhost:$(port)</a>");
     }
 }

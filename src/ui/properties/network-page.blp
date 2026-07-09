@@ -6,7 +6,22 @@ template $UIMachineNetworkPage: $UI.BasePropertiesPage {
 
   child: Adw.ToolbarView {
     content: Adw.PreferencesPage {
-      description: _("Share resources between your computer and this box. These integration features require the box to be running and properly configured.");
+      description: _("Make network services running in your box accessible from your computer.");
+
+      Adw.PreferencesGroup {
+        title: _("Services");
+
+        Adw.SwitchRow ssh_row {
+          title: _("Secure Shell (SSH)");
+
+          notify::active => $on_ssh_row_active();
+        }
+        Adw.SwitchRow http_row {
+          title: "HTTP";
+
+          notify::active => $on_http_row_active();
+        }
+      }
 
       Adw.PreferencesGroup {
         title: _("Secure Shell (SSH)");

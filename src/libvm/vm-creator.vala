@@ -340,12 +340,14 @@ public class Virt.MachineCreator: GLib.Object {
     }
 
     private void add_network_device () {
-        var iface = new GVirConfig.DomainInterfaceUser ();
-
-        if (source_media.supports_virtio_net)
-            iface.set_model ("virtio");
-
-        domain.add_device (iface);
+        try {
+            string xml = domain.to_xml ();
+            /* We use qemu:commandline arguments for network so that we can have port forwarding. */
+            xml = Virt.MachineEditor.apply_port_forwarding_to_xml (xml, new Virt.PortForward[0]);
+            domain = new GVirConfig.Domain.from_xml (xml);
+        } catch (GLib.Error error) {
+            warning ("Failed to add network device: %s", error.message);
+        }
     }
 
     private void add_input_device (GVirConfig.DomainInputDeviceType device_type) {

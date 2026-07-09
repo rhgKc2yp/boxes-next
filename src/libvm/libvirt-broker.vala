@@ -61,6 +61,9 @@ public class Virt.Broker: GLib.Object {
 
     public Virt.Resources host_resources;
 
+    private GLib.HashTable<uint, GenericArray<uint>> forwarded_ports =
+        new GLib.HashTable<uint, GenericArray<uint>> (direct_hash, direct_equal);
+
     /**
      * Connects to the Libvirt daemon and fetches the available virtual machines.
      */
@@ -103,8 +106,64 @@ public class Virt.Broker: GLib.Object {
         }
 
         model.append (machine);
+        load_forward_ports_for_machine (machine);
 
         return machine;
+    }
+
+    private void load_forward_ports_for_machine (Virt.Machine machine) {
+        try {
+            var ports = machine.editor.get_port_forwarding ();
+            foreach (var port in ports) {
+                unowned GenericArray<uint>? existing_ports = forwarded_ports.lookup (port.vm_port);
+
+                if (existing_ports == null) {
+                    var new_array = new GenericArray<uint> ();
+                    new_array.add (port.host_port);
+                    forwarded_ports.insert (port.vm_port, new_array);
+                } else {
+                    existing_ports.add (port.host_port);
+                }
+            }
+        } catch (GLib.Error error) {
+            debug ("Failed to load port forwarding for %s: %s", machine.name, error.message);
+        }
+    }
+
+    public void update_forwarded_ports () {
+        forwarded_ports.remove_all ();
+
+        foreach_machine ((machine, position) => {
+            load_forward_ports_for_machine (machine);
+        });
+    }
+
+    public uint get_available_forward (uint vm_port, uint tentative_port = 0) {
+        tentative_port = tentative_port == 0 ? get_tentative_host_port (vm_port) : tentative_port;
+
+        unowned GenericArray<uint>? used_ports = forwarded_ports.lookup (vm_port);
+        if (used_ports == null)
+            return tentative_port;
+
+        for (int i = 0; i < used_ports.length; i++) {
+            if (used_ports[i] == tentative_port)
+                return get_available_forward (vm_port, tentative_port + 1);
+        }
+
+        return tentative_port;
+    }
+
+    private uint get_tentative_host_port (uint vm_port) {
+        if (vm_port < 1000) {
+            uint mirror_port = uint.parse (@"$(vm_port)$(vm_port)");
+            return mirror_port;
+        }
+
+        uint offset_port = 10000 + vm_port;
+        if (offset_port > 65535)
+            return 10000;
+
+        return offset_port;
     }
 
     private void remove_machine (GVir.Domain domain) {

@@ -198,6 +198,122 @@ public class Virt.MachineEditor: GLib.Object {
             return;
         }
     }
+
+    /**
+     * Parse port forwards from domain XML.
+     * Returns array of PortForward objects extracted from qemu:commandline.
+     */
+    public PortForward[] get_port_forwarding () throws GLib.Error {
+        var config = machine.domain.get_config (GVir.DomainXMLFlags.INACTIVE);
+        string xml = config.to_xml ();
+        var forwards = new GenericArray<PortForward> ();
+
+        Xml.Doc* doc = Xml.Parser.parse_memory (xml, xml.length);
+        if (doc == null)
+            throw new GLib.Error.literal (Quark.from_string ("vm-editor"), 0, "Failed to parse domain XML");
+
+        Xml.XPath.Context* xpath_ctx = new Xml.XPath.Context (doc);
+        if (xpath_ctx == null) {
+            delete doc;
+            throw new GLib.Error.literal (Quark.from_string ("vm-editor"), 0, "Failed to create XPath context");
+        }
+
+        xpath_ctx->register_ns ("qemu", "http://libvirt.org/schemas/domain/qemu/1.0");
+
+        Xml.XPath.Object* xpath_obj = xpath_ctx->eval_expression (
+            "//qemu:commandline/qemu:arg[starts-with(@value, 'user,id=net0')]/@value"
+        );
+
+        if (xpath_obj != null && xpath_obj->type == Xml.XPath.ObjectType.NODESET) {
+            Xml.XPath.NodeSet* nodeset = xpath_obj->nodesetval;
+
+            if (nodeset != null && nodeset->length () > 0) {
+                for (int i = 0; i < nodeset->length (); i++) {
+                    Xml.Node* node = nodeset->item (i);
+                    string? netdev_args = node->get_content ();
+
+                    if (netdev_args != null)
+                        parse_netdev_args (netdev_args, forwards);
+                }
+            }
+        }
+
+        delete xpath_obj;
+        delete xpath_ctx;
+        delete doc;
+
+        return forwards.data;
+    }
+
+    private void parse_netdev_args (string netdev_args, GenericArray<PortForward> forwards) {
+        string[] parts = netdev_args.split (",");
+        foreach (var part in parts) {
+            if (!part.has_prefix ("hostfwd=tcp::"))
+                continue;
+
+            string fwd = part.substring ("hostfwd=tcp::".length);
+            string[] ports = fwd.split ("-:");
+            if (ports.length != 2)
+                continue;
+
+            uint host_port = (uint) int.parse (ports[0]);
+            uint vm_port = (uint) int.parse (ports[1]);
+
+            forwards.add (new PortForward () {
+                vm_port = vm_port,
+                host_port = host_port
+            });
+        }
+    }
+
+    public void set_port_forwarding (Virt.PortForward[] forwards) throws GLib.Error {
+        var config = machine.domain.get_config (GVir.DomainXMLFlags.INACTIVE);
+        string xml = config.to_xml ();
+        xml = apply_port_forwarding_to_xml (xml, forwards);
+        var updated_config = new GVirConfig.Domain.from_xml (xml);
+        machine.domain.set_config (updated_config);
+    }
+
+    public static string apply_port_forwarding_to_xml (string xml, Virt.PortForward[] forwards) {
+        string result = xml;
+
+        // Remove existing qemu:commandline if present
+        int cmd_start = result.index_of ("<qemu:commandline>");
+        if (cmd_start >= 0) {
+            int cmd_end = result.index_of ("</qemu:commandline>", cmd_start);
+            if (cmd_end >= 0) {
+                result = result.substring (0, cmd_start) + result.substring (cmd_end + "</qemu:commandline>".length);
+            }
+        }
+
+        // Add namespace if not present
+        if (!result.contains ("xmlns:qemu=")) {
+            result = result.replace ("<domain type=\"kvm\">",
+                               "<domain type=\"kvm\" xmlns:qemu=\"http://libvirt.org/schemas/domain/qemu/1.0\">");
+        }
+
+        // Build port forwarding string
+        var hostfwd = new StringBuilder ();
+        foreach (var forward in forwards) {
+            if (hostfwd.len > 0)
+                hostfwd.append (",");
+            hostfwd.append_printf ("hostfwd=tcp::%u-:%u", forward.host_port, forward.vm_port);
+        }
+
+        // Build netdev arguments - always include basic user networking
+        string netdev_args = hostfwd.len > 0 ? @"user,id=net0,$(hostfwd.str)" : "user,id=net0";
+
+        string commandline = """
+  <qemu:commandline>
+    <qemu:arg value='-netdev'/>
+    <qemu:arg value='%s'/>
+    <qemu:arg value='-device'/>
+    <qemu:arg value='virtio-net-pci,netdev=net0,bus=pcie.0,addr=0x3'/>
+  </qemu:commandline>""".printf (netdev_args);
+
+        result = result.replace ("</domain>", commandline + "\n</domain>");
+        return result;
+    }
 }
 
 /**
@@ -219,6 +335,11 @@ public class Virt.BootOption: GLib.Object {
     public string to_string () {
         return title;
     }
+}
+
+public class Virt.PortForward : GLib.Object {
+    public uint vm_port { get; set; }
+    public uint host_port { get; set; }
 }
 
 public errordomain Virt.MachineEditorError {
