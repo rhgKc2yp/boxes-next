@@ -228,6 +228,15 @@ public class Virt.Machine: GLib.Object {
         return logs;
     }
 
+    public void transfer_files (GLib.List<string> uris) {
+        if (guest_agent == null) {
+            warning ("SPICE agent not available for file transfer");
+            return;
+        }
+
+        guest_agent.transfer_files (uris);
+    }
+
     public int compare (Virt.Machine other, string criteria, bool ascending = true) {
         int result;
 

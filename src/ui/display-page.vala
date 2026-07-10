@@ -83,6 +83,8 @@ public class UI.DisplayPage : Adw.NavigationPage {
     static construct {
         install_action ("display.take-screenshot", null,
                         (Gtk.WidgetActionActivateFunc) take_screenshot_action);
+        install_action ("display.send-file", null,
+                        (Gtk.WidgetActionActivateFunc) send_file_action);
         install_action ("display.send-key", "s",
                         (Gtk.WidgetActionActivateFunc) send_key_action);
     }
@@ -161,6 +163,30 @@ public class UI.DisplayPage : Adw.NavigationPage {
         }
     }
 
+    private void send_file_action (string action_name, Variant? param) {
+        var file_dialog = new Gtk.FileDialog ();
+        file_dialog.title = _("Select File to Send");
+
+        file_dialog.open_multiple.begin (Boxes.app.active_window, null, (obj, res) => {
+            try {
+                var files = file_dialog.open_multiple.end (res);
+                if (files == null)
+                    return;
+
+                GLib.List<string> uris = null;
+                for (uint i = 0; i < files.get_n_items (); i++) {
+                    var file = files.get_item (i) as GLib.File;
+                    uris.append (file.get_uri ());
+                }
+
+                machine.transfer_files (uris);
+            } catch (GLib.Error error) {
+                if (error.code != Gtk.DialogError.DISMISSED)
+                    warning ("Failed to send file: %s", error.message);
+            }
+        });
+    }
+
     private void take_screenshot_action (string action_name, Variant? param) {
         var paintable = new Gtk.WidgetPaintable (mks_display);
         int width = mks_display.get_width ();
@@ -205,6 +231,8 @@ public class UI.DisplayPage : Adw.NavigationPage {
     private void update_machine_actions_menu () {
         machine_actions_menu.display_menu.append (_("Take Screenshot"),
                                                   "display.take-screenshot");
+        machine_actions_menu.display_menu.append (_("Send File"),
+                                                  "display.send-file");
         machine_actions_menu.display_menu.append_section (null, send_key_submenu);
 
         machine_actions_menu.collection_menu.remove_all ();

@@ -297,6 +297,34 @@ public class Virt.SpiceAgent : GLib.Object {
         }
     }
 
+    public void transfer_files (GLib.List<string> uris) {
+        if (main_channel == null) {
+            warning ("Main channel not available for file transfer");
+            return;
+        }
+
+        if (!main_channel.agent_connected) {
+            warning ("SPICE agent not connected");
+            return;
+        }
+
+        GLib.File[] files = {};
+        foreach (string uri in uris) {
+            var file = GLib.File.new_for_uri (uri);
+            files += file;
+        }
+        files += null;
+
+        main_channel.file_copy_async.begin (files, GLib.FileCopyFlags.NONE, null, null, (obj, res) => {
+            try {
+                main_channel.file_copy_async.end (res);
+                debug ("File transfer completed successfully");
+            } catch (GLib.Error error) {
+                warning ("File transfer failed: %s", error.message);
+            }
+        });
+    }
+
     private static uint8[] utf8_bytes_from_string (string text) {
         char[] raw = text.to_utf8 ();
 
