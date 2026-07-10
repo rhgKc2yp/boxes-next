@@ -31,6 +31,8 @@ public class Virt.SpiceAgent : GLib.Object {
     private Spice.MainChannel? main_channel;
     private Gdk.Clipboard clipboard;
 
+    public bool agent_connected { get; private set; default = false; }
+
     /* vdagent constants (see spice vd_agent.h): PRIMARY follows selection; CLIPBOARD is explicit copy. */
     private const uint CLIPBOARD_SELECTION_CLIPBOARD = 0;
     private const uint32 CLIPBOARD_UTF8_TEXT = 1;
@@ -133,12 +135,15 @@ public class Virt.SpiceAgent : GLib.Object {
         });
 
         main_agent_update_handler_id = main_channel.main_agent_update.connect (() => {
+            agent_connected = main_channel.agent_connected;
             if (main_channel.agent_connected) {
                 debug ("SPICE agent connected for '%s'", machine.name);
                 if (main_channel.agent_test_capability (VD_AGENT_CAP_CLIPBOARD_BY_DEMAND)) {
                     host_clipboard_changed_handler_id = clipboard.changed.connect (on_host_clipboard_changed);
                     forward_host_clipboard_to_guest.begin ();
                 }
+            } else {
+                debug ("SPICE agent disconnected for '%s'", machine.name);
             }
         });
 

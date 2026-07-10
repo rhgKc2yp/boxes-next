@@ -112,6 +112,11 @@ public class UI.DisplayPage : Adw.NavigationPage {
 
         update_machine_actions_menu ();
 
+        machine.notify["agent-connected"].connect (() => {
+            this.action_set_enabled ("display.send-file", machine.agent_connected);
+        });
+        this.action_set_enabled ("display.send-file", machine.agent_connected);
+
         Boxes.app.active_window.notify["default-width"].connect (show_resize_overlay);
         Boxes.app.active_window.notify["default-height"].connect (show_resize_overlay);
     }

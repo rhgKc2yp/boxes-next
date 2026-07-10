@@ -78,6 +78,12 @@ public class Virt.Machine: GLib.Object {
     /** The guest agent responsible for host-guest communication. */
     private Virt.SpiceAgent? guest_agent;
 
+    public bool agent_connected {
+        get {
+            return guest_agent != null && guest_agent.agent_connected;
+        }
+    }
+
     public signal void stopped ();
     public signal void deleted ();
 
@@ -149,6 +155,9 @@ public class Virt.Machine: GLib.Object {
         try {
             guest_agent = new Virt.SpiceAgent (this);
             guest_agent.connect_it ();
+            guest_agent.notify["agent-connected"].connect (() => {
+                this.notify_property ("agent-connected");
+            });
         } catch (Virt.MachineError error) {
             warning ("Failed to connect SPICE agent: %s", error.message);
         }
