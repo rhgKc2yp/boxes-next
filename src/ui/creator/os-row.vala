@@ -38,7 +38,7 @@ public class UI.OsRow : Adw.ActionRow {
 
             string logo_name = Virt.MachineMetadata.logo_file_exists (os.short_id) ? os.short_id :
                 Virt.MachineMetadata.logo_file_exists (os.distro) ? os.distro : "generic";
-            logo.resource = "/org/gnome/Boxes/%s.png".printf (logo_name);
+            logo.resource = "/org/gnome/Boxes/%s.svg".printf (logo_name);
         });
 
     }

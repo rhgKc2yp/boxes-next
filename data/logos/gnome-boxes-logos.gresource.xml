@@ -1,33 +1,26 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <gresources>
   <gresource prefix="/org/gnome/Boxes">
-    <file>generic.png</file>
-    <file>almalinux.png</file>
-    <file>archlinux.png</file>
-    <file>centos.png</file>
-    <file>centos-stream.png</file>
-    <file>circlelinux.png</file>
-    <file>circle.png</file>
-    <file>debian.png</file>
-    <file>elementary.png</file>
-    <file>eos.png</file>
-    <file>fedora.png</file>
-    <file>freedos.png</file>
-    <file>gnome.png</file>
-    <file>guix.png</file>
-    <file>Manjaro.png</file>
-    <file>nixos.png</file>
-    <file>opensuse.png</file>
-    <file>popos.png</file>
-    <file>rhel.png</file>
-    <file>rocky.png</file>
-    <file>rhl.png</file>
-    <file>silverblue.png</file>
-    <file>trisquel.png</file>
-    <file>ubuntu.png</file>
-    <file>win.png</file>
-    <file>win10.png</file>
-    <file>win11.png</file>
-    <file>win95.png</file>
+    <file>almalinux.svg</file>
+    <file>archlinux.svg</file>
+    <file>centos.svg</file>
+    <file>circlelinux.svg</file>
+    <file>debian.svg</file>
+    <file>elementary.svg</file>
+    <file>eos.svg</file>
+    <file>fedora.svg</file>
+    <file>freedos.svg</file>
+    <file>generic.svg</file>
+    <file>gnome.svg</file>
+    <file>guix.svg</file>
+    <file>manjaro.svg</file>
+    <file>nixos.svg</file>
+    <file>opensuse.svg</file>
+    <file>popos.svg</file>
+    <file>rhel.svg</file>
+    <file>rockylinux.svg</file>
+    <file>silverblue.svg</file>
+    <file>trisquel.svg</file>
+    <file>ubuntu.svg</file>
   </gresource>
 </gresources>
