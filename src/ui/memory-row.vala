@@ -35,6 +35,7 @@ public abstract class UI.MemoryRow : Adw.ActionRow {
     public Gtk.Adjustment adjustment {
         get { return spin_button.get_adjustment (); }
     }
+    protected GLib.FormatSizeFlags format_size_flags = GLib.FormatSizeFlags.IEC_UNITS;
 
     construct {
         spin_button.bind_property ("value", this, "value", GLib.BindingFlags.BIDIRECTIONAL);
@@ -50,7 +51,7 @@ public abstract class UI.MemoryRow : Adw.ActionRow {
     [GtkCallback]
     private bool on_memory_row_output (Gtk.SpinButton spin_button) {
         var current_value = (uint64)spin_button.get_value ();
-        spin_button.text = GLib.format_size (current_value, GLib.FormatSizeFlags.IEC_UNITS);
+        spin_button.text = GLib.format_size (current_value, format_size_flags);
 
         return true;
     }
