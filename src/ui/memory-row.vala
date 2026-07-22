@@ -32,9 +32,15 @@ public abstract class UI.MemoryRow : Adw.ActionRow {
     protected unowned Gtk.SpinButton spin_button;
 
     public double value { get; set; }
+    public Gtk.Adjustment adjustment {
+        get { return spin_button.get_adjustment (); }
+    }
 
     construct {
         spin_button.bind_property ("value", this, "value", GLib.BindingFlags.BIDIRECTIONAL);
+
+        adjustment.step_increment = (int64)Osinfo.GIBIBYTES;
+        adjustment.page_increment = (int64)Osinfo.GIBIBYTES;
     }
 
     public void set_range (double min, double max) {
@@ -104,16 +110,10 @@ public class UI.DiskRow : UI.MemoryRow {
         Virt.Resources host = Virt.Broker.get_default ().host_resources;
 
         uint64 available_disk_space = host.disk;
-        Gtk.Adjustment adjustment = spin_button.get_adjustment ();
-
-        adjustment.step_increment = (int64)Osinfo.GIBIBYTES;
         adjustment.page_increment = (int64)Osinfo.GIBIBYTES * 10;
         set_range (0, available_disk_space);
 
         title = _("Max Disk Size");
     }
 
-    public Gtk.Adjustment get_adjustment () {
-        return spin_button.get_adjustment ();
-    }
 }

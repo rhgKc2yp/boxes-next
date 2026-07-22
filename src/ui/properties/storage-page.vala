@@ -58,7 +58,7 @@ public class UI.MachineStoragePage : UI.BasePropertiesPage {
     private unowned Gtk.Label available_space_label;
 
     construct {
-        adjustment = max_storage_row.get_adjustment ();
+        adjustment = max_storage_row.adjustment;
         adjustment_value_handler = adjustment.notify["value"].connect (on_max_disk_size_changed);
 
         /* Reset page when "hiding" so that uncompleted resize operations aren't left behind. */
