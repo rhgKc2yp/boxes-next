@@ -83,7 +83,6 @@ public class UI.MachineActionsMenu : Adw.Bin {
     private void update_actions_for_running_state () {
         action_set_enabled ("machine-actions.force-shutdown", machine.info.is_running);
         action_set_enabled ("machine-actions.export", !machine.info.is_running);
-        action_set_enabled ("machine-actions.delete", !machine.info.is_running);
     }
 
     private void open_in_new_window (string action_name, Variant? param) {
