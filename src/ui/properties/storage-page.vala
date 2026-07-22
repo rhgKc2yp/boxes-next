@@ -79,8 +79,8 @@ public class UI.MachineStoragePage : UI.BasePropertiesPage {
         used_level.set_value ((double) used_space / (double) host.disk);
 
         disk_scale.set_adjustment (adjustment);
-        available_space_label.label = GLib.format_size (host.disk, GLib.FormatSizeFlags.IEC_UNITS);
-        used_space_label.label = GLib.format_size (used_space, GLib.FormatSizeFlags.IEC_UNITS);
+        available_space_label.label = GLib.format_size (host.disk);
+        used_space_label.label = GLib.format_size (used_space);
 
         max_storage_row.set_range (0, max_storage);
         GLib.SignalHandler.block (adjustment, adjustment_value_handler);

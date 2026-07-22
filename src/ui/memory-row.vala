@@ -77,14 +77,23 @@ public abstract class UI.MemoryRow : Adw.ActionRow {
     }
 
     private int64 parse_iec_unit (string? text) {
-        int64 iec_unit = Osinfo.GIBIBYTES;
+        if (text.contains ("KiB"))
+            return Osinfo.KIBIBYTES;
+        else if (text.contains ("MiB"))
+            return Osinfo.MEBIBYTES;
+        else if (text.contains ("GiB"))
+            return Osinfo.GIBIBYTES;
+        else if (text.contains ("KB"))
+            return 1000;
+        else if (text.contains ("MB"))
+            return 1000000;
+        else if (text.contains ("GB"))
+            return 1000000000;
 
-        if (text.contains ("MiB"))
-            iec_unit = Osinfo.MEBIBYTES;
-        else if (text.contains ("KiB"))
-            iec_unit = Osinfo.KIBIBYTES;
+        if (format_size_flags == GLib.FormatSizeFlags.IEC_UNITS)
+            return Osinfo.GIBIBYTES;
 
-        return iec_unit;
+        return 1000000000;
     }
 }
 
@@ -111,7 +120,9 @@ public class UI.DiskRow : UI.MemoryRow {
         Virt.Resources host = Virt.Broker.get_default ().host_resources;
 
         uint64 available_disk_space = host.disk;
-        adjustment.page_increment = (int64)Osinfo.GIBIBYTES * 10;
+        adjustment.step_increment = 1000000000;
+        adjustment.page_increment = 10000000000;
+        format_size_flags = GLib.FormatSizeFlags.DEFAULT;
         set_range (0, available_disk_space);
 
         title = _("Max Disk Size");
