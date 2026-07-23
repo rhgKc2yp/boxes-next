@@ -120,7 +120,6 @@ public class Virt.MachineCreator: GLib.Object {
         add_graphics_device ();
         add_video_device ();
         add_audio_device ();
-        add_network_device ();
 
         add_input_device (GVirConfig.DomainInputDeviceType.MOUSE);
         add_input_device (GVirConfig.DomainInputDeviceType.KEYBOARD);
@@ -136,6 +135,9 @@ public class Virt.MachineCreator: GLib.Object {
     private void add_os_specifics () {
         if (os.family == "linux")
             add_linux_specifics ();
+
+        if (os.family == "winnt" || os.family == "win9x")
+            add_windows_specifics ();
 
         if (os.id == "http://microsoft.com/win/11")
             add_tpm_device ();
@@ -154,6 +156,20 @@ public class Virt.MachineCreator: GLib.Object {
 
     private void add_linux_specifics () {
         add_vsock_device ();
+        add_linux_port_forwarding ();
+    }
+
+    private void add_windows_specifics () {
+        add_user_network_device ();
+    }
+
+    private void add_user_network_device () {
+        var iface = new GVirConfig.DomainInterfaceUser ();
+
+        if (source_media.supports_virtio_net)
+            iface.set_model ("virtio");
+
+        domain.add_device (iface);
     }
 
     /* We want each VM to have an unique CID address, so Boxes stores the latest
@@ -339,7 +355,7 @@ public class Virt.MachineCreator: GLib.Object {
 
     }
 
-    private void add_network_device () {
+    private void add_linux_port_forwarding () {
         try {
             string xml = domain.to_xml ();
             /* We use qemu:commandline arguments for network so that we can have port forwarding. */
