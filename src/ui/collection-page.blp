@@ -17,7 +17,8 @@ template $UICollectionPage: Adw.NavigationPage {
           "flat",
         ]
 
-        label: _("_Open");
+        icon-name: "list-add-symbolic";
+        tooltip-text: _("Create box");
         use-underline: true;
         clicked => $on_add_button_clicked();
       }
