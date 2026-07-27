@@ -28,6 +28,8 @@
 [GtkTemplate (ui = "/org/gnome/Boxes/collection-page.ui")]
 public class UI.CollectionPage : Adw.NavigationPage {
     [GtkChild]
+    private unowned Gtk.GridView grid_view;
+    [GtkChild]
     private unowned Gtk.NoSelection selection;
     [GtkChild]
     private unowned Gtk.Stack stack;
@@ -128,8 +130,14 @@ public class UI.CollectionPage : Adw.NavigationPage {
     }
 
     private void set_visible_page () {
-        bool is_empty = selection.model.get_n_items () == 0;
+        uint n_items = selection.model.get_n_items ();
+        bool is_empty = n_items == 0;
         stack.set_visible_child_name (is_empty ? "empty-state" : "collection-view");
+
+        if (n_items < 3)
+            grid_view.max_columns = (int) n_items;
+        else
+            grid_view.max_columns = 3;
     }
 
     private Virt.Machine get_machine (uint position) {
