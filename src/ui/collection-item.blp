@@ -6,24 +6,25 @@ template ListItem {
     spacing: 12;
     width-request: 260;
     hexpand: false;
-    margin-top: 6;
-    margin-bottom: 6;
-    margin-start: 6;
-    margin-end: 6;
+    margin-top: 2;
+    margin-bottom: 2;
+    margin-start: 2;
+    margin-end: 2;
 
     styles [
       "card",
-      "machine",
+      "activatable",
     ]
 
     Box {
       orientation: horizontal;
       spacing: 12;
-      margin-top: 6;
-      margin-bottom: 6;
+      margin-top: 12;
+      margin-bottom: 12;
       margin-start: 12;
       margin-end: 12;
       hexpand: true;
+      vexpand: true;
 
       Image thumbnail {
         pixel-size: 48;

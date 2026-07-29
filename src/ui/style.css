@@ -1,9 +1,6 @@
-.machine {
-  padding: 10px;
-}
-
-.machine-title {
-  margin-top: 10px;
+/* Remove the background of GtkListItemWidgets created for the GtkGridView */
+gridview > child {
+  background: none;
 }
 
 .boxes-display-size-label {
