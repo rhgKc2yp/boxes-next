@@ -78,18 +78,18 @@ template $UIMachineCreatorDialog: Adw.Dialog {
             ]
 
             halign: center;
-            Adw.ButtonRow create_button {
+            Button create_button {
               styles [
                 "pill",
                 "suggested-action",
               ]
 
-              title: _("Create");
+              label: _("Create");
 
-              activated => $create();
+              clicked => $create();
             }
 
-            Adw.ButtonRow creating_button {
+            Button creating_button {
               styles [
                 "pill",
               ]

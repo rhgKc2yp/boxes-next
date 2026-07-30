@@ -72,7 +72,7 @@ public class UI.MachineCreatorDialog : Adw.Dialog {
      * Calls {@link Virt.Broker.create_vm} with the chosen user preferences.
      */
     [GtkChild]
-    protected unowned Adw.ButtonRow create_button;
+    protected unowned Gtk.Button create_button;
 
     /**
      * Allows choosing between UEFI (preferred) and BIOS (legacy) firmware.
