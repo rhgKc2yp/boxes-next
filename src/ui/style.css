@@ -3,6 +3,11 @@ gridview > child {
   background: none;
 }
 
+/* Remove the unwanted darker background that comes with GtkGridView.*/
+gridview {
+  background-color: var(--window-bg-color);
+}
+
 .boxes-display-size-label {
   font-family: monospace;
 }
