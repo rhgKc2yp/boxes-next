@@ -18,6 +18,7 @@ template $UIOsSelectionPage: Adw.NavigationPage {
 
         Adw.PreferencesGroup {
           ListBox list_box {
+            valign: start;
             selection-mode: single;
             row-activated => $on_os_selected_cb();
 
