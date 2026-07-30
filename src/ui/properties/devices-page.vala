@@ -29,10 +29,14 @@ public class UI.MachineDevicesPage : UI.BasePropertiesPage {
     private unowned Adw.ActionRow cdrom_row;
     [GtkChild]
     private unowned Gtk.Button eject_button;
+    [GtkChild]
+    private unowned Adw.ActionRow ssh_cmd_row;
+    private string vsock_ssh_command;
 
     public override void setup_page () {
         setup_boot_devices_row ();
         setup_cdrom_device_row ();
+        setup_vsock_row ();
     }
 
     private void setup_boot_devices_row () {
@@ -90,5 +94,34 @@ public class UI.MachineDevicesPage : UI.BasePropertiesPage {
     private void on_eject_cdrom_button_clicked_cb () {
         machine.editor.eject_cdrom ();
         setup_cdrom_device_row ();
+    }
+
+    private void setup_vsock_row () {
+        try {
+            int cid = (int)machine.info.get_vsock_device_address ();
+            ssh_cmd_row.visible = cid > 0;
+
+            vsock_ssh_command = ssh_cmd_row.subtitle = "ssh vsock/%d".printf (cid);
+        } catch (GLib.Error error) {
+            ssh_cmd_row.visible = false;
+        }
+    }
+
+    [GtkCallback]
+    private async void launch_ssh_command_in_terminal () {
+        try {
+            var quoted_command = GLib.Shell.quote (vsock_ssh_command);
+            var script = "exec \"${SHELL:-/bin/sh}\" -c %s".printf (quoted_command);
+            var command_line = "flatpak-spawn --host xdg-terminal-exec /bin/sh -c %s".printf (GLib.Shell.quote (script));
+            var app_info = GLib.AppInfo.create_from_commandline (command_line, null, GLib.AppInfoCreateFlags.NONE);
+            app_info.launch (null, null);
+        } catch (GLib.Error error) {
+            warning ("Failed to launch terminal with SSH command: %s", error.message);
+        }
+    }
+
+    [GtkCallback]
+    private async void copy_ssh_login_command () {
+        get_clipboard ().set_text (vsock_ssh_command);
     }
 }

@@ -24,16 +24,11 @@
 [GtkTemplate (ui = "/org/gnome/Boxes/properties/network-page.ui")]
 public class UI.MachineNetworkPage : UI.BasePropertiesPage {
     [GtkChild]
-    private unowned Adw.ActionRow ssh_cmd_row;
-
-    [GtkChild]
     private unowned Adw.SwitchRow ssh_row;
     private uint ssh_forward_port;
     [GtkChild]
     private unowned Adw.SwitchRow http_row;
     private uint http_forward_port;
-
-    private string vsock_ssh_command;
 
     construct {
         info_button.visible = true;
@@ -42,7 +37,6 @@ public class UI.MachineNetworkPage : UI.BasePropertiesPage {
     }
 
     public override void setup_page () {
-        setup_vsock_row ();
         setup_port_forwarding_rows ();
     }
 
@@ -129,35 +123,6 @@ public class UI.MachineNetworkPage : UI.BasePropertiesPage {
             http_forward_port,
             get_http_subtitle (http_forward_port)
         );
-    }
-
-    private void setup_vsock_row () {
-        try {
-            int cid = (int)machine.info.get_vsock_device_address ();
-            ssh_cmd_row.visible = cid > 0;
-
-            vsock_ssh_command = ssh_cmd_row.subtitle = "ssh vsock/%d".printf (cid);
-        } catch (GLib.Error error) {
-            ssh_cmd_row.visible = false;
-        }
-    }
-
-    [GtkCallback]
-    private async void launch_ssh_command_in_terminal () {
-        try {
-            var quoted_command = GLib.Shell.quote (vsock_ssh_command);
-            var script = "exec \"${SHELL:-/bin/sh}\" -c %s".printf (quoted_command);
-            var command_line = "flatpak-spawn --host xdg-terminal-exec /bin/sh -c %s".printf (GLib.Shell.quote (script));
-            var app_info = GLib.AppInfo.create_from_commandline (command_line, null, GLib.AppInfoCreateFlags.NONE);
-            app_info.launch (null, null);
-        } catch (GLib.Error error) {
-            warning ("Failed to launch terminal with SSH command: %s", error.message);
-        }
-    }
-
-    [GtkCallback]
-    private async void copy_ssh_login_command () {
-        get_clipboard ().set_text (vsock_ssh_command);
     }
 
     private string get_ssh_subtitle (uint port) {

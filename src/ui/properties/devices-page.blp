@@ -49,6 +49,40 @@ template $UIMachineDevicesPage: $UI.BasePropertiesPage {
           }
         }
       }
+
+      Adw.PreferencesGroup {
+        title: _("SSH Proxy (vsock)");
+        visible: bind ssh_cmd_row.visible;
+
+        Adw.ActionRow ssh_cmd_row {
+          title: _("SSH Login Command");
+
+          styles [ "property" ]
+
+          [suffix]
+          Box {
+            Button {
+              icon-name: "edit-copy-symbolic";
+              tooltip-text: _("Copy SSH login command");
+              valign: center;
+
+              clicked => $copy_ssh_login_command();
+
+              styles [ "flat" ]
+            }
+
+            Button {
+              icon-name: "utilities-terminal-symbolic";
+              tooltip-text: _("Launch in a terminal");
+              valign: center;
+
+              clicked => $launch_ssh_command_in_terminal();
+
+              styles [ "flat" ]
+            }
+          }
+        }
+      }
     };
   };
 }
