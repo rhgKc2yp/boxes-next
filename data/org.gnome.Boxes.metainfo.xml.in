@@ -24,6 +24,6 @@
   <project_license>GPL-3.0-or-later</project_license>
 
   <releases>
-    <release version="@version@" date="2025-08-27" type="development"/>
+    <release version="@version@" date="2026-08-03" type="development"/>
   </releases>
 </component>
