@@ -35,10 +35,14 @@ public class UI.CollectionPage : Adw.NavigationPage {
     private unowned Gtk.Stack stack;
     [GtkChild]
     private unowned Adw.StatusPage empty_state;
+    [GtkChild]
+    private unowned Gtk.SearchEntry search_entry;
 
     public Virt.Machine selected_item { get; set; }
 
     private weak GLib.Settings? settings;
+    private GLib.ListStore? store;
+    private Gtk.CustomFilter search_filter;
 
     construct {
         empty_state.icon_name = Config.APPLICATION_ID + "-symbolic";
@@ -67,6 +71,13 @@ public class UI.CollectionPage : Adw.NavigationPage {
                                                                 new GLib.Variant.string (direction));
         direction_action.activate.connect (set_sort_direction);
         action_group.add_action (direction_action);
+
+        var search_action = new GLib.SimpleAction.stateful ("search", null, new GLib.Variant.boolean (false));
+        search_action.activate.connect (() => {
+            bool state = search_action.get_state ().get_boolean ();
+            search_action.set_state (new GLib.Variant.boolean (!state));
+        });
+        action_group.add_action (search_action);
 
         insert_action_group ("collection", action_group);
     }
@@ -111,10 +122,27 @@ public class UI.CollectionPage : Adw.NavigationPage {
     }
 
     public void set_model (GLib.ListModel? model) {
-        this.selection.set_model (model);
+        this.store = model as GLib.ListStore;
+
+        search_filter = new Gtk.CustomFilter ((item) => {
+            string search_text = search_entry.get_text ().down ();
+            if (search_text.length == 0)
+                return true;
+
+            var machine = item as Virt.Machine;
+            string name = machine.name.down ();
+            foreach (string word in search_text.split (" ")) {
+                if (word.length > 0 && !name.contains (word))
+                    return false;
+            }
+            return true;
+        });
+
+        var filter_model = new Gtk.FilterListModel (model, search_filter);
+        this.selection.set_model (filter_model);
         sort ();
 
-        selection.items_changed.connect (on_items_changed);
+        store.items_changed.connect (on_items_changed);
 
         set_visible_page ();
     }
@@ -131,13 +159,19 @@ public class UI.CollectionPage : Adw.NavigationPage {
 
     private void set_visible_page () {
         uint n_items = selection.model.get_n_items ();
-        bool is_empty = n_items == 0;
-        stack.set_visible_child_name (is_empty ? "empty-state" : "collection-view");
+        bool search_active = search_entry.get_text ().length > 0;
 
-        if (n_items < 3)
-            grid_view.max_columns = (int) n_items;
-        else
-            grid_view.max_columns = 3;
+        if (n_items == 0 && search_active)
+            stack.set_visible_child_name ("no-results");
+        else if (n_items == 0)
+            stack.set_visible_child_name ("empty-state");
+        else {
+            stack.set_visible_child_name ("collection-view");
+            if (n_items < 3)
+                grid_view.max_columns = (int) n_items;
+            else
+                grid_view.max_columns = 3;
+        }
     }
 
     private Virt.Machine get_machine (uint position) {
@@ -167,13 +201,23 @@ public class UI.CollectionPage : Adw.NavigationPage {
     }
 
     private void sort () {
-        var model = selection.model as GLib.ListStore;
+        var model = store;
         model.sort ((a, b) => {
             var machine_a = a as Virt.Machine;
             var machine_b = b as Virt.Machine;
 
             return machine_a.compare (machine_b, sort_criteria, sort_ascending);
         });
+    }
+
+    public void toggle_search () {
+        activate_action ("collection.search", null);
+    }
+
+    [GtkCallback]
+    private void on_search_changed () {
+        search_filter.changed (Gtk.FilterChange.DIFFERENT);
+        set_visible_page ();
     }
 }
 

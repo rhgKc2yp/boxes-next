@@ -55,10 +55,12 @@ public class Boxes.Application : Adw.Application {
         ActionEntry[] action_entries = {
             { "about", this.on_about_action },
             { "preferences", this.on_preferences_action },
-            { "quit", this.on_quit_action }
+            { "quit", this.on_quit_action },
+            { "search", this.on_search_action }
         };
         this.add_action_entries (action_entries, this);
         this.set_accels_for_action ("app.quit", {"<primary>q"});
+        this.set_accels_for_action ("app.search", {"<primary>f"});
 
         /* The "Show in Files" action is used for screenshot notifications. It
          * allows opening the screenshot file in the default file manager. */
@@ -213,6 +215,10 @@ public class Boxes.Application : Adw.Application {
         });
 
         about.present (this.active_window);
+    }
+
+    private void on_search_action () {
+        main_window.toggle_search ();
     }
 
     private void on_preferences_action () {

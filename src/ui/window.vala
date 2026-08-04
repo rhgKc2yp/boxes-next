@@ -155,4 +155,11 @@ public class UI.Window : Adw.ApplicationWindow {
            navigation.pop_to_tag ("collection-page");
         });
     }
+
+    public void toggle_search () {
+        if (navigation.visible_page != collection_page)
+            return;
+
+        collection_page.toggle_search ();
+    }
 }

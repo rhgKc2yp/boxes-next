@@ -25,52 +25,84 @@ template $UICollectionPage: Adw.NavigationPage {
 
       [end]
       $UIGlobalMenu global_menu {}
+
+      [end]
+      ToggleButton search_button {
+        action-name: "collection.search";
+        icon-name: "system-search-symbolic";
+      }
     }
 
-    content: ScrolledWindow {
-      Stack stack {
-        styles [
-          "view",
-        ]
+    content: Box {
+      orientation: vertical;
 
-        StackPage {
-          name: "empty-state";
+      SearchBar {
+        search-mode-enabled: bind search_button.active bidirectional;
+        key-capture-widget: template;
 
-          child: Adw.StatusPage empty_state {
-            title: _("Create a New Box");
+        child: SearchEntry search_entry {
+          width-request: 260;
+          search-changed => $on_search_changed();
+        };
+      }
 
-            Button {
-              label: _("New Box");
-              halign: center;
-              clicked => $on_add_button_clicked();
+      ScrolledWindow {
+        vexpand: true;
 
-              styles [
-                "pill",
-                "suggested-action",
-              ]
-            }
-          };
-        }
+        Stack stack {
+          styles [
+            "view",
+          ]
 
-        StackPage {
-          name: "collection-view";
+          StackPage {
+            name: "empty-state";
 
-          child: GridView grid_view {
-            margin-start: 24;
-            margin-end: 24;
-            margin-top: 24;
-            margin-bottom: 24;
-            max-columns: 3;
-            halign: center;
-            single-click-activate: true;
-            activate => $on_item_activated();
+            child: Adw.StatusPage empty_state {
+              title: _("Create a New Box");
 
-            model: NoSelection selection {};
+              Button {
+                label: _("New Box");
+                halign: center;
+                clicked => $on_add_button_clicked();
 
-            factory: BuilderListItemFactory {
-              resource: "/org/gnome/Boxes/collection-item.ui";
+                styles [
+                  "pill",
+                  "suggested-action",
+                ]
+              }
             };
-          };
+          }
+
+          StackPage {
+            name: "no-results";
+
+            child: Adw.StatusPage no_results {
+              icon-name: "system-search-symbolic";
+              title: _("No Results Found");
+              description: _("Try a different search.");
+            };
+          }
+
+          StackPage {
+            name: "collection-view";
+
+            child: GridView grid_view {
+              margin-start: 24;
+              margin-end: 24;
+              margin-top: 24;
+              margin-bottom: 24;
+              max-columns: 3;
+              halign: center;
+              single-click-activate: true;
+              activate => $on_item_activated();
+
+              model: NoSelection selection {};
+
+              factory: BuilderListItemFactory {
+                resource: "/org/gnome/Boxes/collection-item.ui";
+              };
+            };
+          }
         }
       }
     };
