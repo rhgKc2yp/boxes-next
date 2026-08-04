@@ -17,6 +17,7 @@
     <file alias="help:vm-shares">help/vm-shares.md</file>
 
     <file>style.css</file>
+    <file>shortcuts-dialog.ui</file>
     <file alias="appdata" compressed="true" preprocess="xml-stripblanks">./../../data/@appid@.metainfo.xml</file>
 
     <file>icons/scalable/actions/cogged-wheel-big-symbolic.svg</file>

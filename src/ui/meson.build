@@ -40,6 +40,7 @@ blueprints = custom_target(
     'global-menu.blp',
     'machine-actions-menu.blp',
     'memory-row.blp',
+    'shortcuts-dialog.blp',
     'window.blp',
   ),
   output: '.',
