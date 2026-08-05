@@ -114,8 +114,6 @@ public class UI.Window : Adw.ApplicationWindow {
                 can_pop = is_main_window,
             };
 
-            yield display_page.connect_display ();
-
             this.navigation.push (display_page);
         } catch (UI.DisplayError error) {
             navigation.push (new UI.ErrorPage () {
