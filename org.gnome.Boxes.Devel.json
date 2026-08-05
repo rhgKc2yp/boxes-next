@@ -428,22 +428,6 @@
             ]
         },
         {
-            "name": "libmks",
-            "buildsystem": "meson",
-            "config-opts": [
-                "-Dintrospection=enabled",
-                "-Dvapi=true",
-                "-Dtracing=true"
-            ],
-            "sources": [
-                {
-                    "type": "git",
-                    "url": "https://gitlab.gnome.org/gnome/libmks",
-                    "commit": "90f722234b903591b86f70620040f202e51bdbc3"
-                }
-            ]
-        },
-        {
             "name" : "vte",
             "buildsystem" : "meson",
             "config-opts" : [
@@ -470,6 +454,23 @@
                             "branch" : "main"
                         }
                     ]
+                }
+            ]
+        },
+        {
+            "name": "libmks",
+            "buildsystem": "meson",
+            "config-opts": [
+                "-Dintrospection=enabled",
+                "-Dvapi=true",
+                "-Dsysprof=disabled",
+                "-Dtests=false"
+            ],
+            "sources": [
+                {
+                    "type": "git",
+                    "url": "https://gitlab.gnome.org/gnome/libmks.git",
+                    "commit": "f2681826381ac350d675778b3efa910c641bc9df"
                 }
             ]
         },

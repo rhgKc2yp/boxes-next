@@ -89,26 +89,10 @@ public class UI.DisplayPage : Adw.NavigationPage {
                         (Gtk.WidgetActionActivateFunc) send_key_action);
     }
 
-    public DisplayPage (Virt.Machine machine) throws UI.DisplayError {
+    public DisplayPage (Virt.Machine machine) {
         this.machine = machine;
         machine.info.bind_property ("title", this, "title",
                                     GLib.BindingFlags.SYNC_CREATE);
-
-        try {
-            if (machine.display_connection == null)
-                throw new UI.DisplayError.MKS_SESSION (_("No available connection to DBus display"));
-
-            this.session = new Mks.Session.for_connection_sync (machine.display_connection, null);
-            this.screen = this.session.ref_screen ();
-            this.keyboard = this.screen.get_keyboard ();
-
-            this.mks_display.set_screen (this.screen);
-
-            var picture = this.mks_display.get_first_child ();
-            picture.set_cursor (new Gdk.Cursor.from_name ("default", null));
-        } catch (GLib.Error error) {
-            throw new UI.DisplayError.MKS_SESSION (error.message);
-        }
 
         update_machine_actions_menu ();
 
@@ -119,6 +103,28 @@ public class UI.DisplayPage : Adw.NavigationPage {
 
         Boxes.app.active_window.notify["default-width"].connect (show_resize_overlay);
         Boxes.app.active_window.notify["default-height"].connect (show_resize_overlay);
+    }
+
+    public async void connect_display () throws UI.DisplayError {
+        try {
+            if (machine.display_connection == null)
+                throw new UI.DisplayError.MKS_SESSION (_("No available connection to DBus display"));
+
+            var transport = new Mks.DBusTransport (machine.display_connection, "org.qemu");
+
+            this.session = (Mks.Session) Object.@new (typeof (Mks.Session), "transport", transport);
+            yield ((GLib.AsyncInitable) this.session).init_async (GLib.Priority.DEFAULT, null);
+
+            this.screen = this.session.dup_primary_screen ();
+            this.keyboard = this.screen.get_keyboard ();
+
+            this.mks_display.set_screen (this.screen);
+
+            var picture = this.mks_display.get_first_child ();
+            picture.set_cursor (new Gdk.Cursor.from_name ("default", null));
+        } catch (GLib.Error error) {
+            throw new UI.DisplayError.MKS_SESSION (error.message);
+        }
     }
 
     private void show_resize_overlay () {
@@ -157,11 +163,11 @@ public class UI.DisplayPage : Adw.NavigationPage {
 
         try {
             foreach (uint keycode in KEY_COMBOS[index].qemu_keycodes) {
-                keyboard.press_sync (keycode, null);
+                keyboard.press (keycode);
             }
 
             foreach (uint keycode in KEY_COMBOS[index].qemu_keycodes) {
-                keyboard.release_sync (keycode, null);
+                keyboard.release (keycode);
             }
         } catch (GLib.Error error) {
             warning ("Failed to send key combination: %s", error.message);
