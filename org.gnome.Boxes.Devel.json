@@ -439,7 +439,7 @@
                 {
                     "type": "git",
                     "url": "https://gitlab.gnome.org/gnome/libmks",
-                    "commit": "90f722234b903591b86f70620040f202e51bdbc3"
+                    "commit": "ae4bff94c784fa53d41164ea4c9b815b9e33682b"
                 }
             ]
         },
