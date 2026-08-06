@@ -19,17 +19,9 @@ flatpak:
   image: "quay.io/gnome_infrastructure/gnome-runtime-images:gnome-master"
   extends: ".flatpak@x86_64"
 
-flatpak-aarch64:
-  image: "quay.io/gnome_infrastructure/gnome-runtime-images:gnome-master"
-  extends: ".flatpak@aarch64"
-
 nightly:
   extends: ".publish_nightly"
   needs: ["flatpak"]
-
-nightly-aarch64:
-  extends: ".publish_nightly"
-  needs: ["flatpak-aarch64"]
 
 pages:
   when: manual
