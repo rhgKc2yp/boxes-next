@@ -105,6 +105,25 @@ public class Virt.MachineInfo: GLib.Object {
 
     public bool is_running { get; private set; }
 
+    public bool share_clipboard {
+        get {
+            if (machine.metadata == null)
+                return false;
+
+            /* We share clipboard by default, so anything different than "no" is considered enabled. */
+            return machine.metadata.get_metadata_property ("share-clipboard") != "no";
+        }
+
+        set {
+            if (machine.metadata == null) {
+                warning ("Failed to load machine metadata");
+                return;
+            }
+
+            machine.metadata.set_metadata_property ("share-clipboard", value ? "yes" : "no");
+        }
+    }
+
     public void refresh_domain_state () {
         try {
             var new_domain_state = machine.domain.get_info ().state;

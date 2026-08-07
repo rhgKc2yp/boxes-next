@@ -47,6 +47,11 @@ public class Virt.SpiceAgent : GLib.Object {
     private ulong channel_event_handler_id = 0;
     private ulong main_agent_update_handler_id = 0;
     private ulong host_clipboard_changed_handler_id = 0;
+    private ulong clipboard_selection_grab_id = 0;
+    private ulong clipboard_selection_id = 0;
+    private ulong clipboard_selection_request_id = 0;
+
+    private bool clipboard_sharing_enabled = false;
 
     public SpiceAgent (Virt.Machine machine) {
         this.machine = machine;
@@ -138,20 +143,70 @@ public class Virt.SpiceAgent : GLib.Object {
             agent_connected = main_channel.agent_connected;
             if (main_channel.agent_connected) {
                 debug ("SPICE agent connected for '%s'", machine.name);
-                if (main_channel.agent_test_capability (VD_AGENT_CAP_CLIPBOARD_BY_DEMAND)) {
-                    host_clipboard_changed_handler_id = clipboard.changed.connect (on_host_clipboard_changed);
-                    forward_host_clipboard_to_guest.begin ();
-                }
+                if (machine.info.share_clipboard && !clipboard_sharing_enabled)
+                    setup_host_clipboard_monitoring ();
             } else {
                 debug ("SPICE agent disconnected for '%s'", machine.name);
             }
         });
 
-        main_channel.main_clipboard_selection_grab.connect (request_guest_clipboard_data);
-        main_channel.main_clipboard_selection.connect (set_host_clipboard_data);
-        main_channel.main_clipboard_selection_request.connect (on_guest_clipboard_request);
+        machine.info.notify["share-clipboard"].connect (() => {
+            if (machine.info.share_clipboard)
+                enable_clipboard_sharing ();
+            else
+                disable_clipboard_sharing ();
+        });
+        if (machine.info.share_clipboard)
+            enable_clipboard_sharing ();
 
         main_channel.connect ();
+    }
+
+    private void setup_host_clipboard_monitoring () {
+        if (main_channel.agent_test_capability (VD_AGENT_CAP_CLIPBOARD_BY_DEMAND)) {
+            host_clipboard_changed_handler_id = clipboard.changed.connect (on_host_clipboard_changed);
+            forward_host_clipboard_to_guest.begin ();
+            clipboard_sharing_enabled = true;
+        }
+    }
+
+    private void enable_clipboard_sharing () {
+        if (!clipboard_sharing_enabled)
+            setup_host_clipboard_monitoring ();
+
+        clipboard_selection_grab_id =
+            main_channel.main_clipboard_selection_grab.connect (request_guest_clipboard_data);
+        clipboard_selection_id =
+            main_channel.main_clipboard_selection.connect (set_host_clipboard_data);
+        clipboard_selection_request_id =
+            main_channel.main_clipboard_selection_request.connect (on_guest_clipboard_request);
+    }
+
+    private void disable_clipboard_sharing () {
+        if (host_clipboard_changed_handler_id > 0) {
+            clipboard.disconnect (host_clipboard_changed_handler_id);
+            host_clipboard_changed_handler_id = 0;
+        }
+
+        var main_channel_object = main_channel as GLib.Object;
+        if (clipboard_selection_grab_id > 0) {
+            main_channel_object.disconnect (clipboard_selection_grab_id);
+            clipboard_selection_grab_id = 0;
+        }
+
+        if (clipboard_selection_id > 0) {
+            main_channel_object.disconnect (clipboard_selection_id);
+            clipboard_selection_id = 0;
+        }
+
+        if (clipboard_selection_request_id > 0) {
+            main_channel_object.disconnect (clipboard_selection_request_id);
+            clipboard_selection_request_id = 0;
+        }
+
+        main_channel.clipboard_selection_release (CLIPBOARD_SELECTION_CLIPBOARD);
+
+        clipboard_sharing_enabled = false;
     }
 
     private bool request_guest_clipboard_data (Spice.MainChannel channel, uint selection, uint32[] offered_types) {

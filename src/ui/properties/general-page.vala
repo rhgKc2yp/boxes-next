@@ -33,6 +33,8 @@ public class UI.MachineGeneralPage : UI.BasePropertiesPage {
     private unowned Adw.ActionRow os_row;
     [GtkChild]
     private unowned Gtk.Label os_name_label;
+    [GtkChild]
+    private unowned Adw.SwitchRow clipboard_share_row;
 
     public override void setup_page () {
         name_row.text = machine.info.title;
@@ -48,5 +50,9 @@ public class UI.MachineGeneralPage : UI.BasePropertiesPage {
         Osinfo.Os os = osinfo_db.get_os (os_id);
         os_row.visible = os != null;
         os_name_label.label = os.name.replace (" Unknown", "");
+
+        machine.info.bind_property ("share-clipboard",
+            clipboard_share_row, "active",
+            GLib.BindingFlags.SYNC_CREATE | GLib.BindingFlags.BIDIRECTIONAL);
     }
 }
