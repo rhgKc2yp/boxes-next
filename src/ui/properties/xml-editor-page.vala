@@ -56,7 +56,8 @@ public class UI.XMLEditorPage : UI.BasePropertiesPage {
 
         info_button.visible = true;
         info_button.clicked.connect (() => {
-            Gtk.show_uri (Boxes.app.active_window, "https://libvirt.org/formatdomain.html", 0);
+            var launcher = new Gtk.UriLauncher ("https://libvirt.org/formatdomain.html");
+            launcher.launch.begin (Boxes.app.active_window, null);
         });
     }
 
