@@ -155,7 +155,9 @@ public class Virt.MachineCreator: GLib.Object {
     }
 
     private void add_linux_specifics () {
-        add_vsock_device ();
+        if (FileUtils.test ("/dev/vhost-vsock", GLib.FileTest.EXISTS))
+            add_vsock_device ();
+
         add_linux_port_forwarding ();
     }
 
