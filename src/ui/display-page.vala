@@ -53,6 +53,18 @@ public class UI.DisplayPage : Adw.NavigationPage {
 
     private const uint QEMU_CTRL = 0x1d;
     private const uint QEMU_ALT = 0x38;
+    private const uint QEMU_LSHIFT = 0x2a;
+    private const uint QEMU_RSHIFT = 0x36;
+    private const uint QEMU_RCTRL = 0x9d;
+    private const uint QEMU_RALT = 0xb8;
+    private const uint QEMU_LMETA = 0xdb;
+    private const uint QEMU_RMETA = 0xdc;
+
+    private const uint[] MODIFIER_KEYCODES = {
+        QEMU_CTRL, QEMU_ALT, QEMU_LSHIFT,
+        QEMU_RSHIFT, QEMU_RCTRL, QEMU_RALT,
+        QEMU_LMETA, QEMU_RMETA,
+    };
 
     private KeyCombo[] KEY_COMBOS = {
         { {QEMU_CTRL, QEMU_ALT, 0x3b}, "Ctrl+Alt+F1" },
@@ -116,6 +128,10 @@ public class UI.DisplayPage : Adw.NavigationPage {
             this.action_set_enabled ("display.send-file", machine.agent_connected);
         });
         this.action_set_enabled ("display.send-file", machine.agent_connected);
+
+        var focus_controller = new Gtk.EventControllerFocus ();
+        focus_controller.leave.connect (release_modifier_keys);
+        mks_display.add_controller (focus_controller);
 
         Boxes.app.active_window.notify["default-width"].connect (show_resize_overlay);
         Boxes.app.active_window.notify["default-height"].connect (show_resize_overlay);
@@ -243,6 +259,19 @@ public class UI.DisplayPage : Adw.NavigationPage {
         machine_actions_menu.collection_menu.remove_all ();
         machine_actions_menu.delete_menu.remove_all ();
         machine_actions_menu.machine = machine;
+    }
+
+    private void release_modifier_keys () {
+        if (keyboard == null)
+            return;
+
+        foreach (uint keycode in MODIFIER_KEYCODES) {
+            try {
+                keyboard.release_sync (keycode, null);
+            } catch (GLib.Error error) {
+                debug ("Failed to release modifier key 0x%x: %s", keycode, error.message);
+            }
+        }
     }
 
     public override bool grab_focus () {
