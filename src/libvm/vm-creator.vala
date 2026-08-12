@@ -40,7 +40,7 @@
  * @see Virt.Broker
  *
  */
-public class Virt.MachineCreator: GLib.Object {
+public class Virt.MachineCreator : GLib.Object {
     public Virt.SourceMedia? source_media { get; private set; }
     public Osinfo.Os? os { get; set; }
     public double ram_memory { get; set; }
@@ -51,11 +51,9 @@ public class Virt.MachineCreator: GLib.Object {
 
     private GVirConfig.Domain domain;
     private int8 dev_index = 0;
-    private GLib.Settings? settings;
 
-    public MachineCreator (Virt.SourceMedia source_media, GLib.Settings? settings = null) {
+    public MachineCreator (Virt.SourceMedia source_media) {
         this.source_media = source_media;
-        this.settings = settings;
 
         os = source_media.os;
         title = os.get_name ();
@@ -72,8 +70,8 @@ public class Virt.MachineCreator: GLib.Object {
             resources_list = os.get_minimum_resources ();
 
         var resources = resources_list.get_nth (0) as Osinfo.Resources;
-        ram_memory = (double)resources.ram;
-        disk_size = (double)resources.storage;
+        ram_memory = (double) resources.ram;
+        disk_size = (double) resources.storage;
     }
 
     public async GVirConfig.Domain create_domain_config () throws Virt.VMCreationError {
@@ -109,7 +107,7 @@ public class Virt.MachineCreator: GLib.Object {
         add_domain_os (use_uefi);
         add_power_management_device ();
 
-        domain.set_features ({"acpi"});
+        domain.set_features ({ "acpi" });
 
         string source_path = source_media.get_path ();
         /* For installed_media we set an empty CDROM device, so that one can be attached
@@ -147,7 +145,7 @@ public class Virt.MachineCreator: GLib.Object {
         try {
             var object =
                 new GVirConfig.Object.from_xml (typeof (GVirConfig.DomainDevice), "tpm", "",
-                    "<tpm model='tpm-crb'><backend type='emulator' version='2.0'/></tpm>");
+                                                "<tpm model='tpm-crb'><backend type='emulator' version='2.0'/></tpm>");
             domain.add_device (object as GVirConfig.DomainDevice);
         } catch (GLib.Error error) {
             warning ("Failed to create TPM device: %s", error.message);
@@ -155,9 +153,6 @@ public class Virt.MachineCreator: GLib.Object {
     }
 
     private void add_linux_specifics () {
-        if (FileUtils.test ("/dev/vhost-vsock", GLib.FileTest.EXISTS))
-            add_vsock_device ();
-
         add_linux_port_forwarding ();
     }
 
@@ -174,17 +169,16 @@ public class Virt.MachineCreator: GLib.Object {
         domain.add_device (iface);
     }
 
-    /* We want each VM to have an unique CID address, so Boxes stores the latest
-     * address created and will create new VMs with the latest-cid-address + 1. */
-    private void add_vsock_device () {
-        int address = 3;
-        if (settings != null) {
-            address = settings.get_int ("latest-cid-address") + 1;
-            settings.set_int ("latest-cid-address", address);
+    /* We need a 'cid' address that isn't used by other VMs, so this method is
+     * called in libvirt-broker, where we can iterate over the existing VMs model. */
+    public void add_vsock_device (uint cid) throws Virt.VMCreationError {
+        if (!FileUtils.test ("/dev/vhost-vsock", GLib.FileTest.EXISTS) ||
+            (os.family == "winnt" || os.family == "win9x")) {
+            throw new Virt.VMCreationError.FAILED_TO_ADD_VSOCK_DEVICE ("Host does not support vhost-vsock");
         }
 
         var vsock = new GVirConfig.DomainVsock ();
-        vsock.set_cid_address (address);
+        vsock.set_cid_address (cid);
 
         domain.add_device (vsock);
     }
@@ -354,7 +348,6 @@ public class Virt.MachineCreator: GLib.Object {
         } catch (GLib.Error error) {
             warning ("Failed to add audio device: %s", error.message);
         }
-
     }
 
     private void add_linux_port_forwarding () {
@@ -384,4 +377,5 @@ public errordomain Virt.VMCreationError {
     FAILED_TO_CREATE_STORAGE_VOLUME,
     FAILED_TO_SPAWN_VIRT_INSTALL,
     FAILED_TO_GET_SOURCE_MEDIA_PATH,
+    FAILED_TO_ADD_VSOCK_DEVICE,
 }

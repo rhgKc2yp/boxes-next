@@ -11,10 +11,5 @@
     <summary>Collection sorting direction</summary>
     <description>The direction used to sort the virtual machines collection. Valid values are "ascending" and "descending".</description>
   </key>
-  <key name="latest-cid-address" type="i">
-    <default>2</default>
-    <summary>The latest VSock CID address assigned to a virtual machine.</summary>
-    <description>Boxes increases the latest-cid-address for every new Linux VM, so that VMs end up with unique vsock CID addresses.</description>
-  </key>
 </schema>
 </schemalist>

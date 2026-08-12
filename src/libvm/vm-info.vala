@@ -307,7 +307,7 @@ public class Virt.MachineInfo: GLib.Object {
         return list;
     }
 
-    public uint64 get_vsock_device_address () throws GLib.Error {
+    public uint get_vsock_device_address () throws GLib.Error {
         GVirConfig.DomainVsock? vsock_device = null;
         GVirConfig.Domain config = machine.domain.get_config (GVir.DomainXMLFlags.NONE);
 

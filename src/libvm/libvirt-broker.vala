@@ -61,6 +61,8 @@ public class Virt.Broker: GLib.Object {
 
     public Virt.Resources host_resources;
 
+    private GLib.GenericSet<uint> used_cids = new GLib.GenericSet<uint> (direct_hash, direct_equal);
+
     private GLib.HashTable<uint, GenericArray<uint>> forwarded_ports =
         new GLib.HashTable<uint, GenericArray<uint>> (direct_hash, direct_equal);
 
@@ -105,10 +107,28 @@ public class Virt.Broker: GLib.Object {
             return null;
         }
 
+        try {
+            uint cid = machine.info.get_vsock_device_address ();
+            if (cid > 0)
+                used_cids.add (cid);
+        } catch (GLib.Error error) {
+            debug ("Machine '%s' does not have a vsock device", machine.name);
+        }
+
         model.append (machine);
         load_forward_ports_for_machine (machine);
 
         return machine;
+    }
+
+    private uint get_free_cid_address () {
+        uint candidate_cid = 3;
+        while (used_cids.contains (candidate_cid)) {
+            candidate_cid++;
+        }
+
+        used_cids.add (candidate_cid);
+        return candidate_cid;
     }
 
     private void load_forward_ports_for_machine (Virt.Machine machine) {
@@ -215,6 +235,11 @@ public class Virt.Broker: GLib.Object {
         }
 
         GVirConfig.Domain config = yield vm_creator.create_domain_config ();
+        try {
+            vm_creator.add_vsock_device (get_free_cid_address ());
+        } catch (GLib.Error error) {
+            debug ("Failed to add vsock device: %s", error.message);
+        }
 
         try {
             connection.create_domain (config);
