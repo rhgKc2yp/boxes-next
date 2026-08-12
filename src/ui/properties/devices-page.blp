@@ -52,7 +52,13 @@ template $UIMachineDevicesPage: $UI.BasePropertiesPage {
 
       Adw.PreferencesGroup {
         title: _("SSH Proxy (vsock)");
-        visible: bind ssh_cmd_row.visible;
+
+        Adw.ButtonRow {
+          title: _("Add VSOCK Device");
+          visible: bind ssh_cmd_row.visible inverted;
+
+          activated => $add_vsock_device();
+        }
 
         Adw.ActionRow ssh_cmd_row {
           title: _("SSH Login Command");

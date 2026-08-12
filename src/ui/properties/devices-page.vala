@@ -108,6 +108,15 @@ public class UI.MachineDevicesPage : UI.BasePropertiesPage {
     }
 
     [GtkCallback]
+    private void add_vsock_device () {
+        var broker = Virt.Broker.get_default ();
+        uint available_cid = broker.get_free_cid_address ();
+
+        machine.editor.add_vsock_device (available_cid);
+        setup_vsock_row ();
+    }
+
+    [GtkCallback]
     private async void launch_ssh_command_in_terminal () {
         try {
             var quoted_command = GLib.Shell.quote (vsock_ssh_command);

@@ -169,20 +169,6 @@ public class Virt.MachineCreator : GLib.Object {
         domain.add_device (iface);
     }
 
-    /* We need a 'cid' address that isn't used by other VMs, so this method is
-     * called in libvirt-broker, where we can iterate over the existing VMs model. */
-    public void add_vsock_device (uint cid) throws Virt.VMCreationError {
-        if (!FileUtils.test ("/dev/vhost-vsock", GLib.FileTest.EXISTS) ||
-            (os.family == "winnt" || os.family == "win9x")) {
-            throw new Virt.VMCreationError.FAILED_TO_ADD_VSOCK_DEVICE ("Host does not support vhost-vsock");
-        }
-
-        var vsock = new GVirConfig.DomainVsock ();
-        vsock.set_cid_address (cid);
-
-        domain.add_device (vsock);
-    }
-
     private void add_clock () {
         var clock = new GVirConfig.DomainClock ();
         clock.set_offset (GVirConfig.DomainClockOffset.LOCALTIME);

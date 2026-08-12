@@ -199,6 +199,17 @@ public class Virt.MachineEditor: GLib.Object {
         }
     }
 
+    public void add_vsock_device (uint cid) throws GLib.Error {
+        GVirConfig.Domain config = machine.domain.get_config (GVir.DomainXMLFlags.INACTIVE);
+        GLib.List<GVirConfig.DomainDevice> devices = config.get_devices ();
+
+        var vsock = new GVirConfig.DomainVsock ();
+        vsock.set_cid_address (cid);
+
+        config.add_device (vsock);
+        machine.domain.set_config (config);
+    }
+
     /**
      * Parse port forwards from domain XML.
      * Returns array of PortForward objects extracted from qemu:commandline.

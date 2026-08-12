@@ -121,7 +121,7 @@ public class Virt.Broker: GLib.Object {
         return machine;
     }
 
-    private uint get_free_cid_address () {
+    public uint get_free_cid_address () {
         uint candidate_cid = 3;
         while (used_cids.contains (candidate_cid)) {
             candidate_cid++;
@@ -235,11 +235,6 @@ public class Virt.Broker: GLib.Object {
         }
 
         GVirConfig.Domain config = yield vm_creator.create_domain_config ();
-        try {
-            vm_creator.add_vsock_device (get_free_cid_address ());
-        } catch (GLib.Error error) {
-            debug ("Failed to add vsock device: %s", error.message);
-        }
 
         try {
             connection.create_domain (config);
