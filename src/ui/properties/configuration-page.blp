@@ -4,6 +4,7 @@ using Adw 1;
 template $UIMachineConfigurationPage: $UI.BasePropertiesPage {
   title: _("Configuration");
   tag: "configuration-page";
+  needs-shutdown: true;
 
   child: Adw.PreferencesPage {
     description: _("Boxes uses Libvirt for managing virtual machine configurations. Adjust the domain properties to customize your box");

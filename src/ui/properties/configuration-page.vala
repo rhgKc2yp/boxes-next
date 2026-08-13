@@ -31,10 +31,6 @@ public class UI.MachineConfigurationPage : UI.BasePropertiesPage {
     [GtkChild]
     private unowned Adw.SpinRow vcpus_row;
 
-    construct {
-        needs_shutdown = true;
-    }
-
     public override void setup_page () {
         info_button.visible = true;
         info_button.clicked.connect (() => { open_help ("vm-config-page"); });

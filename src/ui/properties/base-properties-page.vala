@@ -35,9 +35,6 @@ public abstract class UI.BasePropertiesPage : Adw.NavigationPage {
             if (needs_shutdown) {
                 machine.info.bind_property ("is-running", banner, "revealed",
                                             GLib.BindingFlags.SYNC_CREATE);
-                machine.info.bind_property ("is-running", child, "sensitive",
-                                            GLib.BindingFlags.SYNC_CREATE |
-                                            GLib.BindingFlags.INVERT_BOOLEAN);
             }
 
             setup_page ();
@@ -66,17 +63,4 @@ public abstract class UI.BasePropertiesPage : Adw.NavigationPage {
     public bool needs_shutdown { get; set; }
 
     public abstract void setup_page ();
-
-    [GtkCallback]
-    private void shutdown_machine () {
-        try {
-            machine.force_shutdown ();
-
-            machine.stopped.connect (() => {
-                toast_overlay.add_toast (new Adw.Toast ("'%s' has stopped".printf (machine.info.title)));
-            });
-        } catch (GLib.Error error) {
-            toast_overlay.add_toast (new Adw.Toast (error.message));
-        }
-    }
 }

@@ -18,10 +18,7 @@ template $UIBasePropertiesPage: Adw.NavigationPage {
       orientation: vertical;
 
       Adw.Banner banner {
-        title: _("Some settings require the box to be stopped");
-        button-label: _("Force Shutdown");
-
-        button-clicked => $shutdown_machine();
+        title: _("Changes will take effect after the box restarts");
       }
 
       Adw.ToastOverlay toast_overlay {}
