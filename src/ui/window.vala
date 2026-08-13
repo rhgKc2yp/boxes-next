@@ -97,6 +97,9 @@ public class UI.Window : Adw.ApplicationWindow {
         machine.stopped.connect (() => {
             pop_display (is_main_window);
         });
+        machine.stop_requested.connect (() => {
+            pop_display (is_main_window);
+        });
 
         try {
             yield machine.open_display ();

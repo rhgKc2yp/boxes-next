@@ -85,6 +85,7 @@ public class Virt.Machine: GLib.Object {
     }
 
     public signal void stopped ();
+    public signal void stop_requested ();
     public signal void deleted ();
 
     public Machine (GVir.Domain domain) {
@@ -168,6 +169,8 @@ public class Virt.Machine: GLib.Object {
 
     public void force_shutdown () throws GLib.Error {
         debug ("Force shutdown '%s'", info.title);
+
+        this.stop_requested ();
 
         this.domain.stop (GVir.DomainShutdownFlags.ACPI_POWER_BTN);
         domain.stopped.connect (() => { stopped (); });
