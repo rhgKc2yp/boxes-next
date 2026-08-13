@@ -101,28 +101,22 @@ public class UI.Window : Adw.ApplicationWindow {
             pop_display (is_main_window);
         });
 
+        var display_page = new UI.DisplayPage (machine) {
+            can_pop = is_main_window,
+        };
+        this.navigation.push (display_page);
+
         try {
             yield machine.open_display ();
-        } catch (Virt.MachineError error) {
+            display_page.setup ();
+        } catch (GLib.Error error) {
+            navigation.pop (); // Pop the display page away.
             navigation.push (new UI.ErrorPage () {
                 title = _("Failed to Open Display"),
                 description = error.message,
             });
 
             return;
-        }
-
-        try {
-            var display_page = new UI.DisplayPage (machine) {
-                can_pop = is_main_window,
-            };
-
-            this.navigation.push (display_page);
-        } catch (UI.DisplayError error) {
-            navigation.push (new UI.ErrorPage () {
-               title = _("Failed to Open Virtual Display"),
-               description = error.message,
-            });
         }
     }
 

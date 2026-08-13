@@ -84,6 +84,7 @@ public class Virt.Machine: GLib.Object {
         }
     }
 
+    public signal void started ();
     public signal void stopped ();
     public signal void stop_requested ();
     public signal void deleted ();
@@ -92,6 +93,7 @@ public class Virt.Machine: GLib.Object {
         this.domain = domain;
 
         domain.started.connect (on_domain_started_cb);
+        domain.started.connect (() => { this.started (); });
         domain.stopped.connect (on_domain_stopped_cb);
 
         info = new Virt.MachineInfo (this);

@@ -24,10 +24,14 @@ template $UIDisplayPage: Adw.NavigationPage {
         ]
       }
 
-      child: $MksDisplay mks_display {
-        GestureClick {
-          propagation-phase: capture;
-          pressed => $gtk_widget_grab_focus() swapped;
+      child: Stack stack {
+        Adw.Spinner spinner {}
+
+        $MksDisplay mks_display {
+          GestureClick {
+            propagation-phase: capture;
+            pressed => $gtk_widget_grab_focus() swapped;
+          }
         }
       };
     };

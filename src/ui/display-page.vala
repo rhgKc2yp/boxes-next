@@ -31,6 +31,8 @@ public class UI.DisplayPage : Adw.NavigationPage {
     [GtkChild]
     private unowned Gtk.Label size_label;
     [GtkChild]
+    private unowned Gtk.Stack stack;
+    [GtkChild]
     private unowned Mks.Display mks_display;
     [GtkChild]
     private unowned UI.MachineActionsMenu machine_actions_menu;
@@ -101,11 +103,20 @@ public class UI.DisplayPage : Adw.NavigationPage {
                         (Gtk.WidgetActionActivateFunc) send_key_action);
     }
 
-    public DisplayPage (Virt.Machine machine) throws UI.DisplayError {
+    public DisplayPage (Virt.Machine machine) {
         this.machine = machine;
         machine.info.bind_property ("title", this, "title",
                                     GLib.BindingFlags.SYNC_CREATE);
 
+        machine.started.connect (() => {
+            stack.set_visible_child (mks_display);
+        });
+
+        if (machine.info.is_running)
+            stack.set_visible_child (mks_display);
+    }
+
+    public void setup () throws UI.DisplayError {
         try {
             if (machine.display_connection == null)
                 throw new UI.DisplayError.MKS_SESSION (_("No available connection to DBus display"));
