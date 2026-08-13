@@ -3,6 +3,7 @@ using Adw 1;
 
 template $UIMachineDevicesPage: $UI.BasePropertiesPage {
   title: _("Devices");
+  needs-shutdown: true;
 
   child: Adw.ToolbarView {
     content: Adw.PreferencesPage {
