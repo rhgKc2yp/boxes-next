@@ -28,9 +28,22 @@ public class UI.MachineConfigurationPage : UI.BasePropertiesPage {
     /* Emitted when the VM config has been changed. */
     public signal void changed ();
 
+    [GtkChild]
+    private unowned Adw.SpinRow vcpus_row;
+
     public override void setup_page () {
         info_button.visible = true;
         info_button.clicked.connect (() => { open_help ("vm-config-page"); });
+
+        var broker = Virt.Broker.get_default ();
+        try {
+            vcpus_row.set_range (1, broker.host_resources.cpus);
+            vcpus_row.set_value (machine.info.get_vcpus ());
+            vcpus_row.notify["value"].connect (update_vcpus);
+        } catch (GLib.Error error) {
+            warning ("Failed to query number of vCPUs: %s", error.message);
+            vcpus_row.visible = false; // FIXME: hide whole processor group instead?
+        }
     }
 
     [GtkCallback]
@@ -41,5 +54,13 @@ public class UI.MachineConfigurationPage : UI.BasePropertiesPage {
         };
 
         navigation.push (page);
+    }
+
+    private void update_vcpus () {
+        try {
+            machine.editor.set_vcpus ((uint64)vcpus_row.value);
+        } catch (GLib.Error error) {
+            toast_overlay.add_toast (new Adw.Toast (_("Failed to update vCPUs: %s").printf (error.message)));
+        }
     }
 }

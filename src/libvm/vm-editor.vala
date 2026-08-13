@@ -79,6 +79,28 @@ public class Virt.MachineEditor: GLib.Object {
         }
     }
 
+    public void set_vcpus (uint64 vcpus) throws GLib.Error {
+        if (machine.info.get_vcpus () == vcpus)
+            return;
+
+        GVirConfig.Domain config = machine.domain.get_config (GVir.DomainXMLFlags.INACTIVE);
+        config.set_vcpus (vcpus);
+
+        if (config.get_class ().find_property ("current-vcpus") != null)
+            config.set ("current-vcpus", vcpus);
+
+        var guest_topology = new GVirConfig.CapabilitiesCpuTopology ();
+        guest_topology.set_cores (vcpus);
+        guest_topology.set_sockets (1);
+        guest_topology.set_threads (1);
+
+        var cpu = machine.domain.get_config (GVir.DomainXMLFlags.INACTIVE).get_cpu ();
+        cpu.set_topology (guest_topology);
+        config.set_cpu (cpu);
+
+        machine.domain.set_config (config);
+    }
+
     public void add_cdrom_device (string path) {
         try {
             GVirConfig.Domain config = machine.domain.get_config (GVir.DomainXMLFlags.INACTIVE);

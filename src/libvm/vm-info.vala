@@ -172,6 +172,11 @@ public class Virt.MachineInfo: GLib.Object {
         return ram;
     }
 
+    public uint64 get_vcpus () throws GLib.Error {
+        GVirConfig.Domain config = machine.domain.get_config (GVir.DomainXMLFlags.INACTIVE);
+        return config.get_vcpus ();
+    }
+
     public string get_dbus_graphics_sock_address () throws Virt.MachineEditorError {
         GVirConfig.DomainGraphics graphics_device = get_display_device ();
         var dbus_graphics_device = graphics_device as GVirConfig.DomainGraphicsDBus;

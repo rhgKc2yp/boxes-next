@@ -21,5 +21,21 @@ template $UIMachineConfigurationPage: $UI.BasePropertiesPage {
         }
       }
     }
+
+    Adw.PreferencesGroup {
+      title: _("Processor");
+
+      Adw.SpinRow vcpus_row {
+        title: _("vCPUs");
+        subtitle: _("Number of virtual CPUs assigned to the box");
+
+        adjustment: Adjustment {
+          lower: 1;
+          upper: 1;
+          step-increment: 1;
+          page-increment: 1;
+        };
+      }
+    }
   };
 }
