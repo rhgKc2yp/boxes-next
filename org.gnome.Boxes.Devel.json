@@ -330,8 +330,8 @@
                     "sources": [
                         {
                             "type": "archive",
-                            "url": "https://www.kernel.org/pub/software/utils/dtc/dtc-1.7.2.tar.xz",
-                            "sha256": "92d8ca769805ae1f176204230438fe52808f4e1c7944053c9eec0e649b237539"
+                            "url": "https://www.kernel.org/pub/software/utils/dtc/dtc-1.8.1.tar.gz",
+                            "sha256": "454e5cce748ce957c91e7f45e66da2cff5100ddb52155d7a909c43cbeaf1bcb0"
                         }
                     ]
                 }
