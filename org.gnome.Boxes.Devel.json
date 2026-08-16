@@ -260,8 +260,8 @@
                     "sources": [
                         {
                             "type": "archive",
-                            "url": "https://www.spice-space.org/download/releases/spice-0.15.1.tar.bz2",
-                            "sha256": "ada9af67ab321916bd7eb59e3d619a4a7796c08a28c732edfc7f02fc80b1a37a"
+                            "url": "https://www.spice-space.org/download/releases/spice-0.15.2.tar.bz2",
+                            "sha256": "6d9eb6117f03917471c4bc10004abecff48a79fb85eb85a1c45f023377015b81"
                         }
                     ]
                 }
