@@ -3,9 +3,6 @@
     "runtime" : "org.gnome.Platform",
     "runtime-version" : "master",
     "sdk" : "org.gnome.Sdk",
-    "sdk-extensions" : [
-        "org.freedesktop.Sdk.Extension.vala"
-    ],
     "command" : "gnome-boxes",
     "finish-args" : [
         "--share=network",
@@ -20,14 +17,6 @@
         "--filesystem=home",
         "--filesystem=xdg-run/gvfsd"
     ],
-    "build-options" : {
-        "append-path" : "/usr/lib/sdk/vala/bin",
-        "prepend-ld-library-path" : "/usr/lib/sdk/vala/lib",
-        "env" : {
-            "CC" : "ccache gcc",
-            "CXX" : "ccache g++"
-        }
-    },
     "cleanup" : [
         "/include",
         "/lib/pkgconfig",
@@ -503,7 +492,8 @@
             "sources" : [
                 {
                     "type" : "git",
-                    "url" : "https://gitlab.gnome.org/felipeborges/boxes.git"
+                    "url" : "https://gitlab.gnome.org/felipeborges/boxes.git",
+                    "branch" : "main"
                 }
             ]
         }
