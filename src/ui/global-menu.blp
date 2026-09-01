@@ -5,6 +5,7 @@ template $UIGlobalMenu: Adw.Bin {
   child: MenuButton {
     icon-name: "open-menu-symbolic";
     tooltip-text: _("Main Menu");
+    primary: true;
 
     popover: PopoverMenu {
       menu-model: global-menu;
