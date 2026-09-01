@@ -30,6 +30,7 @@ template $UICollectionPage: Adw.NavigationPage {
       ToggleButton search_button {
         action-name: "collection.search";
         icon-name: "system-search-symbolic";
+        tooltip-text: _("Search");
       }
     }
 
@@ -42,6 +43,7 @@ template $UICollectionPage: Adw.NavigationPage {
 
         child: SearchEntry search_entry {
           width-request: 260;
+          placeholder-text: _("Search boxes");
           search-changed => $on_search_changed();
         };
       }
