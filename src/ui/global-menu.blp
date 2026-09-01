@@ -4,6 +4,7 @@ using Adw 1;
 template $UIGlobalMenu: Adw.Bin {
   child: MenuButton {
     icon-name: "open-menu-symbolic";
+    tooltip-text: _("Main Menu");
 
     popover: PopoverMenu {
       menu-model: global-menu;
