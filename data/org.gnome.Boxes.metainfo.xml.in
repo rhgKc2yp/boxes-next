@@ -22,6 +22,9 @@
   <launchable type="desktop-id">@appid@.desktop</launchable>
   <metadata_license>CC0-1.0</metadata_license>
   <project_license>GPL-3.0-or-later</project_license>
+  <recommends>
+    <memory>4000</memory>
+  </recommends>
   <keywords>
     <keyword>virtualization</keyword>
     <keyword>VMs</keyword>
