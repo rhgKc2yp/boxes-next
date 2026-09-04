@@ -178,6 +178,10 @@ public class UI.DisplayPage : Adw.NavigationPage {
            on pointer-to-top without pushing the guest content down; otherwise it
            sits above the content as usual. */
         toolbar_view.extend_content_to_top_edge = fullscreen;
+
+        /* The "raised" top-bar style gives it an opaque background so it stays readable over the display content. */
+        toolbar_view.top_bar_style =
+            fullscreen ? Adw.ToolbarStyle.RAISED : Adw.ToolbarStyle.FLAT;
         headerbar_revealer.reveal_child = !fullscreen;
 
         if (!fullscreen)
