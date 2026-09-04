@@ -2,7 +2,7 @@
 <component type="desktop-application">
   <id>@appid@</id>
   <name>Boxes</name>
-  <summary>Virtualization made simple</summary>
+  <summary>Virtual machines made simple</summary>
   <description>
     <p>
       Select an operating system and let Boxes download and install it for you
