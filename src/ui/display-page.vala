@@ -29,6 +29,10 @@ using Mks;
 [GtkTemplate (ui = "/org/gnome/Boxes/display-page.ui")]
 public class UI.DisplayPage : Adw.NavigationPage {
     [GtkChild]
+    private unowned Gtk.Revealer headerbar_revealer;
+    [GtkChild]
+    private unowned Gtk.Label fullscreen_label;
+    [GtkChild]
     private unowned Gtk.Label size_label;
     [GtkChild]
     private unowned Gtk.Stack stack;
@@ -162,6 +166,22 @@ public class UI.DisplayPage : Adw.NavigationPage {
 
         Boxes.app.active_window.notify["default-width"].connect (show_resize_overlay);
         Boxes.app.active_window.notify["default-height"].connect (show_resize_overlay);
+        Boxes.app.active_window.notify["fullscreened"].connect (show_fullscreen_overlay);
+    }
+
+    private void show_fullscreen_overlay () {
+        bool fullscreen = Boxes.app.active_window.fullscreened;
+        headerbar_revealer.reveal_child = !fullscreen;
+
+        if (!fullscreen)
+            return;
+
+        fullscreen_label.visible = true;
+        GLib.Timeout.add_seconds (2, () => {
+            fullscreen_label.visible = false;
+
+            return GLib.Source.REMOVE;
+        });
     }
 
     private void show_resize_overlay () {
@@ -340,6 +360,22 @@ public class UI.DisplayPage : Adw.NavigationPage {
 
     public override bool grab_focus () {
         return this.mks_display.grab_focus ();
+    }
+
+    [GtkCallback]
+    private bool on_key_pressed (uint keyval, uint keycode, Gdk.ModifierType state) {
+        if (keyval == Gdk.Key.F11) {
+            toggle_fullscreen ();
+
+            return Gdk.EVENT_STOP;
+        }
+
+        return Gdk.EVENT_PROPAGATE;
+    }
+
+    [GtkCallback]
+    private void toggle_fullscreen () {
+        Boxes.app.active_window.fullscreened = !Boxes.app.active_window.fullscreened;
     }
 }
 

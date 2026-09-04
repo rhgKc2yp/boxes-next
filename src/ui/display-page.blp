@@ -7,20 +7,46 @@ template $UIDisplayPage: Adw.NavigationPage {
 
   Adw.ToolbarView {
     [top]
-    Adw.HeaderBar {
-      title-widget: Adw.WindowTitle window_title {};
+    Revealer headerbar_revealer {
+      reveal-child: true;
 
-      [end]
-      $UIMachineActionsMenu machine_actions_menu {}
+      Adw.HeaderBar {
+        title-widget: Adw.WindowTitle window_title {};
+
+        [end]
+        $UIMachineActionsMenu machine_actions_menu {}
+
+        [end]
+        Button {
+          icon-name: "view-fullscreen-symbolic";
+          clicked => $toggle_fullscreen();
+        }
+      }
     }
 
     content: Overlay {
+      EventControllerKey {
+        propagation-phase: capture;
+        key-pressed => $on_key_pressed();
+      }
+
       [overlay]
       Label size_label {
         visible: false;
 
         styles [
           "boxes-display-size-label",
+          "osd",
+          "title-1",
+        ]
+      }
+
+      [overlay]
+      Label fullscreen_label {
+        visible: false;
+        label: _("Press F11 to exit fullscreen");
+
+        styles [
           "osd",
           "title-1",
         ]
