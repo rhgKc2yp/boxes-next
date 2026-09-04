@@ -35,11 +35,16 @@ public class UI.DisplayPage : Adw.NavigationPage {
     [GtkChild]
     private unowned Mks.Display mks_display;
     [GtkChild]
+    private unowned Adw.WindowTitle window_title;
+    [GtkChild]
     private unowned UI.MachineActionsMenu machine_actions_menu;
 
     private Mks.Screen screen;
     private Mks.Session session;
     private Mks.Keyboard keyboard;
+
+    private Gdk.Toplevel toplevel;
+    private ulong shortcuts_inhibited_id;
 
     private Virt.Machine machine;
     private GLib.Menu send_key_submenu;
@@ -107,6 +112,8 @@ public class UI.DisplayPage : Adw.NavigationPage {
         this.machine = machine;
         machine.info.bind_property ("title", this, "title",
                                     GLib.BindingFlags.SYNC_CREATE);
+        machine.info.bind_property ("title", window_title, "title",
+                                    GLib.BindingFlags.SYNC_CREATE);
 
         machine.started.connect (() => {
             stack.set_visible_child (mks_display);
@@ -143,6 +150,15 @@ public class UI.DisplayPage : Adw.NavigationPage {
         var focus_controller = new Gtk.EventControllerFocus ();
         focus_controller.leave.connect (release_modifier_keys);
         mks_display.add_controller (focus_controller);
+
+        // libmks grabs the keyboard (inhibits system shortcuts) when the display
+        // is clicked, and releases it on its ungrab trigger. It exposes no grab
+        // signal, so we track the toplevel's shortcuts-inhibited state instead,
+        // which flips exactly when the compositor grants/revokes the grab.
+        mks_display.realize.connect (connect_grab_hint);
+        mks_display.unrealize.connect (disconnect_grab_hint);
+        if (mks_display.get_realized ())
+            connect_grab_hint ();
 
         Boxes.app.active_window.notify["default-width"].connect (show_resize_overlay);
         Boxes.app.active_window.notify["default-height"].connect (show_resize_overlay);
@@ -270,6 +286,43 @@ public class UI.DisplayPage : Adw.NavigationPage {
         machine_actions_menu.collection_menu.remove_all ();
         machine_actions_menu.delete_menu.remove_all ();
         machine_actions_menu.machine = machine;
+    }
+
+    private void connect_grab_hint () {
+        var surface = mks_display.get_native ()?.get_surface ();
+        if (!(surface is Gdk.Toplevel))
+            return;
+
+        toplevel = (Gdk.Toplevel) surface;
+        shortcuts_inhibited_id =
+            toplevel.notify["shortcuts-inhibited"].connect (update_grab_hint);
+        update_grab_hint ();
+    }
+
+    private void disconnect_grab_hint () {
+        if (toplevel != null && shortcuts_inhibited_id != 0) {
+            toplevel.disconnect (shortcuts_inhibited_id);
+            shortcuts_inhibited_id = 0;
+        }
+        toplevel = null;
+
+        window_title.subtitle = "";
+    }
+
+    private void update_grab_hint () {
+        bool grabbed = toplevel != null && toplevel.shortcuts_inhibited;
+        if (!grabbed) {
+            window_title.subtitle = "";
+            return;
+        }
+
+        string accel = "Ctrl+Alt+G";
+        var trigger = mks_display.get_ungrab_trigger ();
+        if (trigger != null)
+            accel = trigger.to_label (get_display ());
+
+        // Translators: %s is a keyboard shortcut, e.g. "Ctrl+Alt+G".
+        window_title.subtitle = _("Press %s to release the keyboard").printf (accel);
     }
 
     private void release_modifier_keys () {
