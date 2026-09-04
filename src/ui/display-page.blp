@@ -5,7 +5,7 @@ template $UIDisplayPage: Adw.NavigationPage {
   tag: "display-page";
   title: _("Connecting…");
 
-  Adw.ToolbarView {
+  Adw.ToolbarView toolbar_view {
     [top]
     Revealer headerbar_revealer {
       reveal-child: true;
@@ -28,6 +28,11 @@ template $UIDisplayPage: Adw.NavigationPage {
       EventControllerKey {
         propagation-phase: capture;
         key-pressed => $on_key_pressed();
+      }
+
+      EventControllerMotion {
+        propagation-phase: capture;
+        motion => $on_display_motion();
       }
 
       [overlay]

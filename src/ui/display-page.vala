@@ -29,6 +29,8 @@ using Mks;
 [GtkTemplate (ui = "/org/gnome/Boxes/display-page.ui")]
 public class UI.DisplayPage : Adw.NavigationPage {
     [GtkChild]
+    private unowned Adw.ToolbarView toolbar_view;
+    [GtkChild]
     private unowned Gtk.Revealer headerbar_revealer;
     [GtkChild]
     private unowned Gtk.Label fullscreen_label;
@@ -171,6 +173,11 @@ public class UI.DisplayPage : Adw.NavigationPage {
 
     private void show_fullscreen_overlay () {
         bool fullscreen = Boxes.app.active_window.fullscreened;
+
+        /* In fullscreen the header floats over the display so it can be revealed
+           on pointer-to-top without pushing the guest content down; otherwise it
+           sits above the content as usual. */
+        toolbar_view.extend_content_to_top_edge = fullscreen;
         headerbar_revealer.reveal_child = !fullscreen;
 
         if (!fullscreen)
@@ -371,6 +378,21 @@ public class UI.DisplayPage : Adw.NavigationPage {
         }
 
         return Gdk.EVENT_PROPAGATE;
+    }
+
+    /* In fullscreen, moving the pointer within REVEAL_EDGE px of the top reveals
+       the header. Moving below the revealed header's height hides it again. The
+       gap between the two is for keeping the header itself revealed. */
+    private const int REVEAL_EDGE = 10;
+    [GtkCallback]
+    private void on_display_motion (double x, double y) {
+        if (!Boxes.app.active_window.fullscreened)
+            return;
+
+        if (y <= REVEAL_EDGE)
+            headerbar_revealer.reveal_child = true;
+        else if (y > headerbar_revealer.get_height ())
+            headerbar_revealer.reveal_child = false;
     }
 
     [GtkCallback]
