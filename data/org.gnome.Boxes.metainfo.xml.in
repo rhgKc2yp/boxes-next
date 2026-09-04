@@ -22,6 +22,12 @@
   <launchable type="desktop-id">@appid@.desktop</launchable>
   <metadata_license>CC0-1.0</metadata_license>
   <project_license>GPL-3.0-or-later</project_license>
+  <keywords>
+    <keyword>virtualization</keyword>
+    <keyword>VMs</keyword>
+    <keyword>windows</keyword>
+    <keyword>linux</keyword>
+  </keywords>
 
   <releases>
     <release version="@version@" date="2026-08-03" type="development"/>
