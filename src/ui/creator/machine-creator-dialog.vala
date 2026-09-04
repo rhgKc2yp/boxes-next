@@ -83,7 +83,7 @@ public class UI.MachineCreatorDialog : Adw.Dialog {
     public MachineCreatorDialog (Virt.SourceMedia source_media) {
         vm_creator = new Virt.MachineCreator (source_media);
 
-        name_row.text = vm_creator.title;
+        name_row.text = suggest_initial_title (vm_creator.title, source_media);
 
         vm_creator.bind_property ("ram-memory", ram_row, "value",
                                   GLib.BindingFlags.BIDIRECTIONAL | GLib.BindingFlags.SYNC_CREATE);
@@ -160,11 +160,6 @@ public class UI.MachineCreatorDialog : Adw.Dialog {
 
     [GtkCallback]
     private void validate_machine_title () {
-        /* Unknown OSes with default to 'Generic Linux 2024'. Let's fallback to
-         * the source media filename when that happens. */
-        if (name_row.text == "Generic Linux 2024")
-            name_row.text = Path.get_basename (vm_creator.source_media.get_path ());
-
         bool name_is_empty = name_row.text.length == 0;
         create_button.sensitive = !name_is_empty;
         name_error_label.visible = name_is_empty;
@@ -173,15 +168,9 @@ public class UI.MachineCreatorDialog : Adw.Dialog {
             return;
         }
 
-        /* Check for existing VMs with the same name. */
-        bool duplicate = false;
         vm_creator.title = name_row.text.chomp ();
 
-        Virt.Broker.get_default ().foreach_machine ((machine) => {
-            if (machine.info.title == vm_creator.title)
-                duplicate = true;
-        });
-
+        bool duplicate = title_exists (vm_creator.title);
         create_button.sensitive = !duplicate;
         name_error_label.visible = duplicate;
         if (duplicate)
@@ -189,5 +178,42 @@ public class UI.MachineCreatorDialog : Adw.Dialog {
 
         var broker = Virt.Broker.get_default ();
         vm_creator.domain_name = broker.create_unique_domain_name (vm_creator.title.down ().replace (" ", "-"));
+    }
+
+    private bool title_exists (string title) {
+        bool exists = false;
+
+        Virt.Broker.get_default ().foreach_machine ((machine) => {
+            if (machine.info.title == title)
+                exists = true;
+        });
+
+        return exists;
+    }
+
+    /**
+     * Suggests a title for the box being created.
+     *
+     * Titles are not unique identifiers, but duplicates are rejected by
+     * {@link validate_machine_title} because they make boxes hard to tell
+     * apart. So the initial suggestion appends " (2)", " (3)", etc. until it
+     * finds a free one, sparing the user an error they'd have to type their
+     * way out of.
+     */
+    private string suggest_initial_title (string detected_title, Virt.SourceMedia source_media) {
+        /* Unknown OSes default to 'Generic Linux 2024'. Let's fallback to
+         * the source media filename when that happens. */
+        string base_title = detected_title == "Generic Linux 2024" ?
+        Path.get_basename (source_media.get_path ()) : detected_title;
+
+        if (!title_exists (base_title))
+            return base_title;
+
+        uint conflict = 2;
+        string title = "%s (%u)".printf (base_title, conflict);
+        while (title_exists (title))
+            title = "%s (%u)".printf (base_title, ++conflict);
+
+        return title;
     }
 }
