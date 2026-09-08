@@ -421,22 +421,6 @@
             ]
         },
         {
-            "name": "libmks",
-            "buildsystem": "meson",
-            "config-opts": [
-                "-Dintrospection=enabled",
-                "-Dvapi=true",
-                "-Dtracing=true"
-            ],
-            "sources": [
-                {
-                    "type": "git",
-                    "url": "https://gitlab.gnome.org/gnome/libmks",
-                    "commit": "ae4bff94c784fa53d41164ea4c9b815b9e33682b"
-                }
-            ]
-        },
-        {
             "name" : "vte",
             "buildsystem" : "meson",
             "config-opts" : [
@@ -460,6 +444,44 @@
                         {
                             "type" : "git",
                             "url" : "https://github.com/fastfloat/fast_float.git",
+                            "branch" : "main"
+                        }
+                    ]
+                }
+            ]
+        },
+        {
+            "name": "libmks",
+            "buildsystem": "meson",
+            "config-opts": [
+                "-Dintrospection=enabled",
+                "-Dvapi=true",
+                "-Dtests=false"
+            ],
+            "sources": [
+                {
+                    "type": "git",
+                    "url": "https://gitlab.gnome.org/gnome/libmks",
+                    "commit": "f2681826381ac350d675778b3efa910c641bc9df"
+                }
+            ],
+            "modules" : [
+                {
+                    "name" : "libdex",
+                    "buildsystem" : "meson",
+                    "config-opts" : [
+                        "--buildtype=debugoptimized",
+                        "-Ddocs=false",
+                        "-Dintrospection=enabled",
+                        "-Dexamples=false",
+                        "-Dtests=false",
+                        "-Dsysprof=true",
+                        "-Dgdbus=enabled"
+                    ],
+                    "sources" : [
+                        {
+                            "type" : "git",
+                            "url" : "https://gitlab.gnome.org/GNOME/libdex.git",
                             "branch" : "main"
                         }
                     ]

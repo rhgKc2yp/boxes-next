@@ -26,6 +26,11 @@ int main (string[] args) {
     Intl.bind_textdomain_codeset (Config.GETTEXT_PACKAGE, "UTF=8");
     Intl.textdomain (Config.GETTEXT_PACKAGE);
 
+    /* libmks builds on libdex, which caches its GTypes at init time. Both must
+       be initialized before any Mks API is used. */
+    Dex.init ();
+    Mks.init ();
+
     typeof (UI.BasePropertiesPage).ensure ();
     typeof (UI.GlobalMenu).ensure ();
     typeof (UI.MachineActionsMenu).ensure ();

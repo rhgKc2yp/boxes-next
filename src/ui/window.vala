@@ -108,7 +108,7 @@ public class UI.Window : Adw.ApplicationWindow {
 
         try {
             yield machine.open_display ();
-            display_page.setup ();
+            yield display_page.setup ();
         } catch (GLib.Error error) {
             navigation.pop (); // Pop the display page away.
             navigation.push (new UI.ErrorPage () {

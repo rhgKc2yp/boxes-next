@@ -129,16 +129,26 @@ public class UI.DisplayPage : Adw.NavigationPage {
             stack.set_visible_child (mks_display);
     }
 
-    public void setup () throws UI.DisplayError {
+    public async void setup () throws UI.DisplayError {
         try {
             if (machine.display_connection == null)
                 throw new UI.DisplayError.MKS_SESSION (_("No available connection to DBus display"));
 
-            this.session = new Mks.Session.for_connection_sync (machine.display_connection, null);
-            this.screen = this.session.ref_screen ();
-            this.keyboard = this.screen.get_keyboard ();
+            var transport = new Mks.DBusTransport (machine.display_connection, "org.qemu");
 
-            this.mks_display.set_screen (this.screen);
+            /* Mks.Session connects to the transport asynchronously. Its C constructor
+               returns a Dex.Future rather than the session, so construct it plainly
+               and drive the GAsyncInitable that libmks implements. */
+            session = (Mks.Session) GLib.Object.new (typeof (Mks.Session),
+                                                     "transport", transport);
+            yield ((GLib.AsyncInitable) session).init_async (GLib.Priority.DEFAULT, null);
+
+            screen = session.dup_primary_screen ();
+            if (screen == null)
+                throw new UI.DisplayError.MKS_SESSION (_("The display session has no screen"));
+
+            keyboard = screen.get_keyboard ();
+            mks_display.set_screen (this.screen);
 
             var picture = this.mks_display.get_first_child ();
             picture.set_cursor (new Gdk.Cursor.from_name ("default", null));
@@ -231,11 +241,11 @@ public class UI.DisplayPage : Adw.NavigationPage {
 
         try {
             foreach (uint keycode in KEY_COMBOS[index].qemu_keycodes) {
-                keyboard.press_sync (keycode, null);
+                keyboard.press (keycode);
             }
 
             foreach (uint keycode in KEY_COMBOS[index].qemu_keycodes) {
-                keyboard.release_sync (keycode, null);
+                keyboard.release (keycode);
             }
         } catch (GLib.Error error) {
             warning ("Failed to send key combination: %s", error.message);
@@ -362,7 +372,7 @@ public class UI.DisplayPage : Adw.NavigationPage {
 
         foreach (uint keycode in MODIFIER_KEYCODES) {
             try {
-                keyboard.release_sync (keycode, null);
+                keyboard.release (keycode);
             } catch (GLib.Error error) {
                 debug ("Failed to release modifier key 0x%x: %s", keycode, error.message);
             }
