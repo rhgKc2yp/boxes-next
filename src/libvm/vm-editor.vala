@@ -234,7 +234,7 @@ public class Virt.MachineEditor: GLib.Object {
 
     /**
      * Parse port forwards from domain XML.
-     * Returns array of PortForward objects extracted from qemu:commandline.
+     * Returns array of PortForward objects extracted from the passt interface.
      */
     public PortForward[] get_port_forwarding () throws GLib.Error {
         var config = machine.domain.get_config (GVir.DomainXMLFlags.INACTIVE);
@@ -251,22 +251,28 @@ public class Virt.MachineEditor: GLib.Object {
             throw new GLib.Error.literal (Quark.from_string ("vm-editor"), 0, "Failed to create XPath context");
         }
 
-        xpath_ctx->register_ns ("qemu", "http://libvirt.org/schemas/domain/qemu/1.0");
-
         Xml.XPath.Object* xpath_obj = xpath_ctx->eval_expression (
-            "//qemu:commandline/qemu:arg[starts-with(@value, 'user,id=net0')]/@value"
+            "/domain/devices/interface/portForward[@proto='tcp']/range"
         );
 
         if (xpath_obj != null && xpath_obj->type == Xml.XPath.ObjectType.NODESET) {
             Xml.XPath.NodeSet* nodeset = xpath_obj->nodesetval;
 
-            if (nodeset != null && nodeset->length () > 0) {
+            if (nodeset != null) {
                 for (int i = 0; i < nodeset->length (); i++) {
-                    Xml.Node* node = nodeset->item (i);
-                    string? netdev_args = node->get_content ();
+                    Xml.Node* range = nodeset->item (i);
+                    string? start = range->get_prop ("start");
 
-                    if (netdev_args != null)
-                        parse_netdev_args (netdev_args, forwards);
+                    if (start == null)
+                        continue;
+
+                    /* Without "to" passt forwards the host port to the same guest port. */
+                    string? to = range->get_prop ("to");
+
+                    forwards.add (new PortForward () {
+                        host_port = (uint) int.parse (start),
+                        vm_port = (uint) int.parse (to ?? start)
+                    });
                 }
             }
         }
@@ -278,73 +284,75 @@ public class Virt.MachineEditor: GLib.Object {
         return forwards.data;
     }
 
-    private void parse_netdev_args (string netdev_args, GenericArray<PortForward> forwards) {
-        string[] parts = netdev_args.split (",");
-        foreach (var part in parts) {
-            if (!part.has_prefix ("hostfwd=tcp::"))
-                continue;
-
-            string fwd = part.substring ("hostfwd=tcp::".length);
-            string[] ports = fwd.split ("-:");
-            if (ports.length != 2)
-                continue;
-
-            uint host_port = (uint) int.parse (ports[0]);
-            uint vm_port = (uint) int.parse (ports[1]);
-
-            forwards.add (new PortForward () {
-                vm_port = vm_port,
-                host_port = host_port
-            });
-        }
-    }
-
     public void set_port_forwarding (Virt.PortForward[] forwards) throws GLib.Error {
         var config = machine.domain.get_config (GVir.DomainXMLFlags.INACTIVE);
-        string xml = config.to_xml ();
-        xml = apply_port_forwarding_to_xml (xml, forwards);
+        string xml = apply_port_forwarding_to_xml (config.to_xml (), forwards);
         var updated_config = new GVirConfig.Domain.from_xml (xml);
         machine.domain.set_config (updated_config);
     }
 
-    public static string apply_port_forwarding_to_xml (string xml, Virt.PortForward[] forwards) {
-        string result = xml;
+    private static string apply_port_forwarding_to_xml (string xml, Virt.PortForward[] forwards) throws GLib.Error {
+        Xml.Doc* doc = Xml.Parser.parse_memory (xml, xml.length);
+        if (doc == null)
+            throw new GLib.Error.literal (Quark.from_string ("vm-editor"), 0, "Failed to parse domain XML");
 
-        // Remove existing qemu:commandline if present
-        int cmd_start = result.index_of ("<qemu:commandline>");
-        if (cmd_start >= 0) {
-            int cmd_end = result.index_of ("</qemu:commandline>", cmd_start);
-            if (cmd_end >= 0) {
-                result = result.substring (0, cmd_start) + result.substring (cmd_end + "</qemu:commandline>".length);
+        Xml.XPath.Context* xpath_ctx = new Xml.XPath.Context (doc);
+        if (xpath_ctx == null) {
+            delete doc;
+            throw new GLib.Error.literal (Quark.from_string ("vm-editor"), 0, "Failed to create XPath context");
+        }
+
+        Xml.XPath.Object* xpath_obj = xpath_ctx->eval_expression (
+            "/domain/devices/interface[@type='user']"
+        );
+
+        Xml.Node* iface = null;
+        if (xpath_obj != null && xpath_obj->type == Xml.XPath.ObjectType.NODESET) {
+            Xml.XPath.NodeSet* nodeset = xpath_obj->nodesetval;
+
+            if (nodeset != null && nodeset->length () > 0)
+                iface = nodeset->item (0);
+        }
+
+        if (iface == null) {
+            delete xpath_obj;
+            delete xpath_ctx;
+            delete doc;
+
+            throw new GLib.Error.literal (Quark.from_string ("vm-editor"), 0,
+                                          "Domain has no user mode network interface");
+        }
+
+        Xml.Node* child = iface->children;
+        while (child != null) {
+            Xml.Node* next = child->next;
+
+            if (child->name == "portForward") {
+                child->unlink ();
+                delete child;
+            }
+
+            child = next;
+        }
+
+        if (forwards.length > 0) {
+            Xml.Node* port_forward = iface->new_child (null, "portForward");
+            port_forward->set_prop ("proto", "tcp");
+
+            foreach (var forward in forwards) {
+                Xml.Node* range = port_forward->new_child (null, "range");
+                range->set_prop ("start", forward.host_port.to_string ());
+                range->set_prop ("to", forward.vm_port.to_string ());
             }
         }
 
-        // Add namespace if not present
-        if (!result.contains ("xmlns:qemu=")) {
-            result = result.replace ("<domain type=\"kvm\">",
-                               "<domain type=\"kvm\" xmlns:qemu=\"http://libvirt.org/schemas/domain/qemu/1.0\">");
-        }
+        string result;
+        doc->dump_memory (out result);
 
-        // Build port forwarding string
-        var hostfwd = new StringBuilder ();
-        foreach (var forward in forwards) {
-            if (hostfwd.len > 0)
-                hostfwd.append (",");
-            hostfwd.append_printf ("hostfwd=tcp::%u-:%u", forward.host_port, forward.vm_port);
-        }
+        delete xpath_obj;
+        delete xpath_ctx;
+        delete doc;
 
-        // Build netdev arguments - always include basic user networking
-        string netdev_args = hostfwd.len > 0 ? @"user,id=net0,$(hostfwd.str)" : "user,id=net0";
-
-        string commandline = """
-  <qemu:commandline>
-    <qemu:arg value='-netdev'/>
-    <qemu:arg value='%s'/>
-    <qemu:arg value='-device'/>
-    <qemu:arg value='virtio-net-pci,netdev=net0,bus=pcie.0,addr=0x3'/>
-  </qemu:commandline>""".printf (netdev_args);
-
-        result = result.replace ("</domain>", commandline + "\n</domain>");
         return result;
     }
 }

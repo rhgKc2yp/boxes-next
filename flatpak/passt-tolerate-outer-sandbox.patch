@@ -1,0 +1,125 @@
+Subject: [PATCH] isolation: Tolerate an outer sandbox that forbids namespaces
+
+passt isolates itself by creating a user namespace and then detaching
+IPC/mount/UTS/PID namespaces to pivot_root() into an empty tmpfs. Flatpak
+runs applications under bubblewrap with nested user namespace creation
+disabled, so unshare(CLONE_NEWUSER) fails with EPERM and passt dies before
+it ever serves the QEMU socket.
+
+Treat EPERM from those steps as "an outer sandbox is already confining us"
+and continue instead of dying. The seccomp filter and the capability
+dropping that follow are unaffected, so passt still ends up confined -- by
+bubblewrap's namespaces and its own seccomp policy rather than by
+namespaces of its own.
+
+Any other errno is still fatal, so this does not weaken passt outside of a
+sandbox that has already taken those namespaces away.
+
+---
+ isolation.c | 80 +++++++++++++++++++++++++++++++++++-------------------
+ 1 file changed, 52 insertions(+), 28 deletions(-)
+
+--- a/isolation.c
++++ b/isolation.c
+@@ -336,8 +336,16 @@
+ 		close(ufd);
+ 
+ 	} else if (use_userns) { /* Create and join a new userns */
+-		if (unshare(CLONE_NEWUSER) != 0)
+-			die_perror("Couldn't create user namespace");
++		if (unshare(CLONE_NEWUSER) != 0) {
++			if (errno != EPERM)
++				die_perror("Couldn't create user namespace");
++
++			/* Some outer sandboxes (Flatpak, for one) forbid
++			 * nested user namespaces. We're already confined by
++			 * them, so carry on without one of our own.
++			 */
++			warn("Can't create user namespace, relying on outer sandbox");
++		}
+ 	}
+ 
+ 	/* Joining a new userns gives us full capabilities; drop the
+@@ -399,42 +407,52 @@
+ 		flags |= CLONE_NEWPID;
+ 
+ 	if (unshare(flags)) {
+-		err_perror("Failed to detach isolating namespaces");
+-		return -errno;
+-	}
+-
+-	if (mount("", "/", "", MS_UNBINDABLE | MS_REC, NULL)) {
+-		err_perror("Failed to remount /");
+-		return -errno;
+-	}
+-
+-	if (mount("", TMPDIR, "tmpfs",
+-		  MS_NODEV | MS_NOEXEC | MS_NOSUID | MS_RDONLY,
+-		  "nr_inodes=2,nr_blocks=0")) {
+-		err_perror("Failed to mount empty tmpfs for sandboxing");
+-		return -errno;
+-	}
++		if (errno != EPERM) {
++			err_perror("Failed to detach isolating namespaces");
++			return -errno;
++		}
+ 
+-	if (chdir(TMPDIR)) {
+-		err_perror("Failed to change directory into empty tmpfs");
+-		return -errno;
+-	}
++		/* Without a user namespace of our own we can't create any
++		 * other namespace either, and neither can we mount anything.
++		 * Skip that part of the isolation and rely on the outer
++		 * sandbox for it; seccomp and capability dropping below still
++		 * apply.
++		 */
++		warn("Can't detach namespaces, relying on outer sandbox");
++	} else {
++		if (mount("", "/", "", MS_UNBINDABLE | MS_REC, NULL)) {
++			err_perror("Failed to remount /");
++			return -errno;
++		}
+ 
+-	if (syscall(SYS_pivot_root, ".", ".")) {
+-		if (c->chroot_fallback) {
+-			int rc;
+-			info("Failed to pivot_root(), fallback to chroot()...");
+-			if ((rc = move_root()))
+-				return rc;
+-		} else {
+-			err_perror("Failed to pivot_root() into empty tmpfs");
++		if (mount("", TMPDIR, "tmpfs",
++			  MS_NODEV | MS_NOEXEC | MS_NOSUID | MS_RDONLY,
++			  "nr_inodes=2,nr_blocks=0")) {
++			err_perror("Failed to mount empty tmpfs for sandboxing");
+ 			return -errno;
+ 		}
+-	} else {
+-		if (umount2(".", MNT_DETACH | UMOUNT_NOFOLLOW)) {
+-			err_perror("Failed to unmount original root filesystem");
++
++		if (chdir(TMPDIR)) {
++			err_perror("Failed to change directory into empty tmpfs");
+ 			return -errno;
+ 		}
++
++		if (syscall(SYS_pivot_root, ".", ".")) {
++			if (c->chroot_fallback) {
++				int rc;
++				info("Failed to pivot_root(), fallback to chroot()...");
++				if ((rc = move_root()))
++					return rc;
++			} else {
++				err_perror("Failed to pivot_root() into empty tmpfs");
++				return -errno;
++			}
++		} else {
++			if (umount2(".", MNT_DETACH | UMOUNT_NOFOLLOW)) {
++				err_perror("Failed to unmount original root filesystem");
++				return -errno;
++			}
++		}
+ 	}
+ 
+ 	/* Now that initialization is more-or-less complete, we can

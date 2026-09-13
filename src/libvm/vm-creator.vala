@@ -131,11 +131,8 @@ public class Virt.MachineCreator : GLib.Object {
     }
 
     private void add_os_specifics () {
-        if (os.family == "linux")
-            add_linux_specifics ();
-
-        if (os.family == "winnt" || os.family == "win9x")
-            add_windows_specifics ();
+        if (os.family == "linux" || os.family == "winnt" || os.family == "win9x")
+            add_user_network_device ();
 
         if (os.id == "http://microsoft.com/win/11")
             add_tpm_device ();
@@ -152,21 +149,20 @@ public class Virt.MachineCreator : GLib.Object {
         }
     }
 
-    private void add_linux_specifics () {
-        add_linux_port_forwarding ();
-    }
-
-    private void add_windows_specifics () {
-        add_user_network_device ();
-    }
-
     private void add_user_network_device () {
-        var iface = new GVirConfig.DomainInterfaceUser ();
+        try {
+            /* libvirt-glib has no setter for the interface backend, so passt
+             * has to be selected through XML. */
+            var iface = new GVirConfig.DomainInterfaceUser.from_xml (
+                "<interface type='user'><backend type='passt'/></interface>");
 
-        if (source_media.supports_virtio_net)
-            iface.set_model ("virtio");
+            if (source_media.supports_virtio_net)
+                iface.set_model ("virtio");
 
-        domain.add_device (iface);
+            domain.add_device (iface);
+        } catch (GLib.Error error) {
+            warning ("Failed to add network device: %s", error.message);
+        }
     }
 
     private void add_clock () {
@@ -333,17 +329,6 @@ public class Virt.MachineCreator : GLib.Object {
             domain.add_device (audio);
         } catch (GLib.Error error) {
             warning ("Failed to add audio device: %s", error.message);
-        }
-    }
-
-    private void add_linux_port_forwarding () {
-        try {
-            string xml = domain.to_xml ();
-            /* We use qemu:commandline arguments for network so that we can have port forwarding. */
-            xml = Virt.MachineEditor.apply_port_forwarding_to_xml (xml, new Virt.PortForward[0]);
-            domain = new GVirConfig.Domain.from_xml (xml);
-        } catch (GLib.Error error) {
-            warning ("Failed to add network device: %s", error.message);
         }
     }
 
