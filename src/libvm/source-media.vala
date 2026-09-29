@@ -43,7 +43,6 @@ public class Virt.SourceMedia: GLib.Object {
     };
 
     private GLib.File file;
-    private string real_path;
 
     public Osinfo.Os os;
     private Osinfo.List preferred_os_devices {
@@ -106,39 +105,7 @@ public class Virt.SourceMedia: GLib.Object {
     }
 
     public string get_path () {
-        if (real_path != null)
-            return real_path;
-
-        try {
-            real_path = resolve_real_path ();
-        } catch (GLib.Error e) {
-            real_path = file.get_path () ?? "";
-        }
-        return real_path;
-    }
-
-    private const string ATTRIBUTE_HOST_PATH = "xattr::document-portal.host-path";
-    private string resolve_real_path () throws GLib.Error {
-        GLib.FileInfo file_info = file.query_info (ATTRIBUTE_HOST_PATH,
-                                                   GLib.FileQueryInfoFlags.NONE,
-                                                   null);
-        string? host_path = file_info.get_attribute_string (ATTRIBUTE_HOST_PATH);
-        if (host_path != null)
-            return sanitize_host_path (host_path);
-
-        return file.get_path () ?? "";
-    }
-
-    /* Early portal versions added a "\\x00" suffix, trim it if present.
-     * Based on https://gitlab.gnome.org/GNOME/gnome-text-editor/-/commit/2ed1721
-     * See also https://github.com/flatpak/xdg-desktop-portal/pull/1597
-     **/
-    private string sanitize_host_path (string path) {
-        if (path.has_suffix ("\\x00")) {
-            return path.substring (0, path.length - 4);
-        }
-
-        return path;
+        return file.get_path ();
     }
 
     private bool media_matches_content_type (bool installed) {

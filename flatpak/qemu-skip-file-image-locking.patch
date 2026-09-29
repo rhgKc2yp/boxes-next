@@ -1,0 +1,58 @@
+From b2cee13e1002261bf3f69c4395ab22a4d4a32756 Mon Sep 17 00:00:00 2001
+From: Felipe Borges <felipeborges@gnome.org>
+Date: Tue, 29 Sep 2026 15:01:51 +0200
+Subject: [PATCH] block/file-posix: skip image locking on filesystems without
+ fcntl locks
+
+qemu_has_ofd_lock() only tells us that the running kernel implements the
+OFD locking syscall, not that the filesystem holding a particular image
+supports it. Where the filesystem rejects the lock request outright, the
+image fails to open even though the user never asked for locking.
+
+The xdg-document-portal FUSE mount that sandboxed applications go
+through to reach user files is one such filesystem. Nothing else can
+take a lock on those files either, so the lock buys no protection there
+anyway.
+
+With locking=auto, probe the fd once the image is open by taking a test
+lock on the permission base byte. If the request fails in a way that
+means "not supported here" (EIO, EINVAL, ENOSYS or EOPNOTSUPP), warn and
+carry on with locking disabled for this image. An explicit locking=on is
+left alone and still fails loudly.
+---
+ block/file-posix.c | 19 +++++++++++++++++++
+ 1 file changed, 19 insertions(+)
+
+diff --git a/block/file-posix.c b/block/file-posix.c
+index 9aad156aad..8e5ec058ac 100644
+--- a/block/file-posix.c
++++ b/block/file-posix.c
+@@ -716,6 +716,25 @@ static int raw_open_common(BlockDriverState *bs, QDict *options,
+     }
+     s->fd = fd;
+ 
++    /*
++     * The OFD probe done by qemu_has_ofd_lock() only tells us whether the
++     * kernel supports the syscall, not whether the filesystem holding this
++     * particular file does. Some of them (e.g. the xdg-document-portal FUSE
++     * mount) fail the request outright, and nothing else can be locking such
++     * a file either, so just don't lock it.
++     */
++    if (s->use_lock && locking == ON_OFF_AUTO_AUTO) {
++        int lock_ret = qemu_lock_fd_test(fd, RAW_LOCK_PERM_BASE, 1, true);
++
++        if (lock_ret == -EIO || lock_ret == -EINVAL ||
++            lock_ret == -ENOSYS || lock_ret == -EOPNOTSUPP) {
++            warn_report("Disabling image locking for '%s': the filesystem "
++                        "does not support fcntl locks (%s)",
++                        filename, strerror(-lock_ret));
++            s->use_lock = false;
++        }
++    }
++
+     /* Check s->open_flags rather than bdrv_flags due to auto-read-only */
+     if (s->open_flags & O_RDWR) {
+         ret = check_hdev_writable(s->fd);
+-- 
+2.55.0
+
