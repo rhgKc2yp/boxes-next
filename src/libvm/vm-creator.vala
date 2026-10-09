@@ -149,13 +149,12 @@ public class Virt.MachineCreator : GLib.Object {
 
     private void add_user_network_device () {
         try {
-            /* libvirt-glib has no setter for the interface backend, so passt
-             * has to be selected through XML. */
-            var iface = new GVirConfig.DomainInterfaceUser.from_xml (
-                "<interface type='user'><backend type='passt'/></interface>");
+            var iface = new GVirConfig.DomainInterfaceUser ();
 
-            if (source_media.supports_virtio_net)
+            if (source_media.supports_virtio_net) {
                 iface.set_model ("virtio");
+                iface.set_backend (GVirConfig.DomainInterfaceUserBackend.PASST);
+            }
 
             domain.add_device (iface);
         } catch (GLib.Error error) {
