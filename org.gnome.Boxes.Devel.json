@@ -14,6 +14,7 @@
         "--socket=wayland",
         "--socket=pulseaudio",
         "--socket=session-bus",
+        "--filesystem=home",
         "--filesystem=xdg-run/gvfsd"
     ],
     "cleanup" : [
