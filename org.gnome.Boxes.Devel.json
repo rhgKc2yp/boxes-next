@@ -43,8 +43,8 @@
             "sources": [
                 {
                     "type": "git",
-                    "url": "https://gitlab.com/felipeborges/libvirt-glib.git",
-                    "branch": "vsock"
+                    "url": "https://gitlab.gnome.org/felipeborges/libvirt-glib.git",
+                    "branch": "boxes"
                 }
             ],
             "modules": [
