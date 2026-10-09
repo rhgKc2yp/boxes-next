@@ -125,15 +125,13 @@ public class Virt.MachineCreator : GLib.Object {
 
         add_spice_agent_channel ();
 
+        add_user_network_device ();
         add_os_specifics ();
 
         return domain;
     }
 
     private void add_os_specifics () {
-        if (os.family == "linux" || os.family == "winnt" || os.family == "win9x")
-            add_user_network_device ();
-
         if (os.id == "http://microsoft.com/win/11")
             add_tpm_device ();
     }
