@@ -232,128 +232,67 @@ public class Virt.MachineEditor: GLib.Object {
         machine.domain.set_config (config);
     }
 
-    /**
-     * Parse port forwards from domain XML.
-     * Returns array of PortForward objects extracted from the passt interface.
-     */
     public PortForward[] get_port_forwarding () throws GLib.Error {
         var config = machine.domain.get_config (GVir.DomainXMLFlags.INACTIVE);
-        string xml = config.to_xml ();
+        GLib.List<GVirConfig.DomainDevice> devices = config.get_devices ();
         var forwards = new GenericArray<PortForward> ();
 
-        Xml.Doc* doc = Xml.Parser.parse_memory (xml, xml.length);
-        if (doc == null)
-            throw new GLib.Error.literal (Quark.from_string ("vm-editor"), 0, "Failed to parse domain XML");
+        foreach (var device in devices) {
+            var iface = device as GVirConfig.DomainInterfaceUser;
+            if (iface == null)
+                continue;
 
-        Xml.XPath.Context* xpath_ctx = new Xml.XPath.Context (doc);
-        if (xpath_ctx == null) {
-            delete doc;
-            throw new GLib.Error.literal (Quark.from_string ("vm-editor"), 0, "Failed to create XPath context");
-        }
-
-        Xml.XPath.Object* xpath_obj = xpath_ctx->eval_expression (
-            "/domain/devices/interface/portForward[@proto='tcp']/range"
-        );
-
-        if (xpath_obj != null && xpath_obj->type == Xml.XPath.ObjectType.NODESET) {
-            Xml.XPath.NodeSet* nodeset = xpath_obj->nodesetval;
-
-            if (nodeset != null) {
-                for (int i = 0; i < nodeset->length (); i++) {
-                    Xml.Node* range = nodeset->item (i);
-                    string? start = range->get_prop ("start");
-
-                    if (start == null)
+            foreach (var port_forward in iface.get_port_forwards ()) {
+                foreach (var range in port_forward.get_ranges ()) {
+                    if (range.get_exclude ())
                         continue;
 
-                    /* Without "to" passt forwards the host port to the same guest port. */
-                    string? to = range->get_prop ("to");
+                    uint vm_port = range.get_to ();
+                    if (vm_port == 0)
+                        vm_port = range.get_start ();
 
                     forwards.add (new PortForward () {
-                        host_port = (uint) int.parse (start),
-                        vm_port = (uint) int.parse (to ?? start)
+                        host_port = range.get_start (),
+                        vm_port = vm_port,
                     });
                 }
             }
         }
-
-        delete xpath_obj;
-        delete xpath_ctx;
-        delete doc;
 
         return forwards.data;
     }
 
     public void set_port_forwarding (Virt.PortForward[] forwards) throws GLib.Error {
         var config = machine.domain.get_config (GVir.DomainXMLFlags.INACTIVE);
-        string xml = apply_port_forwarding_to_xml (config.to_xml (), forwards);
-        var updated_config = new GVirConfig.Domain.from_xml (xml);
-        machine.domain.set_config (updated_config);
-    }
+        GLib.List<GVirConfig.DomainDevice> devices = config.get_devices ();
 
-    private static string apply_port_forwarding_to_xml (string xml, Virt.PortForward[] forwards) throws GLib.Error {
-        Xml.Doc* doc = Xml.Parser.parse_memory (xml, xml.length);
-        if (doc == null)
-            throw new GLib.Error.literal (Quark.from_string ("vm-editor"), 0, "Failed to parse domain XML");
+        foreach (var device in devices) {
+            var iface = device as GVirConfig.DomainInterfaceUser;
+            if (iface == null)
+                continue;
 
-        Xml.XPath.Context* xpath_ctx = new Xml.XPath.Context (doc);
-        if (xpath_ctx == null) {
-            delete doc;
-            throw new GLib.Error.literal (Quark.from_string ("vm-editor"), 0, "Failed to create XPath context");
-        }
+            var port_forwards = new GLib.List<GVirConfig.DomainInterfacePortForward> ();
+            if (forwards.length > 0) {
+                var port_forward = new GVirConfig.DomainInterfacePortForward ();
+                port_forward.set_proto (GVirConfig.DomainInterfacePortForwardProto.TCP);
 
-        Xml.XPath.Object* xpath_obj = xpath_ctx->eval_expression (
-            "/domain/devices/interface[@type='user']"
-        );
+                foreach (var forward in forwards) {
+                    var range = new GVirConfig.DomainInterfacePortForwardRange ();
+                    range.set_start (forward.host_port);
+                    range.set_to (forward.vm_port);
 
-        Xml.Node* iface = null;
-        if (xpath_obj != null && xpath_obj->type == Xml.XPath.ObjectType.NODESET) {
-            Xml.XPath.NodeSet* nodeset = xpath_obj->nodesetval;
+                    port_forward.add_range (range);
+                }
 
-            if (nodeset != null && nodeset->length () > 0)
-                iface = nodeset->item (0);
-        }
-
-        if (iface == null) {
-            delete xpath_obj;
-            delete xpath_ctx;
-            delete doc;
-
-            throw new GLib.Error.literal (Quark.from_string ("vm-editor"), 0,
-                                          "Domain has no user mode network interface");
-        }
-
-        Xml.Node* child = iface->children;
-        while (child != null) {
-            Xml.Node* next = child->next;
-
-            if (child->name == "portForward") {
-                child->unlink ();
-                delete child;
+                port_forwards.append (port_forward);
             }
 
-            child = next;
+            iface.set_port_forwards (port_forwards);
+            config.set_devices (devices);
+            machine.domain.set_config (config);
+
+            break;
         }
-
-        if (forwards.length > 0) {
-            Xml.Node* port_forward = iface->new_child (null, "portForward");
-            port_forward->set_prop ("proto", "tcp");
-
-            foreach (var forward in forwards) {
-                Xml.Node* range = port_forward->new_child (null, "range");
-                range->set_prop ("start", forward.host_port.to_string ());
-                range->set_prop ("to", forward.vm_port.to_string ());
-            }
-        }
-
-        string result;
-        doc->dump_memory (out result);
-
-        delete xpath_obj;
-        delete xpath_ctx;
-        delete doc;
-
-        return result;
     }
 }
 
