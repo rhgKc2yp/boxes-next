@@ -8,7 +8,7 @@ include:
       dist-job-name: "flatpak"
 
 variables:
-  MANIFEST_PATH: "org.gnome.Boxes.Devel.json"
+  MANIFEST_PATH: "flatpak/org.gnome.Boxes.Devel.json"
   MESON_ARGS: "-Dprofile=devel -Ddocs=enabled"
   FLATPAK_MODULE: "gnome-boxes"
   APP_ID: "org.gnome.Boxes.Devel"
