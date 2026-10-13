@@ -2,4 +2,4 @@
 
 - Requires meson build option `-Ddocs=enabled`.
 - Build with `ninja -C builddir generate-docs`
-- Published in https://developer.gnomeboxes.org
+- Published in https://developer.useboxes.org

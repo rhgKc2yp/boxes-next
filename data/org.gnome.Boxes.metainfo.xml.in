@@ -9,7 +9,7 @@
       in a virtual machine.
     </p>
   </description>
-  <url type="homepage">https://gnomeboxes.org</url>
+  <url type="homepage">https://useboxes.org</url>
   <url type="bugtracker">https://gitlab.gnome.org/felipeborges/boxes/-/work_items</url>
   <project_group>GNOME</project_group>
   <developer id="org.gnome">

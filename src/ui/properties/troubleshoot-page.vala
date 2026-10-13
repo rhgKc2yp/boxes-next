@@ -64,7 +64,7 @@ public class UI.MachineTroubleshootPage : UI.BasePropertiesPage {
         toast_overlay.add_toast (new Adw.Toast (_("Logs copied to clipboard")));
     }
 
-    private const string REPORT_EMAIL = "issues@gnomeboxes.org";
+    private const string REPORT_EMAIL = "issues@useboxes.org";
     [GtkCallback]
     private async void report_issue () {
         string text = get_log_text ();

@@ -30,6 +30,11 @@
 public class Virt.MachineMetadata: GLib.Object {
     private weak Virt.Machine machine;
 
+   /* This is an opaque XML namespace identifier persisted in the libvirt
+      domain XML of every existing box, not a browsable URL. Changing it
+      orphans the metadata of all boxes created by previous versions.
+      TODO: migrate users to useboxes.org domain.
+    */
     public const string BOXES_XMLNS = "https://gnomeboxes.org/xmlns";
     public const string GENERIC_OS_LOGO = "generic";
 
