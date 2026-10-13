@@ -135,14 +135,7 @@ public class UI.DisplayPage : Adw.NavigationPage {
                 throw new UI.DisplayError.MKS_SESSION (_("No available connection to DBus display"));
 
             var transport = new Mks.DBusTransport (machine.display_connection, "org.qemu");
-
-            /* Mks.Session connects to the transport asynchronously. Its C constructor
-               returns a Dex.Future rather than the session, so construct it plainly
-               and drive the GAsyncInitable that libmks implements. */
-            session = (Mks.Session) GLib.Object.new (typeof (Mks.Session),
-                                                     "transport", transport);
-            yield ((GLib.AsyncInitable) session).init_async (GLib.Priority.DEFAULT, null);
-
+            session = yield new Mks.Session (transport, Boxes.app.cancellable);
             screen = session.dup_primary_screen ();
             if (screen == null)
                 throw new UI.DisplayError.MKS_SESSION (_("The display session has no screen"));

@@ -486,7 +486,7 @@
                 {
                     "type": "git",
                     "url": "https://gitlab.gnome.org/gnome/libmks",
-                    "commit": "f2681826381ac350d675778b3efa910c641bc9df"
+                    "commit": "103803fc2b581d68cf16918cee9a2fa18b47adcc"
                 }
             ],
             "modules" : [
