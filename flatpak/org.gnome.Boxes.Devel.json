@@ -53,8 +53,8 @@
                     "sources": [
                         {
                             "type": "archive",
-                            "url": "https://github.com/thom311/libnl/releases/download/libnl3_5_0/libnl-3.5.0.tar.gz",
-                            "sha256": "352133ec9545da76f77e70ccb48c9d7e5324d67f6474744647a7ed382b5e05fa"
+                            "url": "https://github.com/thom311/libnl/releases/download/libnl3_12_0/libnl-3.12.0.tar.gz",
+                            "sha256": "fc51ca7196f1a3f5fdf6ffd3864b50f4f9c02333be28be4eeca057e103c0dd18"
                         }
                     ]
                 },
@@ -67,12 +67,8 @@
                     "sources": [
                         {
                             "type": "archive",
-                            "url": "https://downloads.sourceforge.net/sourceforge/libtirpc/libtirpc-1.3.6.tar.bz2",
-                            "sha256": "bbd26a8f0df5690a62a47f6aa30f797f3ef8d02560d1bc449a83066b5a1d3508"
-                        },
-                        {
-                            "type": "patch",
-                            "path": "libtirpc.1.3.7-rc3.patch"
+                            "url": "https://downloads.sourceforge.net/project/libtirpc/libtirpc/1.3.8/libtirpc-1.3.8.tar.bz2",
+                            "sha256": "8839959bfcc7a0f4c609d8e4f53f1c67ae33de23775ec35beb39ff15adf11920"
                         }
                     ]
                 },
@@ -82,8 +78,8 @@
                     "sources": [
                         {
                             "type": "archive",
-                            "url": "https://github.com/thkukuk/rpcsvc-proto/archive/v1.4.1.tar.gz",
-                            "sha256": "750f7e57b81407a25b707867e90d7ee80aeb53bf515b114fc218f3c78dc9a6e8"
+                            "url": "https://github.com/thkukuk/rpcsvc-proto/releases/download/v1.4.4/rpcsvc-proto-1.4.4.tar.xz",
+                            "sha256": "81c3aa27edb5d8a18ef027081ebb984234d5b5860c65bd99d4ac8f03145a558b"
                         }
                     ]
                 },
@@ -103,14 +99,15 @@
                         "-Dapparmor=disabled",
                         "-Dbash_completion=disabled",
                         "-Dsbindir=/app/bin/",
+                        "-Dchrdev_lock_files=/tmp",
                         "-Drpath=enabled",
                         "-Ddriver_qemu=enabled"
                     ],
                     "sources": [
                         {
                             "type": "archive",
-                            "url": "https://libvirt.org/sources/libvirt-10.10.0.tar.xz",
-                            "sha256": "e1bd7bd31b7c0d0ae073dec050bb5b0232b3e4adebdc58ea82fe8b366c765796"
+                            "url": "https://download.libvirt.org/libvirt-12.10.0.tar.xz",
+                            "sha256": "1971a88810afa93f9b82699e6c4a948664edef5aa91b19f1ffacb98b7093c588"
                         },
                         {
                             "type": "patch",
@@ -139,8 +136,8 @@
                             "sources": [
                                 {
                                     "type": "archive",
-                                     "url": "https://github.com/json-c/json-c/archive/refs/tags/json-c-0.18-20240915.tar.gz",
-                                     "sha256": "3112c1f25d39eca661fe3fc663431e130cc6e2f900c081738317fba49d29e298"
+                                     "url": "https://github.com/json-c/json-c/archive/refs/tags/json-c-0.19-20260627.tar.gz",
+                                     "sha256": "f17a6d7d265cf840dfd8f0f46a606d98c6b5b26dc7cfe27275d1546a213086c8"
                                 }
                             ]
                         },
@@ -149,12 +146,8 @@
                             "sources": [
                                 {
                                     "type": "archive",
-                                    "url": "https://github.com/stefanberger/libtpms/archive/refs/tags/v0.10.2.tar.gz",
-                                    "sha256": "edac03680f8a4a1c5c1d609a10e3f41e1a129e38ff5158f0c8deaedc719fb127"
-                                },
-                                {
-                                    "type": "patch",
-                                    "path": "libtpms-build-fix.patch"
+                                    "url": "https://github.com/stefanberger/libtpms/archive/refs/tags/v0.10.3.tar.gz",
+                                    "sha256": "624b1bb12f0c491c1bcad7ea5255997a3b2620a05daae3d6ad0f803891cb4723"
                                 }
                             ]
                         },
@@ -166,8 +159,12 @@
                             "sources" : [
                                 {
                                     "type": "archive",
-                                    "url": "https://github.com/stefanberger/swtpm/archive/refs/tags/v0.10.1.tar.gz",
-                                    "sha256": "f8da11cadfed27e26d26c5f58a7b8f2d14d684e691927348906b5891f525c684"
+                                    "url": "https://github.com/stefanberger/swtpm/archive/refs/tags/v0.10.2.tar.gz",
+                                    "sha256": "f61cf6f1e9bbcb4cefb30b70cafaf1c4df54c6961e65cfa63830e8ad0e220134"
+                                },
+                                {
+                                    "type": "patch",
+                                    "path": "swtpm-clear-errno-before-reading-state-dir.patch"
                                 }
                             ]
                         }
@@ -214,8 +211,8 @@
             "sources": [
                 {
                     "type": "archive",
-                    "url": "https://www.spice-space.org/download/gtk/spice-gtk-0.42.tar.xz",
-                    "sha256": "9380117f1811ad1faa1812cb6602479b6290d4a0d8cc442d44427f7f6c0e7a58"
+                    "url": "https://www.spice-space.org/download/gtk/spice-gtk-0.43.tar.xz",
+                    "sha256": "cee26e5b2d22909f35b40a94398d1e863ca3962ee46494ca97aab206abc3203b"
                 }
             ],
             "modules": [
@@ -239,8 +236,8 @@
                     "sources": [
                         {
                             "type": "archive",
-                            "url": "https://www.spice-space.org/download/releases/spice-protocol-0.14.3.tar.xz",
-                            "sha256": "f986e5bc2a1598532c4897f889afb0df9257ac21c160c083703ae7c8de99487a"
+                            "url": "https://www.spice-space.org/download/releases/spice-protocol-0.14.5.tar.xz",
+                            "sha256": "baf58449f6e89d19f475899ad5fb9196fdc46c03cc53233f4e39cf2978f9cff7"
                         }
                     ]
                 },
@@ -248,13 +245,13 @@
                     "name": "python-pyparsing",
                     "buildsystem": "simple",
                     "build-commands": [
-                        "pip3 install --prefix=/app pyparsing-2.4.6-py2.py3-none-any.whl"
+                        "pip3 install --prefix=/app pyparsing-3.3.3-py3-none-any.whl"
                     ],
                     "sources": [
                         {
                             "type": "file",
-                            "url": "https://files.pythonhosted.org/packages/5d/bc/1e58593167fade7b544bfe9502a26dc860940a79ab306e651e7f13be68c2/pyparsing-2.4.6-py2.py3-none-any.whl",
-                            "sha256": "c342dccb5250c08d45fd6f8b4a559613ca603b57498511740e65cd11a2e7dcec"
+                            "url": "https://files.pythonhosted.org/packages/38/bb/d215ee7c73b61497b28a5503f9f53523f294fcc936762b7caf90e0c1c2b5/pyparsing-3.3.3-py3-none-any.whl",
+                            "sha256": "ece8c00a69cf01b45d0b1dedabb469c90d8caf996d4fda40f147627a122849a4"
                         }
                     ]
                 },
@@ -269,8 +266,8 @@
                     "sources": [
                         {
                             "type": "archive",
-                            "url": "https://www.spice-space.org/download/releases/spice-0.15.2.tar.bz2",
-                            "sha256": "6d9eb6117f03917471c4bc10004abecff48a79fb85eb85a1c45f023377015b81"
+                            "url": "https://www.spice-space.org/download/releases/spice-server/spice-0.16.0.tar.bz2",
+                            "sha256": "0a6ec9528f05371261bbb2d46ff35e7b5c45ff89bb975a99af95a5f20ff4717d"
                         }
                     ]
                 }
@@ -313,8 +310,8 @@
             "sources": [
                 {
                     "type": "archive",
-                    "url": "https://download.qemu.org/qemu-11.0.0.tar.xz",
-                    "sha256": "c04ca36012653f32d11c674d370cf52a710e7d3f18c2d8b63e4932052a4854d6"
+                    "url": "https://download.qemu.org/qemu-11.0.5.tar.xz",
+                    "sha256": "38a1a09f349660cb0e20b8fe5f224d6a53ec4235eb36f2e33a31e21bb6138147"
                 },
                 {
                     "type": "patch",
@@ -329,7 +326,8 @@
                         {
                             "type": "git",
                             "url": "https://gitlab.com/qemu-project/libslirp",
-                            "tag": "v4.7.0"
+                            "tag": "v4.9.8",
+                            "commit": "73e7e5f592966de8cda3479869328c3dd7a13ef8"
                         }
                     ]
                 },
@@ -364,7 +362,7 @@
             "sources": [
                 {
                     "type": "archive",
-                    "url": "https://releases.pagure.org/libosinfo/libosinfo-1.12.0.tar.xz",
+                    "url": "https://distfiles.macports.org/libosinfo/libosinfo-1.12.0.tar.xz",
                     "sha256": "ad8557ece26793da43d26de565e3d68ce2ee6bfb8d0113b7cc7dfe07f6bfc6b6"
                 },
                 {
@@ -417,7 +415,7 @@
                     "sources": [
                         {
                             "type": "archive",
-                            "url": "https://releases.pagure.org/libosinfo/osinfo-db-tools-1.12.0.tar.xz",
+                            "url": "https://distfiles.macports.org/osinfo-db-tools/osinfo-db-tools-1.12.0.tar.xz",
                             "sha256": "f3315f675d18770f25dea8ed04b20b8fc80efb00f60c37ee5e815f9c3776e7f3"
                         }
                     ]
@@ -456,8 +454,8 @@
             "sources" : [
                 {
                     "type" : "archive",
-                    "url" : "https://download.gnome.org/sources/vte/0.81/vte-0.81.0.tar.xz",
-                    "sha256" : "d54afc8bbe4a9f53984e17a73f7d3e436b886d71433c247bfd7b9ca658c2ae40"
+                    "url" : "https://download.gnome.org/sources/vte/0.84/vte-0.84.3.tar.xz",
+                    "sha256" : "eb3cfccf16d394956ab3f339115aa20b0c736ffbd279daf980a660deb70f985d"
                 }
             ],
             "modules": [

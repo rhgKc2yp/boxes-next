@@ -19,7 +19,7 @@ list of directories searched for QEMU firmware descriptors.
 +    g_autofree char *flatpakLocation = virFileBuildPath("/app/share/qemu", name, NULL);
      g_autofree char *dataLocation = virFileBuildPath(QEMU_DATADIR, name, NULL);
      g_autofree char *confLocation = virFileBuildPath(QEMU_CONFDIR, name, NULL);
-     g_autoptr(virHashKeyValuePair) pairs = NULL;
+     g_autofree virHashKeyValuePair *pairs = NULL;
 @@ -113,6 +114,9 @@ qemuInteropFetchConfigs(const char *name,
          homeConfig = g_strdup_printf("%s/qemu/%s", xdgConfig, name);
      }

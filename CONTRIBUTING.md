@@ -1,19 +1,16 @@
 # Contributing
 
+This fork is maintained solely to update the dependencies bundled with Boxes.
+Dependency updates and the build changes required by those updates are
+accepted. Application bug fixes may be accepted on a case-by-case basis.
+
+Features, design changes and all other unrelated changes will not be accepted.
+
 ## Reporting Issues
 
-Before opening a new issue, check the existing [open issues](https://gitlab.gnome.org/felipeborges/boxes/-/issues).
-
-Choose an appropriate GitLab issue template.
+Report all issues in this repository's [GitHub issue tracker](https://github.com/rhgKc2yp/boxes-next/issues).
 
 ## Building
 
-Follow the steps in the [Getting the app to build](https://welcome.gnome.org/en/app/Boxes/#getting-the-app-to-build) guide from welcome.gnome.org to build Boxes with GNOME Builder.
-
-## Developer Documentation
-
-The Boxes developer documentation is published as GitLab Pages in $DOCS_GITLAB_PAGES_URL.
-
-## Design
-
-Boxes is designed by the GNOME design team and its user interface is based on the mockups at https://gitlab.gnome.org/Teams/Design/app-mockups/-/tree/master/boxes
+All builds run on GitHub Actions. See the [release workflow](.github/workflows/release.yml)
+and the [Flatpak manifest](flatpak/org.gnome.Boxes.Devel.json).

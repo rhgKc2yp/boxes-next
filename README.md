@@ -1,23 +1,19 @@
-# GNOME Boxes
+# Boxes Next
 
-A virtual machine management application for the GNOME desktop.
+An independent fork of the [refactored GNOME Boxes](https://gitlab.gnome.org/felipeborges/boxes), a virtual machine manager for the GNOME desktop. This project is not affiliated with GNOME or GNOME Boxes.
 
-Boxes creates, configures, and runs local virtual machines with minimal setup.
+This fork has newer bundled dependencies. The application code is unchanged.
 
-Internally, Boxes bundles [QEMU](https://qemu.org) and the [Libvirt daemon](https://libvirt.org/daemons.html#id2) within its [Flatpak](https://docs.flatpak.org/) container, running virtual machines under the [qemu:///session session mode](https://libvirt.org/daemons.html#operating-modes). This self-contained approach requires no external virtualization services or system-wide dependencies.
+The updated dependencies include QEMU 11.0.5, libvirt 12.10.0, SPICE 0.16.0, spice-gtk 0.43, libslirp 4.9.8, VTE 0.84.3, swtpm 0.10.2 and libtpms 0.10.3, along with libnl, libtirpc, rpcsvc-proto, json-c, spice-protocol and pyparsing. The PCI and USB ID databases have also been updated.
 
-Boxes uses [libmks](https://gitlab.gnome.org/GNOME/libmks/) for its virtual machine virtual display widget and [libosinfo](https://libosinfo.org) to auto-configure VMs with optimal defaults for each supported operating system.
+See the [Flatpak manifest](flatpak/org.gnome.Boxes.Devel.json) for the full list.
 
-# Installing
+## Builds
 
-Boxes is exclusively distributed as a Flatpak and is only officially available on Flathub.
+All builds run on [GitHub Actions](https://github.com/rhgKc2yp/boxes-next/actions). See [GitHub Releases](https://github.com/rhgKc2yp/boxes-next/releases) for x86_64 archives for FlatPark.
 
-[![Download on Flathub](https://flathub.org/api/badge?svg&locale=en)](https://flathub.org/apps/details/org.gnome.Boxes)
+For the official GNOME Boxes Flatpak, see [Flathub](https://flathub.org/apps/details/org.gnome.Boxes).
 
-# User Support
+## Contributing
 
-For usage assistance, general questions, or feature requests, visit [GNOME Discourse](https://discourse.gnome.org/tags/boxes) and create a topic under the `Applications` category using the `boxes` tag.
-
-# Contributing
-
-Read our [CONTRIBUTING.md](CONTRIBUTING.md) guide to get started.
+Dependency updates and related build changes are accepted. Application bug fixes may be accepted on a case-by-case basis. See [CONTRIBUTING.md](CONTRIBUTING.md).

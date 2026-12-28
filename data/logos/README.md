@@ -1,5 +1,8 @@
 # Operating System Logos
 
+The permissions and correspondence below concern upstream GNOME Boxes. They
+should not be assumed to extend to this fork.
+
 Boxes uses the Libosinfo "distro" name to match logos to their installation medias.
 See https://valadoc.org/libosinfo-1.0/Osinfo.Os.distro.html
 
