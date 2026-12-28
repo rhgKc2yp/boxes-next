@@ -2,9 +2,18 @@ name: Release Boxes build
 
 on:
   workflow_dispatch:
+    inputs:
+      release:
+        description: Publish a new release
+        type: boolean
+        default: false
+      version:
+        description: Release version (e.g. 51.beta-2)
+        type: string
+        required: false
   push:
     tags:
-      - 'boxes-build-*'
+      - '[0-9]*'
 
 permissions:
   contents: read
@@ -18,6 +27,16 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 120
     steps:
+      - name: Validate release version
+        if: github.event_name == 'workflow_dispatch' && inputs.release
+        env:
+          RELEASE_VERSION: ${{ inputs.version }}
+        run: |
+          if [[ ! "$RELEASE_VERSION" =~ ^[0-9][0-9A-Za-z._-]*$ ]] || ! git check-ref-format "refs/tags/$RELEASE_VERSION"; then
+            echo "Enter a valid release version, e.g. 51.beta-2."
+            exit 1
+          fi
+
       - uses: actions/checkout@v7
         with:
           fetch-depth: 0
@@ -43,10 +62,11 @@ jobs:
               }
           ' flatpak/org.gnome.Boxes.Devel.json > flatpak/.release-manifest.json
           flatpak-builder --user --install-deps-from=gnome-nightly \
+            --repo="$RUNNER_TEMP/boxes-repo" \
             --disable-rofiles-fuse --state-dir="$RUNNER_TEMP/boxes-builder" \
             "$RUNNER_TEMP/boxes-build" flatpak/.release-manifest.json
 
-      - name: Package the FlatPark payload
+      - name: Package release assets
         run: |
           build="$RUNNER_TEMP/boxes-build"
           payload="$RUNNER_TEMP/boxes-payload"
@@ -97,9 +117,12 @@ jobs:
           tar --sort=name --owner=0 --group=0 -C "$payload" -czf "release/$archive" .
           tar -tzf "release/$archive" > release/gnome-boxes-x86_64.contents.txt
           cp "$build/metadata" release/gnome-boxes-x86_64.metadata
+          flatpak build-bundle --arch=x86_64 \
+            --runtime-repo=https://nightly.gnome.org/gnome-nightly.flatpakrepo \
+            "$RUNNER_TEMP/boxes-repo" release/gnome-boxes-x86_64.flatpak org.gnome.Boxes.Devel master
           (
             cd release
-            sha256sum "$archive" > SHA256SUMS
+            sha256sum "$archive" gnome-boxes-x86_64.flatpak > SHA256SUMS
           )
 
       - uses: actions/upload-artifact@v7
@@ -110,7 +133,9 @@ jobs:
           compression-level: 0
 
   release:
-    if: github.event_name == 'push' && startsWith(github.ref, 'refs/tags/boxes-build-')
+    if: >-
+      (github.event_name == 'push' && github.ref_type == 'tag') ||
+      (github.event_name == 'workflow_dispatch' && inputs.release)
     needs: build
     runs-on: ubuntu-latest
     permissions:
@@ -125,8 +150,15 @@ jobs:
         working-directory: release
         env:
           GH_TOKEN: ${{ github.token }}
+          RELEASE_VERSION: ${{ inputs.version }}
         run: |
           sha256sum --check SHA256SUMS
-          gh release create --repo "$GITHUB_REPOSITORY" --verify-tag --generate-notes \
-            -- "$GITHUB_REF_NAME" gnome-boxes-x86_64.tar.gz gnome-boxes-x86_64.contents.txt \
-            gnome-boxes-x86_64.metadata SHA256SUMS
+          tag="$GITHUB_REF_NAME"
+          if [[ "$GITHUB_EVENT_NAME" == workflow_dispatch ]]; then
+            tag="$RELEASE_VERSION"
+            gh api --method POST "repos/$GITHUB_REPOSITORY/git/refs" \
+              -f ref="refs/tags/$tag" -f sha="$GITHUB_SHA"
+          fi
+          gh release create --repo "$GITHUB_REPOSITORY" --verify-tag --title "$tag" --generate-notes \
+            -- "$tag" gnome-boxes-x86_64.tar.gz gnome-boxes-x86_64.contents.txt \
+            gnome-boxes-x86_64.metadata gnome-boxes-x86_64.flatpak SHA256SUMS
