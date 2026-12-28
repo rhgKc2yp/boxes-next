@@ -2,4 +2,4 @@
 
 - Requires meson build option `-Ddocs=enabled`.
 - Build with `ninja -C builddir generate-docs`
-- Published in https://developer.useboxes.org
+- Upstream developer documentation: https://developer.useboxes.org

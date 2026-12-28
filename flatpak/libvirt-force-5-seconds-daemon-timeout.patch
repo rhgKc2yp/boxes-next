@@ -27,9 +27,9 @@ diff --git a/src/remote/remote_daemon.c b/src/remote/remote_daemon.c
 index 9e82132654..407f6f462e 100644
 --- a/src/remote/remote_daemon.c
 +++ b/src/remote/remote_daemon.c
-@@ -1125,6 +1125,8 @@ int main(int argc, char **argv) {
-         goto cleanup;
+@@ -1092,6 +1092,8 @@ int main(int argc, char **argv) {
      }
+     virNetServerAddProgram(srvAdm, adminProgram);
  
 +    /* Hardcode timeout to 5 seconds regardless of command line option */
 +    timeout = 5;

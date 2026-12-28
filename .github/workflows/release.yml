@@ -1,0 +1,132 @@
+name: Release Boxes build
+
+on:
+  workflow_dispatch:
+  push:
+    tags:
+      - 'boxes-build-*'
+
+permissions:
+  contents: read
+
+defaults:
+  run:
+    shell: bash
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+
+      - name: Install build tools
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends \
+            binutils elfutils flatpak flatpak-builder patchelf
+          flatpak remote-add --user --if-not-exists gnome-nightly \
+            https://nightly.gnome.org/gnome-nightly.flatpakrepo
+
+      - name: Build from this checkout
+        run: |
+          revision=$(git rev-parse HEAD)
+          git update-ref refs/heads/ci-release-source "$revision"
+          # Keep the local Flatpak sources relative to the generated manifest.
+          jq --arg url "file://$GITHUB_WORKSPACE" --arg commit "$revision" '
+            .["appstream-compose"] = false
+            | (.modules[] | select(.name == "gnome-boxes") | .sources[0]) = {
+                type: "git", url: $url, branch: "ci-release-source", commit: $commit
+              }
+          ' flatpak/org.gnome.Boxes.Devel.json > flatpak/.release-manifest.json
+          flatpak-builder --user --install-deps-from=gnome-nightly \
+            --disable-rofiles-fuse --state-dir="$RUNNER_TEMP/boxes-builder" \
+            "$RUNNER_TEMP/boxes-build" flatpak/.release-manifest.json
+
+      - name: Package the FlatPark payload
+        run: |
+          build="$RUNNER_TEMP/boxes-build"
+          payload="$RUNNER_TEMP/boxes-payload"
+          mkdir -p "$payload" release
+          tar -C "$build/files" --exclude='./lib/debug' --exclude='./manifest.json' -cf - . |
+            tar -C "$payload" -xf -
+          test -x "$payload/bin/gnome-boxes"
+          test -x "$payload/bin/qemu-system-x86_64"
+          cmp flatpak/pci.ids "$payload/share/hwdata/pci.ids"
+          cmp flatpak/usb.ids "$payload/share/hwdata/usb.ids"
+
+          # FlatPark extracts the tree under /app/extra. Keep bundled libraries
+          # discoverable from their paths relative to each ELF file.
+          python3 - "$payload" <<'PY'
+          import os
+          from pathlib import Path
+          import subprocess
+          import sys
+
+          root = Path(sys.argv[1])
+          for binary in root.rglob("*"):
+              if binary.is_symlink() or not binary.is_file():
+                  continue
+              with binary.open("rb") as stream:
+                  if stream.read(4) != b"\x7fELF":
+                      continue
+              dynamic = subprocess.check_output(["readelf", "-d", binary], text=True)
+              if "(RPATH)" not in dynamic and "(RUNPATH)" not in dynamic:
+                  continue
+              paths = subprocess.check_output(["patchelf", "--print-rpath", binary], text=True).strip()
+              entries = []
+              for entry in paths.split(":"):
+                  if entry.startswith("/app/"):
+                      relative = os.path.relpath(root / entry.removeprefix("/app/"), binary.parent)
+                      entry = "$ORIGIN" if relative == "." else f"$ORIGIN/{relative}"
+                  entries.append(entry)
+              relocated = ":".join(entries)
+              if relocated != paths:
+                  flags = ["--force-rpath"] if "(RPATH)" in dynamic and "(RUNPATH)" not in dynamic else []
+                  subprocess.run(["patchelf", *flags, "--set-rpath", relocated, binary], check=True)
+          PY
+
+          mkdir -p "$build/files/extra/boxes"
+          flatpak build --readonly --bind-mount="/app/extra/boxes=$payload" \
+            --env=LD_LIBRARY_PATH=/app/extra/boxes/lib "$build" \
+            /app/extra/boxes/bin/qemu-system-x86_64 --version
+          archive=gnome-boxes-x86_64.tar.gz
+          tar --sort=name --owner=0 --group=0 -C "$payload" -czf "release/$archive" .
+          tar -tzf "release/$archive" > release/gnome-boxes-x86_64.contents.txt
+          cp "$build/metadata" release/gnome-boxes-x86_64.metadata
+          (
+            cd release
+            sha256sum "$archive" > SHA256SUMS
+          )
+
+      - uses: actions/upload-artifact@v7
+        with:
+          name: boxes-x86_64
+          path: release/
+          if-no-files-found: error
+          compression-level: 0
+
+  release:
+    if: github.event_name == 'push' && startsWith(github.ref, 'refs/tags/boxes-build-')
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v8
+        with:
+          name: boxes-x86_64
+          path: release
+
+      - name: Publish GitHub release
+        working-directory: release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          sha256sum --check SHA256SUMS
+          gh release create --repo "$GITHUB_REPOSITORY" --verify-tag --generate-notes \
+            -- "$GITHUB_REF_NAME" gnome-boxes-x86_64.tar.gz gnome-boxes-x86_64.contents.txt \
+            gnome-boxes-x86_64.metadata SHA256SUMS
